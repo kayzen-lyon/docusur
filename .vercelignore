@@ -1,6 +1,5 @@
 node_modules
 dist
-scripts
 playwright.config.ts
 playwright-fixture.ts
 bun.lock

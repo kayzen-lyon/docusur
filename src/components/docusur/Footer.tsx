@@ -52,6 +52,7 @@ export function Footer() {
               <li><Link to="/mentions-legales" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Mentions Légales</Link></li>
               <li><Link to="/cgv" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">CGU / CGV</Link></li>
               <li><Link to="/politique-de-confidentialite" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Politique de Confidentialité</Link></li>
+              <li><Link to="/licences" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Licences open source</Link></li>
             </ul>
           </div>
         </div>

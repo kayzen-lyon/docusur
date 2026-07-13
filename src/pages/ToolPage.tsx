@@ -38,6 +38,20 @@ const ToolPageInner = () => {
     }
   }, [config]);
 
+  // Titre et description par outil (SEO + onglet du navigateur)
+  useEffect(() => {
+    if (!tool) return;
+    const prevTitle = document.title;
+    document.title = `${tool.name} — 100% local | DocuSûr`;
+    const meta = document.querySelector('meta[name="description"]');
+    const prevDesc = meta?.getAttribute('content') || '';
+    meta?.setAttribute('content', `${tool.name} : ${tool.description} Traitement 100% local dans votre navigateur, zéro stockage, gratuit.`);
+    return () => { document.title = prevTitle; meta?.setAttribute('content', prevDesc); };
+  }, [tool]);
+
+  // Outils suggérés : même catégorie, hors outil courant
+  const relatedTools = tool ? tools.filter((t) => t.category === tool.category && t.id !== tool.id).slice(0, 4) : [];
+
   const canProcess = useCallback(() => {
     if (!config) return false;
     if (!config.noInput) {
@@ -209,6 +223,28 @@ const ToolPageInner = () => {
               )
             )}
           </>
+        )}
+
+        {relatedTools.length > 0 && (
+          <div className="mt-16 pt-8 border-t border-border">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-4">
+              Outils similaires ({tool.category})
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {relatedTools.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => navigate(`/outils/${t.id}`)}
+                  className="flex items-center gap-3 bg-card border border-border rounded-xl p-3 text-left hover:border-trust-blue/40 hover:shadow-md transition"
+                >
+                  <div className={`w-9 h-9 rounded-lg bg-secondary flex items-center justify-center shrink-0 ${t.color}`}>
+                    <t.icon className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs font-semibold text-foreground truncate">{t.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>

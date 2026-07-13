@@ -178,10 +178,17 @@ export const ProcessingView = ({ progress, status, result, error, onReset }: Pro
 
       {result && result.files.length > 1 && (
         <button
-          onClick={() => result.files.forEach((f, i) => setTimeout(() => downloadBlob(f.blob, f.filename), i * 300))}
+          onClick={async () => {
+            // Regroupe toutes les sorties dans une seule archive ZIP
+            const JSZip = (await import('jszip')).default;
+            const zip = new JSZip();
+            result.files.forEach((f) => zip.file(f.filename, f.blob));
+            const blob = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(blob, 'docusur_resultats.zip');
+          }}
           className="w-full bg-trust-blue text-primary-foreground py-3 rounded-xl font-semibold hover:opacity-90 transition text-sm"
         >
-          Tout télécharger ({result.files.length} fichiers)
+          Tout télécharger en ZIP ({result.files.length} fichiers)
         </button>
       )}
 

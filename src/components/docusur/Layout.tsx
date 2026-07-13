@@ -4,12 +4,14 @@ import { Outlet } from "react-router-dom";
 import { ScrollToTop } from "./ScrollToTop";
 import { CookieBanner } from "./CookieBanner";
 import { CommandPalette } from "./CommandPalette";
+import { PwaUpdater } from "./PwaUpdater";
 
 export function Layout() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <ScrollToTop />
       <CommandPalette />
+      <PwaUpdater />
       <Header />
       <main>
         <Outlet />

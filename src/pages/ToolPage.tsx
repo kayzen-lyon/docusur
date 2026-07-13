@@ -10,6 +10,7 @@ import { ToolOptions } from '@/components/docusur/ToolOptions';
 import { ProcessingView } from '@/components/docusur/ProcessingView';
 import { AnalysisResultView } from '@/components/docusur/AnalysisResultView';
 import { CameraScanner } from '@/components/docusur/CameraScanner';
+import { PdfEditor } from '@/components/docusur/PdfEditor';
 import { addHistoryEntry } from '@/lib/session-history';
 import type { ProcessedResult } from '@/lib/pdf/types';
 
@@ -39,7 +40,7 @@ const ToolPageInner = () => {
     }
   }, [config]);
 
-  // Titre et description par outil (SEO + onglet du navigateur)
+  // Titre, description et données structurées par outil (SEO + onglet du navigateur)
   useEffect(() => {
     if (!tool) return;
     const prevTitle = document.title;
@@ -47,7 +48,27 @@ const ToolPageInner = () => {
     const meta = document.querySelector('meta[name="description"]');
     const prevDesc = meta?.getAttribute('content') || '';
     meta?.setAttribute('content', `${tool.name} : ${tool.description} Traitement 100% local dans votre navigateur, zéro stockage, gratuit.`);
-    return () => { document.title = prevTitle; meta?.setAttribute('content', prevDesc); };
+
+    // JSON-LD SoftwareApplication : aide Google à comprendre chaque outil.
+    const ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: `${tool.name} — DocuSûr`,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      description: `${tool.name} : ${tool.description} Traitement 100% local, conforme RGPD.`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      url: `https://docusur.vercel.app/outils/${tool.id}`,
+    });
+    document.head.appendChild(ld);
+
+    return () => {
+      document.title = prevTitle;
+      meta?.setAttribute('content', prevDesc);
+      ld.remove();
+    };
   }, [tool]);
 
   // Outils suggérés : même catégorie, hors outil courant
@@ -182,6 +203,8 @@ const ToolPageInner = () => {
           </motion.div>
         ) : id === 'scanner-camera' ? (
           <CameraScanner />
+        ) : id === 'editeur-pdf' ? (
+          <PdfEditor />
         ) : (
           <>
             {stage === 'upload' && (

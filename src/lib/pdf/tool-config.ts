@@ -168,4 +168,23 @@ export const toolConfigs: Record<string, ToolConfig> = {
   },
   // Le scanner caméra a un flux personnalisé (composant CameraScanner) : pas de config d'upload standard.
   'scanner-camera': { accept: '.jpg,.jpeg,.png', multiple: true, available: true, noInput: true },
+
+  // ===== Vague 3 =====
+  'json-pdf': { accept: '.json', multiple: false, available: true },
+  'page-blanche': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'number', key: 'position', label: 'Insérer après la page (0 = au début)', min: 0, max: 9999, defaultValue: 0 }] },
+  'dupliquer-pages': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'text', key: 'pages', label: 'Pages à dupliquer', placeholder: 'Ex: 1, 3', required: true }] },
+  'image-pivoter': { accept: '.jpg,.jpeg,.png,.webp', multiple: false, available: true,
+    options: [{ type: 'select', key: 'angle', label: 'Rotation', choices: [
+      { value: '90', label: '90° horaire' }, { value: '180', label: '180°' }, { value: '270', label: '270°' }
+    ], defaultValue: '90' }] },
+  'diviser-taille': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'number', key: 'maxMb', label: 'Taille max par partie (Mo)', min: 1, max: 100, defaultValue: 5 }] },
+  'pages-paires-impaires': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'select', key: 'which', label: 'Extraire les pages', choices: [
+      { value: 'impaires', label: 'Impaires (1, 3, 5…)' }, { value: 'paires', label: 'Paires (2, 4, 6…)' }
+    ], defaultValue: 'impaires' }] },
+  // Flux personnalisé (composant PdfEditor)
+  'editeur-pdf': { accept: '.pdf', multiple: false, available: true, noInput: true },
 };

@@ -7,6 +7,8 @@ import {
   Stamp, Link2, Info, ShieldCheck, QrCode, FlaskConical, Languages, UserX,
   ImageDown, Image as ImageIcon, Images, BookOpen, Hash as HashIcon, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
+  Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
+  PencilRuler,
   type LucideIcon
 } from "lucide-react";
 
@@ -87,4 +89,13 @@ export const tools: Tool[] = [
   { id: "inverser-couleurs", name: "Mode nuit (inverser)", description: "Inversez les couleurs.", icon: Moon, color: "text-slate-text", category: "Édition" },
   { id: "signature-manuscrite", name: "Signature manuscrite", description: "Dessinez et apposez votre signature.", icon: PenTool, color: "text-bright-red", category: "Édition" },
   { id: "scanner-camera", name: "Scanner avec la caméra", description: "Numérisez un document au format PDF.", icon: Camera, color: "text-trust-blue", category: "Gestion" },
+
+  // ===== Vague 3 =====
+  { id: "json-pdf", name: "JSON en PDF", description: "Convertissez du JSON formaté.", icon: Braces, color: "text-slate-text", category: "Conversion" },
+  { id: "page-blanche", name: "Ajouter une page blanche", description: "Insérez une page vierge.", icon: FilePlus2, color: "text-trust-blue", category: "Gestion" },
+  { id: "dupliquer-pages", name: "Dupliquer des pages", description: "Copiez des pages du PDF.", icon: Copy, color: "text-trust-blue", category: "Gestion" },
+  { id: "image-pivoter", name: "Pivoter une image", description: "90°, 180°, 270°.", icon: RefreshCw, color: "text-emerald", category: "Conversion" },
+  { id: "diviser-taille", name: "Diviser par taille", description: "Parts sous X Mo (ZIP).", icon: SplitSquareHorizontal, color: "text-bright-red", category: "Gestion" },
+  { id: "pages-paires-impaires", name: "Pages paires / impaires", description: "Extrayez un côté du scan.", icon: Rows3, color: "text-trust-blue", category: "Gestion" },
+  { id: "editeur-pdf", name: "Éditeur PDF visuel", description: "Ajoutez texte, surlignage, cadres.", icon: PencilRuler, color: "text-bright-red", category: "Édition" },
 ];

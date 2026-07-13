@@ -913,6 +913,10 @@ const lazyNew2 = (name: string): ProcessorFn => async (files, onProgress, option
   const mod = await import('./new-tools-2');
   return mod.wave2[name](files, onProgress, options);
 };
+const lazyNew3 = (name: string): ProcessorFn => async (files, onProgress, options) => {
+  const mod = await import('./new-tools-3');
+  return mod.wave3[name](files, onProgress, options);
+};
 
 export const processors: Record<string, ProcessorFn> = {
   // ---- Existants ----
@@ -985,4 +989,12 @@ export const processors: Record<string, ProcessorFn> = {
   'pieces-jointes': lazyNew2('extractAttachments'),
   'signature-manuscrite': lazyNew2('signHandwritten'),
   'scanner-camera': lazyNew2('imagesToPdf'),
+
+  // ---- Vague 3 ----
+  'json-pdf': lazyNew3('jsonToPdf'),
+  'page-blanche': lazyNew3('addBlankPage'),
+  'dupliquer-pages': lazyNew3('duplicatePages'),
+  'image-pivoter': lazyNew3('rotateImage'),
+  'diviser-taille': lazyNew3('splitBySize'),
+  'pages-paires-impaires': lazyNew3('extractEvenOdd'),
 };

@@ -77,6 +77,23 @@ writeFileSync(join(out, 'pres.pptx'), await pptx.generateAsync({ type: 'nodebuff
 // HTML
 writeFileSync(join(out, 'page.html'), `<!doctype html><html><head><title>Test</title></head><body><h1>Titre HTML</h1><p>Paragraphe de test pour la conversion.</p></body></html>`);
 
+// QR code PNG (pour tester la lecture de QR) — généré via la lib qrcode
+let qrBuf;
+try {
+  const QRCode = (await import('qrcode')).default ?? (await import('qrcode'));
+  qrBuf = await QRCode.toBuffer('https://docusur.vercel.app/test-qr', { width: 300, margin: 2 });
+  writeFileSync(join(out, 'qr.png'), qrBuf);
+} catch (e) { console.warn('QR fixture non générée:', e.message); }
+
+// PDF contenant une image embarquée (pour tester l'extraction d'images)
+if (qrBuf) {
+  const idoc = await PDFDocument.create();
+  const png = await idoc.embedPng(qrBuf);
+  const p = idoc.addPage([400, 500]);
+  p.drawImage(png, { x: 50, y: 150, width: 300, height: 300 });
+  writeFileSync(join(out, 'with-image.pdf'), await idoc.save());
+}
+
 // CSV / Markdown / TXT pour les nouveaux convertisseurs
 writeFileSync(join(out, 'data.csv'), 'Nom,Ville,Score\nAlice,Lyon,12\nBob,Paris,34\n');
 writeFileSync(join(out, 'doc.md'), '# Titre\n\nUn **paragraphe** de test.\n\n## Sous-titre\n\n- point 1\n- point 2\n');

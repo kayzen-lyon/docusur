@@ -132,4 +132,26 @@ export const toolConfigs: Record<string, ToolConfig> = {
     options: [{ type: 'text', key: 'text', label: 'Texte ou URL du QR code', placeholder: 'https://…', required: true }] },
   'pdf-test': { accept: '', multiple: false, available: true, noInput: true,
     options: [{ type: 'number', key: 'pages', label: 'Nombre de pages', min: 1, max: 500, defaultValue: 5 }] },
+
+  // ===== Vague 2 =====
+  'image-compresser': { accept: '.jpg,.jpeg,.png,.webp', multiple: false, available: true,
+    options: [{ type: 'number', key: 'quality', label: 'Qualité (%)', min: 10, max: 95, defaultValue: 70 }] },
+  'image-convertir': { accept: '.jpg,.jpeg,.png,.webp,.bmp', multiple: false, available: true,
+    options: [{ type: 'select', key: 'format', label: 'Format de sortie', choices: [
+      { value: 'webp', label: 'WebP (léger)' }, { value: 'jpg', label: 'JPG' }, { value: 'png', label: 'PNG' }
+    ], defaultValue: 'webp' }] },
+  'heic-jpg': { accept: '.heic,.heif', multiple: false, available: true },
+  'pdf-markdown': { accept: '.pdf', multiple: false, available: true },
+  'extraire-tableaux': { accept: '.pdf', multiple: false, available: true },
+  'extraire-images': { accept: '.pdf', multiple: false, available: true },
+  'pieces-jointes': { accept: '.pdf', multiple: false, available: true },
+  'lire-qr': { accept: '.pdf,.jpg,.jpeg,.png,.webp', multiple: false, available: true },
+  livret: { accept: '.pdf', multiple: false, available: true },
+  bates: { accept: '.pdf', multiple: false, available: true,
+    options: [
+      { type: 'text', key: 'prefix', label: 'Préfixe', placeholder: 'Ex: DOC-' },
+      { type: 'number', key: 'start', label: 'Numéro de départ', min: 0, max: 999999, defaultValue: 1 },
+      { type: 'number', key: 'pad', label: 'Chiffres (remplissage)', min: 1, max: 10, defaultValue: 6 },
+    ] },
+  'inverser-couleurs': { accept: '.pdf', multiple: false, available: true },
 };

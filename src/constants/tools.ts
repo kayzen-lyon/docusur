@@ -5,6 +5,8 @@ import {
   FilePlus, FileMinus, ArrowUpDown, Layers, LayoutGrid, Maximize2,
   FileType2, Hash, Table2, ListChecks, Contrast, Heading,
   Stamp, Link2, Info, ShieldCheck, QrCode, FlaskConical, Languages, UserX,
+  ImageDown, Image as ImageIcon, Images, BookOpen, Hash as HashIcon, Moon,
+  FileDown, ScanLine, Paperclip, Table,
   type LucideIcon
 } from "lucide-react";
 
@@ -70,4 +72,17 @@ export const tools: Tool[] = [
   { id: "detecter-langue", name: "Détecter la langue", description: "Identifiez la langue du document.", icon: Languages, color: "text-trust-blue", category: "Avancé" },
   { id: "qr-code", name: "Générateur de QR code", description: "Créez un QR code (PNG HD).", icon: QrCode, color: "text-trust-blue", category: "Avancé" },
   { id: "pdf-test", name: "PDF de test", description: "Générez un PDF factice.", icon: FlaskConical, color: "text-slate-text", category: "Avancé" },
+
+  // ===== Vague 2 =====
+  { id: "image-compresser", name: "Compresser une image", description: "Réduisez le poids (JPG).", icon: ImageDown, color: "text-emerald", category: "Conversion" },
+  { id: "image-convertir", name: "Convertir une image", description: "JPG, PNG, WebP.", icon: ImageIcon, color: "text-trust-blue", category: "Conversion" },
+  { id: "heic-jpg", name: "HEIC en JPG", description: "Photos iPhone en JPG.", icon: Images, color: "text-bright-red", category: "Conversion" },
+  { id: "pdf-markdown", name: "PDF en Markdown", description: "Extraire en .md.", icon: FileDown, color: "text-slate-text", category: "Conversion" },
+  { id: "extraire-tableaux", name: "Extraire les tableaux", description: "Tableaux PDF vers CSV.", icon: Table, color: "text-emerald", category: "Avancé" },
+  { id: "extraire-images", name: "Extraire les images", description: "Images embarquées (ZIP).", icon: Images, color: "text-trust-blue", category: "Avancé" },
+  { id: "pieces-jointes", name: "Extraire les pièces jointes", description: "Fichiers attachés au PDF.", icon: Paperclip, color: "text-slate-text", category: "Avancé" },
+  { id: "lire-qr", name: "Lire un QR code", description: "Décodez un QR depuis PDF/image.", icon: ScanLine, color: "text-trust-blue", category: "Avancé" },
+  { id: "livret", name: "Imposition livret", description: "Ordre de pliage pour agrafer.", icon: BookOpen, color: "text-trust-blue", category: "Gestion" },
+  { id: "bates", name: "Numérotation Bates", description: "Préfixe + numéro (juridique).", icon: HashIcon, color: "text-bright-red", category: "Édition" },
+  { id: "inverser-couleurs", name: "Mode nuit (inverser)", description: "Inversez les couleurs.", icon: Moon, color: "text-slate-text", category: "Édition" },
 ];

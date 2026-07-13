@@ -909,6 +909,10 @@ const lazyNew = (name: string): ProcessorFn => async (files, onProgress, options
   const mod = await import('./new-tools');
   return (mod as unknown as Record<string, ProcessorFn>)[name](files, onProgress, options);
 };
+const lazyNew2 = (name: string): ProcessorFn => async (files, onProgress, options) => {
+  const mod = await import('./new-tools-2');
+  return mod.wave2[name](files, onProgress, options);
+};
 
 export const processors: Record<string, ProcessorFn> = {
   // ---- Existants ----
@@ -966,4 +970,17 @@ export const processors: Record<string, ProcessorFn> = {
   'pdf-test': lazyNew('generateTestPdf'),
   'detecter-langue': lazyNew('detectLanguage'),
   'anonymiser-rgpd': lazyNew('anonymizeRgpd'),
+
+  // ---- Vague 2 ----
+  'image-compresser': lazyNew2('imageCompress'),
+  'image-convertir': lazyNew2('imageConvert'),
+  'heic-jpg': lazyNew2('heicToJpg'),
+  livret: lazyNew2('bookletImpose'),
+  bates: lazyNew2('batesNumbering'),
+  'inverser-couleurs': lazyNew2('invertColors'),
+  'pdf-markdown': lazyNew2('pdfToMarkdown'),
+  'extraire-tableaux': lazyNew2('extractTables'),
+  'lire-qr': lazyNew2('readQr'),
+  'extraire-images': lazyNew2('extractImages'),
+  'pieces-jointes': lazyNew2('extractAttachments'),
 };

@@ -9,6 +9,7 @@ import { FileUploadZone } from '@/components/docusur/FileUploadZone';
 import { ToolOptions } from '@/components/docusur/ToolOptions';
 import { ProcessingView } from '@/components/docusur/ProcessingView';
 import { AnalysisResultView } from '@/components/docusur/AnalysisResultView';
+import { CameraScanner } from '@/components/docusur/CameraScanner';
 import { addHistoryEntry } from '@/lib/session-history';
 import type { ProcessedResult } from '@/lib/pdf/types';
 
@@ -179,6 +180,8 @@ const ToolPageInner = () => {
               </div>
             </div>
           </motion.div>
+        ) : id === 'scanner-camera' ? (
+          <CameraScanner />
         ) : (
           <>
             {stage === 'upload' && (

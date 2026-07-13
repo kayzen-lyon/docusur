@@ -1,4 +1,5 @@
 import type { ToolOption } from '@/lib/pdf/types';
+import { SignatureField } from './SignatureField';
 
 interface ToolOptionsProps {
   options: ToolOption[];
@@ -45,6 +46,9 @@ export const ToolOptions = ({ options, values, onChange }: ToolOptionsProps) => 
               placeholder={opt.placeholder}
               className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-trust-blue/30"
             />
+          )}
+          {opt.type === 'signature' && (
+            <SignatureField onChange={(dataUrl) => update(opt.key, dataUrl)} />
           )}
           {opt.type === 'number' && (
             <input

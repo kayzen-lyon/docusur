@@ -983,4 +983,6 @@ export const processors: Record<string, ProcessorFn> = {
   'lire-qr': lazyNew2('readQr'),
   'extraire-images': lazyNew2('extractImages'),
   'pieces-jointes': lazyNew2('extractAttachments'),
+  'signature-manuscrite': lazyNew2('signHandwritten'),
+  'scanner-camera': lazyNew2('imagesToPdf'),
 };

@@ -18,7 +18,7 @@ export type ProcessorFn = (
 ) => Promise<ProcessedResult>;
 
 export interface ToolOption {
-  type: 'select' | 'text' | 'password' | 'number';
+  type: 'select' | 'text' | 'password' | 'number' | 'signature';
   key: string;
   label: string;
   placeholder?: string;

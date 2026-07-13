@@ -6,7 +6,7 @@ import {
   FileType2, Hash, Table2, ListChecks, Contrast, Heading,
   Stamp, Link2, Info, ShieldCheck, QrCode, FlaskConical, Languages, UserX,
   ImageDown, Image as ImageIcon, Images, BookOpen, Hash as HashIcon, Moon,
-  FileDown, ScanLine, Paperclip, Table,
+  FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   type LucideIcon
 } from "lucide-react";
 
@@ -85,4 +85,6 @@ export const tools: Tool[] = [
   { id: "livret", name: "Imposition livret", description: "Ordre de pliage pour agrafer.", icon: BookOpen, color: "text-trust-blue", category: "Gestion" },
   { id: "bates", name: "Numérotation Bates", description: "Préfixe + numéro (juridique).", icon: HashIcon, color: "text-bright-red", category: "Édition" },
   { id: "inverser-couleurs", name: "Mode nuit (inverser)", description: "Inversez les couleurs.", icon: Moon, color: "text-slate-text", category: "Édition" },
+  { id: "signature-manuscrite", name: "Signature manuscrite", description: "Dessinez et apposez votre signature.", icon: PenTool, color: "text-bright-red", category: "Édition" },
+  { id: "scanner-camera", name: "Scanner avec la caméra", description: "Numérisez un document au format PDF.", icon: Camera, color: "text-trust-blue", category: "Gestion" },
 ];

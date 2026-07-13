@@ -154,4 +154,18 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'number', key: 'pad', label: 'Chiffres (remplissage)', min: 1, max: 10, defaultValue: 6 },
     ] },
   'inverser-couleurs': { accept: '.pdf', multiple: false, available: true },
+  'signature-manuscrite': {
+    accept: '.pdf', multiple: false, available: true,
+    options: [
+      { type: 'signature', key: 'signature', label: 'Votre signature', required: true },
+      { type: 'select', key: 'position', label: 'Position', choices: [
+        { value: 'bottom-right', label: 'Bas droite' }, { value: 'bottom-center', label: 'Bas centre' },
+        { value: 'bottom-left', label: 'Bas gauche' }, { value: 'top-right', label: 'Haut droite' }, { value: 'top-left', label: 'Haut gauche' },
+      ], defaultValue: 'bottom-right' },
+      { type: 'number', key: 'page', label: 'Page', min: 1, max: 9999, defaultValue: 1 },
+      { type: 'number', key: 'width', label: 'Largeur (pt)', min: 60, max: 400, defaultValue: 180 },
+    ]
+  },
+  // Le scanner caméra a un flux personnalisé (composant CameraScanner) : pas de config d'upload standard.
+  'scanner-camera': { accept: '.jpg,.jpeg,.png', multiple: true, available: true, noInput: true },
 };

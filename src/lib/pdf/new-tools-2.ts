@@ -298,8 +298,56 @@ export const extractAttachments: ProcessorFn = async (files, onProgress) => {
   return { files: [{ blob, filename: files[0].name.replace(/\.pdf$/i, '') + '_pieces_jointes.zip' }], message: `${names.length} pièce(s) jointe(s) extraite(s).` };
 };
 
+export const signHandwritten: ProcessorFn = async (files, onProgress, options) => {
+  onProgress(10, 'Chargement…');
+  const { PDFDocument } = await loadPdfLib();
+  const doc = await PDFDocument.load(await files[0].arrayBuffer());
+  const dataUrl = (options?.signature as string) || '';
+  if (!dataUrl.startsWith('data:image')) throw new Error('Veuillez dessiner votre signature.');
+  const pngBytes = await (await fetch(dataUrl)).arrayBuffer();
+  const png = await doc.embedPng(pngBytes);
+  const pages = doc.getPages();
+  const pageIdx = Math.min(Math.max(0, Number(options?.page || 1) - 1), pages.length - 1);
+  const page = pages[pageIdx];
+  const { width, height } = page.getSize();
+  const sigW = Math.min(Number(options?.width || 180), width * 0.6);
+  const sigH = (png.height / png.width) * sigW;
+  const pos = (options?.position as string) || 'bottom-right';
+  const margin = 40;
+  let x = width - sigW - margin, y = margin;
+  if (pos === 'bottom-left') { x = margin; }
+  else if (pos === 'bottom-center') { x = (width - sigW) / 2; }
+  else if (pos === 'top-right') { y = height - sigH - margin; }
+  else if (pos === 'top-left') { x = margin; y = height - sigH - margin; }
+  onProgress(60, 'Apposition de la signature…');
+  page.drawImage(png, { x, y, width: sigW, height: sigH });
+  onProgress(100, 'Terminé !');
+  return {
+    files: [{ blob: pdfBlob(await doc.save()), filename: files[0].name.replace(/\.pdf$/i, '') + '_signé.pdf' }],
+    message: `Signature apposée page ${pageIdx + 1}.`,
+  };
+};
+
+// Génère un PDF à partir d'images capturées (scanner caméra / photos), avec
+// filtre document optionnel appliqué en amont côté composant.
+export const imagesToPdf: ProcessorFn = async (files, onProgress) => {
+  onProgress(10, 'Assemblage du PDF…');
+  const { PDFDocument } = await loadPdfLib();
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < files.length; i++) {
+    onProgress(10 + (i / files.length) * 80, `Page ${i + 1}/${files.length}…`);
+    const bytes = await files[i].arrayBuffer();
+    const img = files[i].type === 'image/png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+    const page = doc.addPage([img.width, img.height]);
+    page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+  }
+  onProgress(100, 'Terminé !');
+  return { files: [{ blob: pdfBlob(await doc.save()), filename: 'document_scanné.pdf' }], message: `${files.length} page(s) numérisée(s).` };
+};
+
 // Réexport pour le registre — voir processors.ts
 export const wave2: Record<string, ProcessorFn> = {
   imageCompress, imageConvert, heicToJpg, bookletImpose, batesNumbering,
   invertColors, pdfToMarkdown, extractTables, readQr, extractImages, extractAttachments,
+  signHandwritten, imagesToPdf,
 };

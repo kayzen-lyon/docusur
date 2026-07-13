@@ -1,12 +1,14 @@
-import { Zap, Menu, X, Clock } from "lucide-react";
+import { Zap, Menu, X, Clock, Search, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 import { SessionHistory } from "./SessionHistory";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useState } from "react";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const { canInstall, install } = useInstallPrompt();
 
   return (
     <>
@@ -30,6 +32,25 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+              className="hidden sm:flex items-center gap-2 h-9 pl-3 pr-2 rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition text-muted-foreground"
+              aria-label="Rechercher un outil"
+              title="Rechercher un outil (Ctrl+K)"
+            >
+              <Search className="w-4 h-4" />
+              <span className="text-xs font-medium">Rechercher</span>
+              <kbd className="text-[10px] font-bold bg-background border border-border rounded px-1.5 py-0.5">⌘K</kbd>
+            </button>
+            {canInstall && (
+              <button
+                onClick={install}
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-emerald/10 text-emerald border border-emerald/20 hover:bg-emerald/20 transition text-xs font-bold"
+                title="Installer l'application"
+              >
+                <Download className="w-4 h-4" /> Installer
+              </button>
+            )}
             <button
               onClick={() => setHistoryOpen(true)}
               className="w-9 h-9 flex items-center justify-center rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition"

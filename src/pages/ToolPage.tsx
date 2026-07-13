@@ -39,8 +39,11 @@ const ToolPageInner = () => {
   }, [config]);
 
   const canProcess = useCallback(() => {
-    if (!config || !files.length) return false;
-    if (config.minFiles && files.length < config.minFiles) return false;
+    if (!config) return false;
+    if (!config.noInput) {
+      if (!files.length) return false;
+      if (config.minFiles && files.length < config.minFiles) return false;
+    }
     if (config.options) {
       const missing = config.options.filter(o => o.required && !options[o.key]);
       if (missing.length > 0) return false;
@@ -166,13 +169,15 @@ const ToolPageInner = () => {
           <>
             {stage === 'upload' && (
               <div className="space-y-6">
-                <FileUploadZone config={config} files={files} onFilesChange={setFiles} />
-                {config.options && files.length > 0 && (
+                {!config.noInput && (
+                  <FileUploadZone config={config} files={files} onFilesChange={setFiles} />
+                )}
+                {config.options && (config.noInput || files.length > 0) && (
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
                     <ToolOptions options={config.options} values={options} onChange={setOptions} />
                   </motion.div>
                 )}
-                {files.length > 0 && (
+                {(config.noInput || files.length > 0) && (
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
                     <button
                       onClick={handleProcess}

@@ -3,7 +3,14 @@ import type { ToolConfig } from './types';
 export const toolConfigs: Record<string, ToolConfig> = {
   fusionner: { accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 20, available: true },
   diviser: { accept: '.pdf', multiple: false, available: true },
-  compresser: { accept: '.pdf', multiple: false, available: true },
+  compresser: {
+    accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'select', key: 'level', label: 'Niveau de compression', choices: [
+      { value: 'extreme', label: 'Extrême — poids minimal' },
+      { value: 'recommande', label: 'Recommandé — bon équilibre' },
+      { value: 'leger', label: 'Léger — qualité maximale' },
+    ], defaultValue: 'recommande' }]
+  },
   pivoter: {
     accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'angle', label: 'Angle de rotation', choices: [
@@ -50,7 +57,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   censurer: {
     accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'searchText', label: 'Texte à censurer', placeholder: 'Texte sensible à masquer', required: true }
+      { type: 'text', key: 'searchText', label: 'Texte(s) à censurer', placeholder: 'Séparez plusieurs termes par des virgules', required: true }
     ]
   },
   proteger: {
@@ -80,4 +87,49 @@ export const toolConfigs: Record<string, ToolConfig> = {
   comparer: { accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true },
   numeriser: { accept: '.jpg,.jpeg,.png,.webp', multiple: true, minFiles: 1, maxFiles: 20, available: true },
   'analyse-structure': { accept: '.pdf', multiple: false, available: true },
+
+  // ===== Nouveaux outils =====
+  'extraire-pages': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'text', key: 'pages', label: 'Pages à extraire', placeholder: 'Ex: 1, 3, 5-9', required: true }] },
+  'supprimer-pages': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'text', key: 'pages', label: 'Pages à supprimer', placeholder: 'Ex: 2, 5-6', required: true }] },
+  'inverser-pages': { accept: '.pdf', multiple: false, available: true },
+  entrelacer: { accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true },
+  'n-up': { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'select', key: 'per', label: 'Pages par feuille', choices: [
+      { value: '2', label: '2 pages (paysage)' }, { value: '4', label: '4 pages (portrait)' }
+    ], defaultValue: '2' }] },
+  redimensionner: { accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'select', key: 'format', label: 'Format cible', choices: [
+      { value: 'a4', label: 'A4' }, { value: 'letter', label: 'Letter (US)' }, { value: 'a3', label: 'A3' }, { value: 'a5', label: 'A5' }
+    ], defaultValue: 'a4' }] },
+  'pdf-texte': { accept: '.pdf', multiple: false, available: true },
+  'texte-pdf': { accept: '.txt', multiple: false, available: true },
+  'markdown-pdf': { accept: '.md,.markdown,.txt', multiple: false, available: true },
+  'csv-pdf': { accept: '.csv', multiple: false, available: true },
+  'aplatir-formulaire': { accept: '.pdf', multiple: false, available: true },
+  'niveaux-gris': { accept: '.pdf', multiple: false, available: true },
+  'entete-pied': { accept: '.pdf', multiple: false, available: true,
+    options: [
+      { type: 'text', key: 'header', label: 'En-tête (haut de page)', placeholder: 'Optionnel' },
+      { type: 'text', key: 'footer', label: 'Pied de page (bas de page)', placeholder: 'Optionnel' },
+    ] },
+  tampon: { accept: '.pdf', multiple: false, available: true,
+    options: [
+      { type: 'select', key: 'preset', label: 'Tampon prédéfini', choices: [
+        { value: 'APPROUVÉ', label: 'APPROUVÉ' }, { value: 'REFUSÉ', label: 'REFUSÉ' },
+        { value: 'CONFIDENTIEL', label: 'CONFIDENTIEL' }, { value: 'PAYÉ', label: 'PAYÉ' },
+        { value: 'BROUILLON', label: 'BROUILLON' }, { value: 'custom', label: 'Personnalisé…' },
+      ], defaultValue: 'APPROUVÉ' },
+      { type: 'text', key: 'text', label: 'Texte personnalisé (si « Personnalisé »)', placeholder: 'Votre texte' },
+    ] },
+  'extraire-liens': { accept: '.pdf', multiple: false, available: true },
+  'infos-pdf': { accept: '.pdf', multiple: false, available: true },
+  empreinte: { accept: '', multiple: false, available: true },
+  'anonymiser-rgpd': { accept: '.pdf', multiple: false, available: true },
+  'detecter-langue': { accept: '.pdf', multiple: false, available: true },
+  'qr-code': { accept: '', multiple: false, available: true, noInput: true,
+    options: [{ type: 'text', key: 'text', label: 'Texte ou URL du QR code', placeholder: 'https://…', required: true }] },
+  'pdf-test': { accept: '', multiple: false, available: true, noInput: true,
+    options: [{ type: 'number', key: 'pages', label: 'Nombre de pages', min: 1, max: 500, defaultValue: 5 }] },
 };

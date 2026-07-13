@@ -18,4 +18,23 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  worker: {
+    format: "es",
+  },
+  optimizeDeps: {
+    // mupdf/qpdf chargent leur .wasm dynamiquement — laisser Vite les exclure du pré-bundling
+    exclude: ["mupdf"],
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "pdf-lib": ["pdf-lib"],
+          "xlsx": ["xlsx"],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 2000,
+  },
 }));

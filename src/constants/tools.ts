@@ -2,6 +2,9 @@ import {
   FileText, FileArchive, FileSignature, FileType, FileCode,
   Scissors, RotateCw, Lock, Unlock, Scan, ScanText,
   GitCompare, Eraser, Crop, Fingerprint, BrainCircuit,
+  FilePlus, FileMinus, ArrowUpDown, Layers, LayoutGrid, Maximize2,
+  FileType2, Hash, Table2, ListChecks, Contrast, Heading,
+  Stamp, Link2, Info, ShieldCheck, QrCode, FlaskConical, Languages, UserX,
   type LucideIcon
 } from "lucide-react";
 
@@ -44,4 +47,27 @@ export const tools: Tool[] = [
   { id: "rogner", name: "Rogner PDF", description: "Réduisez les marges.", icon: Crop, color: "text-trust-blue", category: "Édition" },
   { id: "purge-adn", name: "Purge d'ADN numérique", description: "Supprimez les métadonnées invisibles.", icon: Fingerprint, color: "text-bright-red", category: "Sécurité" },
   { id: "analyse-structure", name: "Analyse de Structure", description: "Extraction intelligente de la structure et métadonnées.", icon: BrainCircuit, color: "text-trust-blue", category: "Avancé" },
+
+  // ===== Nouveaux outils =====
+  { id: "extraire-pages", name: "Extraire des pages", description: "Sélectionnez les pages à conserver.", icon: FilePlus, color: "text-trust-blue", category: "Gestion" },
+  { id: "supprimer-pages", name: "Supprimer des pages", description: "Retirez les pages inutiles.", icon: FileMinus, color: "text-bright-red", category: "Gestion" },
+  { id: "inverser-pages", name: "Inverser l'ordre", description: "Retournez l'ordre des pages.", icon: ArrowUpDown, color: "text-trust-blue", category: "Gestion" },
+  { id: "entrelacer", name: "Entrelacer recto/verso", description: "Fusionnez deux scans simple face.", icon: Layers, color: "text-emerald", category: "Gestion" },
+  { id: "n-up", name: "Pages par feuille (N-up)", description: "2 ou 4 pages sur une feuille.", icon: LayoutGrid, color: "text-trust-blue", category: "Gestion" },
+  { id: "redimensionner", name: "Redimensionner", description: "A4, Letter, A3, A5.", icon: Maximize2, color: "text-trust-blue", category: "Gestion" },
+  { id: "pdf-texte", name: "PDF en Texte", description: "Extrayez tout le texte (.txt).", icon: FileType2, color: "text-slate-text", category: "Conversion" },
+  { id: "texte-pdf", name: "Texte en PDF", description: "Convertissez un .txt en PDF.", icon: FileText, color: "text-slate-text", category: "Conversion" },
+  { id: "markdown-pdf", name: "Markdown en PDF", description: "Convertissez du Markdown en PDF.", icon: FileCode, color: "text-trust-blue", category: "Conversion" },
+  { id: "csv-pdf", name: "CSV en PDF", description: "Tableau CSV vers PDF.", icon: Table2, color: "text-emerald", category: "Conversion" },
+  { id: "aplatir-formulaire", name: "Aplatir un formulaire", description: "Verrouillez les champs remplis.", icon: ListChecks, color: "text-trust-blue", category: "Édition" },
+  { id: "niveaux-gris", name: "Niveaux de gris", description: "Économisez l'encre couleur.", icon: Contrast, color: "text-slate-text", category: "Édition" },
+  { id: "entete-pied", name: "En-tête & pied de page", description: "Ajoutez en-têtes et pieds.", icon: Heading, color: "text-trust-blue", category: "Édition" },
+  { id: "tampon", name: "Tampon", description: "APPROUVÉ, CONFIDENTIEL, PAYÉ…", icon: Stamp, color: "text-bright-red", category: "Édition" },
+  { id: "extraire-liens", name: "Extraire les liens", description: "Listez toutes les URL du PDF.", icon: Link2, color: "text-trust-blue", category: "Avancé" },
+  { id: "infos-pdf", name: "Infos du document", description: "Métadonnées et dimensions.", icon: Info, color: "text-slate-text", category: "Avancé" },
+  { id: "empreinte", name: "Empreinte SHA-256", description: "Certificat d'intégrité.", icon: ShieldCheck, color: "text-emerald", category: "Sécurité" },
+  { id: "anonymiser-rgpd", name: "Anonymiser (RGPD)", description: "Caviarde emails, tél., IBAN, n° sécu.", icon: UserX, color: "text-bright-red", category: "Sécurité" },
+  { id: "detecter-langue", name: "Détecter la langue", description: "Identifiez la langue du document.", icon: Languages, color: "text-trust-blue", category: "Avancé" },
+  { id: "qr-code", name: "Générateur de QR code", description: "Créez un QR code (PNG HD).", icon: QrCode, color: "text-trust-blue", category: "Avancé" },
+  { id: "pdf-test", name: "PDF de test", description: "Générez un PDF factice.", icon: FlaskConical, color: "text-slate-text", category: "Avancé" },
 ];

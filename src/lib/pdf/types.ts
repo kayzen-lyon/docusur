@@ -37,4 +37,6 @@ export interface ToolConfig {
   available: boolean;
   comingSoonMessage?: string;
   options?: ToolOption[];
+  /** Outil générateur : aucun fichier d'entrée requis (ex. QR code, PDF de test). */
+  noInput?: boolean;
 }

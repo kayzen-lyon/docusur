@@ -3,3 +3,6 @@ dist
 .vercel
 .claude
 scripts/fixtures
+
+public/tess/
+public/tessdata/

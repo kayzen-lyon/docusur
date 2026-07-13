@@ -899,10 +899,21 @@ function formatBytes(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1) + ' Mo';
 }
 
+// Processeurs adossés aux moteurs WASM (chargés paresseusement).
+// Enveloppés pour ne charger le gros code qu'à l'usage de l'outil concerné.
+const lazyEngine = (name: string): ProcessorFn => async (files, onProgress, options) => {
+  const mod = await import('./engine-processors');
+  return (mod as unknown as Record<string, ProcessorFn>)[name](files, onProgress, options);
+};
+const lazyNew = (name: string): ProcessorFn => async (files, onProgress, options) => {
+  const mod = await import('./new-tools');
+  return (mod as unknown as Record<string, ProcessorFn>)[name](files, onProgress, options);
+};
+
 export const processors: Record<string, ProcessorFn> = {
+  // ---- Existants ----
   fusionner: mergePdfs,
   diviser: splitPdf,
-  compresser: compressPdf,
   pivoter: rotatePdf,
   organiser: organizePdf,
   reparer: repairPdf,
@@ -911,22 +922,48 @@ export const processors: Record<string, ProcessorFn> = {
   modifier: editPdf,
   signer: signPdf,
   rogner: cropPdf,
-  censurer: censorPdf,
-  proteger: protectPdf,
-  deverrouiller: unlockPdf,
-  'purge-adn': purgeDna,
   'pdf-a': pdfToA,
   'pdf-jpg': pdfToJpg,
   'jpg-pdf': jpgToPdf,
-  'pdf-word': pdfToWord,
   'pdf-excel': pdfToExcel,
-  'pdf-ppt': pdfToPpt,
   'word-pdf': wordToPdf,
   'excel-pdf': excelToPdf,
   'ppt-pdf': pptToPdf,
   'html-pdf': htmlToPdf,
   numeriser: scanToPdf,
-  ocr: ocrPdf,
   comparer: comparePdfs,
   'analyse-structure': analyzeStructure,
+
+  // ---- P0 : versions moteur (remplacent les anciennes trompeuses) ----
+  compresser: lazyEngine('compressPdfReal'),
+  censurer: lazyEngine('redactPdfReal'),
+  proteger: lazyEngine('protectPdfReal'),
+  deverrouiller: lazyEngine('unlockPdfReal'),
+  'purge-adn': lazyEngine('purgeDnaReal'),
+  'pdf-ppt': lazyEngine('pdfToPptxReal'),
+  'pdf-word': lazyEngine('pdfToWordReal'),
+  ocr: lazyEngine('ocrSearchable'),
+
+  // ---- Nouveaux outils ----
+  'extraire-pages': lazyNew('extractPages'),
+  'supprimer-pages': lazyNew('removePages'),
+  'inverser-pages': lazyNew('reversePages'),
+  entrelacer: lazyNew('interleavePages'),
+  'n-up': lazyNew('nUpPages'),
+  redimensionner: lazyNew('resizePages'),
+  'pdf-texte': lazyNew('pdfToText'),
+  'texte-pdf': lazyNew('textToPdf'),
+  'markdown-pdf': lazyNew('markdownToPdf'),
+  'csv-pdf': lazyNew('csvToPdf'),
+  'aplatir-formulaire': lazyNew('flattenForm'),
+  'niveaux-gris': lazyNew('grayscalePdf'),
+  'entete-pied': lazyNew('addHeaderFooter'),
+  tampon: lazyNew('stampPdf'),
+  'extraire-liens': lazyNew('extractLinks'),
+  'infos-pdf': lazyNew('pdfInfo'),
+  empreinte: lazyNew('hashFile'),
+  'qr-code': lazyNew('qrGenerate'),
+  'pdf-test': lazyNew('generateTestPdf'),
+  'detecter-langue': lazyNew('detectLanguage'),
+  'anonymiser-rgpd': lazyNew('anonymizeRgpd'),
 };

@@ -1,4 +1,4 @@
-import { Shield, Heart, Zap, Leaf, MapPin } from "lucide-react";
+import { Shield, Heart, Zap, MapPin } from "lucide-react";
 
 const AboutPage = () => {
   return (
@@ -66,14 +66,10 @@ const AboutPage = () => {
                 pôles technologiques les plus dynamiques de France.
               </p>
               <p>
-                Notre choix d'hébergement s'est porté sur{" "}
-                <span className="font-bold text-primary">EX2 Éco</span>, un partenaire partageant nos valeurs
-                d'éco-responsabilité.
+                Vos documents, eux, ne voyagent pas : chaque traitement s'exécute dans votre navigateur,
+                sans téléversement ni copie sur un serveur.
               </p>
               <div className="flex items-center gap-3 pt-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald/10 text-emerald font-bold text-xs">
-                  <Leaf className="w-3 h-3" /> Éco-responsable
-                </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-trust-blue/10 text-trust-blue font-bold text-xs">
                   <MapPin className="w-3 h-3" /> Lyon, France
                 </div>

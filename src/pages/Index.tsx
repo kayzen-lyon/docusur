@@ -144,13 +144,13 @@ const Index = () => {
             <ShieldCheck className="text-trust-blue w-4 h-4" /> Conformité RGPD
           </div>
           <div className="flex items-center justify-center gap-2 font-bold uppercase tracking-widest text-[10px]">
-            <Server className="text-destructive w-4 h-4" /> Infrastructure Lyon/FR
+            <Server className="text-destructive w-4 h-4" /> Édité à Lyon, France
           </div>
           <div className="flex items-center justify-center gap-2 font-bold uppercase tracking-widest text-[10px]">
             <Lock className="text-trust-blue w-4 h-4" /> Sécurité RAM-Only
           </div>
           <div className="flex items-center justify-center gap-2 font-bold uppercase tracking-widest text-[10px]">
-            <Globe className="text-destructive w-4 h-4" /> Hébergement EX2 Éco
+            <Globe className="text-destructive w-4 h-4" /> Aucun fichier téléversé
           </div>
         </div>
       </section>
@@ -191,9 +191,9 @@ const Index = () => {
             },
             {
               icon: Server,
-              title: "Hébergement Éco-Souverain",
+              title: "Traitement 100 % local",
               description:
-                "Infrastructure EX2 éco-responsable avec serveurs localisés en France/UE. Souveraineté numérique totale.",
+                "Vos fichiers sont traités dans votre navigateur et ne sont jamais téléversés. Aucune copie ne quitte votre appareil.",
             },
           ].map((point, i) => (
             <div

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Shield, Leaf } from "lucide-react";
+import { Shield, Server } from "lucide-react";
 
 export function Footer() {
   return (
@@ -31,7 +31,7 @@ export function Footer() {
               <div className="flex flex-col">
                 <span className="text-[10px] uppercase tracking-widest font-bold text-red-300 dark:text-red-700 mb-1">Hébergement</span>
                 <span className="text-xs font-bold flex items-center gap-1">
-                  <Leaf className="w-3 h-3 text-green-300 dark:text-green-800" /> EX2 Éco
+                  <Server className="w-3 h-3 text-red-300 dark:text-red-700" /> Vercel
                 </span>
               </div>
             </div>
@@ -64,7 +64,7 @@ export function Footer() {
               <span className="mx-2">|</span> SIRET : 999 418 346 00014
             </p>
             <p>
-              <span className="font-bold">Hébergement :</span> EX2 Inc. (Infrastructure Éco-responsable), serveurs localisés en France/UE.
+              <span className="font-bold">Hébergement :</span> Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.
             </p>
           </div>
           <p className="text-[10px] uppercase tracking-[0.2em] font-bold opacity-60">

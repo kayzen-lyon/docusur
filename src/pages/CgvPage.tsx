@@ -16,9 +16,9 @@ const CgvPage = () => {
         <section>
           <h2 className="text-xl font-bold mb-4 text-primary border-b border-border pb-2">2. Hébergement</h2>
           <div className="bg-secondary p-6 rounded-xl border border-border text-muted-foreground leading-relaxed text-sm">
-            <p className="font-bold text-primary mb-2">EX2 Inc. (Infrastructure Éco-responsable)</p>
-            <p>Serveurs localisés exclusivement en France et dans l'Union Européenne.</p>
-            <p>Engagement éco-responsable : Datacenters alimentés par des énergies renouvelables.</p>
+            <p className="font-bold text-primary mb-2">Vercel Inc.</p>
+            <p>340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.</p>
+            <p>Les fichiers que vous traitez ne sont pas téléversés : ils restent dans votre navigateur.</p>
           </div>
         </section>
 

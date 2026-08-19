@@ -24,7 +24,7 @@ const SecurityPage = () => {
               icon: ShieldCheck,
               title: "Souveraineté French Tech",
               description:
-                "Vos fichiers ne traversent jamais l'Atlantique. Hébergé exclusivement sur des serveurs EX2 Éco en France.",
+                "Vos fichiers ne quittent jamais votre appareil : tout le traitement s'exécute dans votre navigateur, sans téléversement.",
             },
             {
               icon: BrainCircuit,

@@ -12,16 +12,16 @@ const MentionsLegalesPage = () => {
             <p>SIRET : 999 418 346 00014 | RCS : Lyon B 999 418 346</p>
             <p>Capital social : 1 000 €</p>
             <p>Directeur de la publication : Le représentant légal de KAYZEN SASU</p>
-            <p>Contact : contact@kayzen.fr</p>
+            <p>Contact : contact@kayzen-lyon.fr</p>
           </div>
         </section>
 
         <section>
           <h2 className="text-xl font-bold mb-4 text-primary border-b border-border pb-2">2. Hébergement</h2>
           <div className="bg-secondary p-6 rounded-xl border border-border text-muted-foreground leading-relaxed text-sm">
-            <p className="font-bold text-primary mb-2">EX2 Inc.</p>
-            <p>Infrastructure éco-responsable, serveurs localisés en France et dans l'Union Européenne.</p>
-            <p>Datacenters alimentés par des énergies renouvelables.</p>
+            <p className="font-bold text-primary mb-2">Vercel Inc.</p>
+            <p>340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.</p>
+            <p>Site web : vercel.com</p>
           </div>
         </section>
 

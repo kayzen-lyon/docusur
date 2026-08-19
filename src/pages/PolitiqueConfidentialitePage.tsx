@@ -46,7 +46,7 @@ const PolitiqueConfidentialitePage = () => {
         <section>
           <h2 className="text-xl font-bold mb-4 text-primary border-b border-border pb-2">5. Transfert de données</h2>
           <p className="text-muted-foreground leading-relaxed text-sm">
-            Aucun transfert de données personnelles n'est effectué vers des pays tiers. L'hébergement est assuré par EX2 Inc. sur des serveurs localisés exclusivement en France et dans l'Union Européenne.
+            Les fichiers que vous traitez ne sont jamais téléversés : ils restent dans votre navigateur et ne font donc l'objet d'aucun transfert. Le Site lui-même est servi par Vercel Inc., dont l'infrastructure se situe aux États-Unis : les seules données techniques de connexion (adresse IP, journaux de service) y sont traitées, encadrées par les clauses contractuelles types de la Commission européenne.
           </p>
         </section>
 

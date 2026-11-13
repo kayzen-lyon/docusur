@@ -19,9 +19,22 @@ export const SessionHistory = ({ open, onClose }: Props) => {
   useEffect(() => {
     if (open) {
       setLoading(true);
-      getRecentHistory().then(e => { setEntries(e); setLoading(false); });
+      // Sans IndexedDB (navigation privée stricte), on affiche une liste vide
+      // plutôt qu'un chargement sans fin.
+      getRecentHistory()
+        .then(e => setEntries(e))
+        .catch(() => setEntries([]))
+        .finally(() => setLoading(false));
     }
   }, [open]);
+
+  // Fermeture au clavier : Échap.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   const handleClear = async () => {
     await clearHistory();
@@ -53,6 +66,9 @@ export const SessionHistory = ({ open, onClose }: Props) => {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Historique récent"
             className="fixed right-0 top-0 h-full w-full max-w-sm bg-card border-l border-border z-50 flex flex-col shadow-2xl"
           >
             {/* Header */}
@@ -61,7 +77,7 @@ export const SessionHistory = ({ open, onClose }: Props) => {
                 <Clock className="w-5 h-5 text-trust-blue" />
                 <h2 className="text-lg font-bold text-foreground">Historique Récent</h2>
               </div>
-              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-secondary transition">
+              <button onClick={onClose} aria-label="Fermer l'historique" className="p-1.5 rounded-lg hover:bg-secondary transition">
                 <X className="w-5 h-5 text-muted-foreground" />
               </button>
             </div>

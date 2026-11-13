@@ -1,114 +1,104 @@
-# DocuSûr — Privacy-First Document Processing
+# DocuSûr
 
-<p align="center">
-  <strong>🔒 Zero-Server · 100% Browser RAM · GDPR by Design</strong>
-</p>
+Suite d'outils PDF qui s'exécute entièrement dans le navigateur : les fichiers traités ne sont jamais téléversés.
 
-## What is DocuSûr?
+- Site : https://docusur.kayzen-lyon.com
+- Éditeur : KAYZEN, Lyon — voir les mentions légales du site
+- État du projet : `AUDIT-2026-11-13.md` · Suite prévue : `ROADMAP.md`
 
-DocuSûr is a **premium document management SaaS** that processes all files entirely in the user's browser. No file ever leaves the client device — everything runs in RAM, providing an unmatched level of privacy and GDPR compliance.
+## Ce que fait l'application
 
-> **30+ functional tools** for PDF manipulation, conversion, security, and OCR — all running client-side.
+69 outils répartis en cinq familles : gestion des pages (fusionner, diviser, réorganiser, compresser, réparer), conversion (images, texte, Markdown, CSV, Word, Excel, PowerPoint, HTML), édition (numérotation, filigrane, tampon, mention de signature, éditeur visuel), sécurité (chiffrement AES-256, déverrouillage, caviardage, purge des métadonnées, anonymisation) et analyse (OCR, comparaison, extraction, QR code).
 
-## 🏗️ Architecture
+Tout le traitement a lieu dans l'onglet. Le serveur ne sert que les fichiers du site.
 
-```
-┌──────────────────────────────────────────────────┐
-│                   Browser (RAM)                  │
-│                                                  │
-│  ┌─────────┐  ┌──────────┐  ┌────────────────┐  │
-│  │ pdf-lib │  │ pdfjs-dist│  │ Tesseract.js   │  │
-│  │ Merge   │  │ Render    │  │ OCR (WASM)     │  │
-│  │ Split   │  │ Extract   │  │ French+English │  │
-│  │ Encrypt │  │ Convert   │  │                │  │
-│  └─────────┘  └──────────┘  └────────────────┘  │
-│  ┌─────────┐  ┌──────────┐  ┌────────────────┐  │
-│  │mammoth.js│  │  xlsx    │  │  JSZip         │  │
-│  │Word→PDF │  │Excel→PDF │  │  PPT→PDF       │  │
-│  └─────────┘  └──────────┘  └────────────────┘  │
-│                                                  │
-│  🔐 AES-256-GCM encryption via Web Crypto API   │
-│  📄 All processing in RAM — zero disk, zero net  │
-└──────────────────────────────────────────────────┘
-                    ↕ NOTHING
-┌──────────────────────────────────────────────────┐
-│               Server (None)                      │
-│          No backend. No storage. No tracking.    │
-└──────────────────────────────────────────────────┘
-```
+## Pile technique
 
-## 🛡️ Security Features
+| Rôle | Outil |
+|---|---|
+| Interface | React 18, TypeScript, Vite 7, Tailwind CSS 3, react-router 6 |
+| Manipulation PDF | pdf-lib, avec fontkit et DejaVu Sans pour le texte Unicode |
+| Rendu et extraction | pdf.js |
+| Caviardage, réparation, métadonnées | MuPDF (WebAssembly) |
+| Chiffrement, compression sans perte | qpdf (WebAssembly) |
+| OCR | Tesseract.js, moteur et langues auto-hébergés |
+| Formats Office | mammoth, docx, SheetJS, pptxgenjs, JSZip |
+| Application installable | vite-plugin-pwa |
 
-- **AES-256-GCM Encryption**: PDF protection using the Web Crypto API with PBKDF2 key derivation (100,000 iterations)
-- **Metadata Purge**: Complete removal of author, dates, software fingerprints, and hidden data
-- **Text Redaction**: Find-and-censor sensitive text with permanent black rectangles
-- **Digital Signature**: Local signature stamp with name and date
-- **Zero Network**: No file ever touches a server — guaranteed by architecture
+Les licences sont listées sur la page `/licences` du site.
 
-## 📦 Technology Stack
-
-| Library | Purpose | Type |
-|---------|---------|------|
-| **pdf-lib** | PDF creation, manipulation, merge, split, watermark | Pure JS |
-| **pdfjs-dist** | PDF rendering, text extraction, page conversion | Mozilla |
-| **Tesseract.js** | OCR (Optical Character Recognition) | WASM |
-| **mammoth.js** | Word (.docx) → HTML → PDF conversion | Pure JS |
-| **xlsx** | Excel (.xlsx/.csv) ↔ PDF conversion | Pure JS |
-| **JSZip** | PowerPoint (.pptx) text extraction | Pure JS |
-| **Web Crypto API** | AES-256-GCM encryption/decryption | Native |
-
-## 🎨 Design System
-
-- **Typography**: Inter (Google Fonts)
-- **Colors**: Navy (`#002B5C`), Trust Blue (`#4A90D9`), Emerald (`#10B981`), Bright Red (`#E63946`)
-- **Framework**: React 18 + Vite + TypeScript + Tailwind CSS + shadcn/ui
-- **Animations**: Framer Motion with spring physics
-
-## 🚀 Functional Tools (28/30)
-
-### 📂 Management
-Merge · Split · Compress · Rotate · Reorder · Repair
-
-### ✏️ Editing
-Page Numbers · Watermark · Text Edit · Signature · Crop · Redact
-
-### 🔐 Security
-**Encrypt (AES-256)** · **Decrypt** · Metadata Purge
-
-### 🔄 Conversion
-PDF↔JPG · PDF→Word · PDF→Excel · PDF→PPT · Word→PDF · Excel→PDF · PPT→PDF · HTML→PDF · PDF/A Archive · Scan to PDF
-
-### 🧠 Advanced (WASM)
-**OCR** (Tesseract.js — French + English) · Document Comparison
-
-### 🔜 Coming Soon
-Translation (local AI models) · Visual Workflow Editor
-
-## 📋 GDPR Compliance
-
-DocuSûr is **GDPR-compliant by design**:
-- ✅ No personal data collection
-- ✅ No file upload to any server
-- ✅ No cookies for tracking
-- ✅ No third-party analytics
-- ✅ Processing exclusively in browser RAM
-- ✅ Files are garbage-collected when the tab closes
-
-## 🏃 Getting Started
+## Démarrer
 
 ```bash
-git clone <YOUR_GIT_URL>
-cd docusur
-npm install
+npm ci
+```
+
+```bash
 npm run dev
 ```
 
-## 📄 License
+Le serveur de développement écoute sur le port 8080.
 
-Proprietary — All rights reserved.
+| Commande | Effet |
+|---|---|
+| `npm run build` | Régénère le sitemap, puis construit dans `dist/` |
+| `npm run preview` | Sert `dist/` avec les en-têtes de sécurité de production |
+| `npm test` | Lance les tests unitaires (Vitest) |
+| `npm run lint` | Lance ESLint |
+| `node scripts/gen-icons.mjs` | Régénère les icônes et l'image de partage |
+| `node scripts/gen-fixtures.mjs` | Fabrique des fichiers d'essai dans `dist/fixtures` |
 
----
+## Organisation du code
 
-<p align="center">
-  <em>Built with conviction: your documents deserve privacy.</em>
-</p>
+```
+src/
+  constants/tools.ts        Liste des outils affichés (identifiant, nom, catégorie)
+  lib/site.ts               Domaine canonique et identité de l'éditeur — source unique
+  lib/pdf/
+    tool-config.ts          Formats acceptés et options de chaque outil
+    processors.ts           Registre des traitements et outils historiques
+    new-tools*.ts           Outils ajoutés par vagues
+    engine-processors.ts    Traitements adossés à MuPDF, qpdf et Tesseract
+    shared.ts               Fonctions communes, testées dans shared.test.ts
+  components/docusur/       En-tête, pied de page, zone de dépôt, vues de traitement
+  pages/                    Une page par route
+  index.css                 Charte graphique KAYZEN : couleurs, typographie, boutons
+```
+
+### Ajouter un outil
+
+1. Le déclarer dans `src/constants/tools.ts`.
+2. Décrire ses formats et ses options dans `src/lib/pdf/tool-config.ts`.
+3. Écrire son traitement, de type `ProcessorFn`, et l'inscrire dans le registre de `processors.ts`.
+4. Ajouter un test dans `src/lib/pdf/processors.test.ts`. Un test vérifie déjà que tout outil affiché a une configuration et un traitement.
+
+Deux règles à respecter :
+
+- Charger pdf-lib par `loadPdfLib()` de `shared.ts`, jamais par un import direct : c'est ce qui rend l'écriture de texte tolérante aux caractères que les polices standard ne connaissent pas.
+- Pour un PDF créé à partir de texte, utiliser `embedTextFonts()` afin d'obtenir une police Unicode.
+
+## Charte graphique
+
+L'interface suit la charte de kayzen-lyon.com : navy `#1F3B61`, terracotta `#B7481F`, polices Outfit (titres, boutons) et Plus Jakarta Sans (texte) servies depuis `public/fonts`. Les jetons de couleur, l'échelle typographique et les classes `.btn`, `.eyebrow`, `.band-navy` et `.card-*` sont dans `src/index.css` ; les ombres et les rayons dans `tailwind.config.ts`.
+
+## Sécurité et confidentialité
+
+- `vercel.json` définit la politique de sécurité du contenu, l'interdiction d'encadrement par un site tiers et la redirection de `docusur.vercel.app` vers le domaine principal. `vite preview` applique les mêmes en-têtes, pour tester en local ce qui sera en ligne.
+- Aucune ressource n'est chargée depuis un autre domaine : polices, moteurs WebAssembly et données OCR sont servis par le site.
+- Le navigateur conserve uniquement le thème, le cache de l'application et un historique des noms de fichiers traités, effacé au bout d'une heure.
+
+Toute affirmation publiée sur le site doit pouvoir être vérifiée dans ce dépôt.
+
+## Déploiement
+
+Le site est hébergé par Vercel. Les données OCR (`public/tess`, `public/tessdata`, environ 60 Mo) ne sont pas versionnées : un déploiement doit donc partir d'un poste qui les possède.
+
+```bash
+vercel
+```
+
+```bash
+vercel --prod
+```
+
+La première commande crée un aperçu, la seconde met en production.

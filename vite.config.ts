@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "robots.txt"],
+      includeAssets: ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", "robots.txt"],
       manifest: {
         name: "DocuSûr — Outils PDF 100 % locaux",
         short_name: "DocuSûr",
@@ -42,11 +42,13 @@ export default defineConfig(({ mode }) => ({
         background_color: "#ffffff",
         display: "standalone",
         lang: "fr",
+        id: "/",
+        scope: "/",
         start_url: "/",
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
@@ -55,13 +57,23 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         // Les moteurs OCR/WASM lourds sont mis en cache à l'usage (runtimeCaching),
         // pas dans le precache du shell — sinon 28 Mo téléchargés à l'installation.
-        globIgnores: ["tess/**", "tessdata/**", "**/*.wasm", "assets/pdf.worker*"],
+        // Les polices DejaVu (1,4 Mo) ne servent qu'aux conversions texte vers PDF :
+        // elles sont mises en cache à la première utilisation, pas à l'installation.
+        // Même logique pour les bibliothèques lourdes propres à un seul outil
+        // (HEIC, tableurs, PowerPoint, QR code) : inutile de les imposer à
+        // l'installation ; leur nom haché permet un cache définitif à l'usage.
+        globIgnores: [
+          "tess/**", "tessdata/**", "**/*.wasm", "assets/pdf.worker*", "fonts/DejaVu*", "og-image.jpg",
+          "assets/heic2any*", "assets/xlsx*", "assets/pptxgen*", "assets/jsQR*",
+        ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/assets\//],
+        // Ces adresses sont de vrais fichiers : le service worker ne doit pas
+        // répondre par la page d'accueil à leur place.
+        navigateFallbackDenylist: [/^\/assets\//, /^\/tess/, /^\/fonts\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\.(wasm|mjs)$/.test(url.pathname) || url.pathname.startsWith("/tess") || url.pathname.startsWith("/tessdata"),
+            urlPattern: ({ url }) => /\.(wasm|mjs)$/.test(url.pathname) || url.pathname.startsWith("/tess") || url.pathname.startsWith("/tessdata") || url.pathname.startsWith("/fonts/DejaVu") || /^\/assets\/(heic2any|xlsx|pptxgen|jsQR)/.test(url.pathname),
             handler: "CacheFirst",
             options: {
               cacheName: "docusur-engines",

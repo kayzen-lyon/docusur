@@ -51,6 +51,7 @@ export const ProcessingView = ({ progress, status, result, error, onReset }: Pro
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
+        role="alert"
         className="bg-card p-8 rounded-2xl border border-destructive/30 text-center space-y-4"
       >
         <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
@@ -72,6 +73,8 @@ export const ProcessingView = ({ progress, status, result, error, onReset }: Pro
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
+        role="status"
+        aria-live="polite"
         className="bg-card p-8 rounded-2xl border border-border text-center space-y-6"
       >
         <motion.div

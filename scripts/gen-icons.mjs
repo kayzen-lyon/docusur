@@ -1,24 +1,69 @@
-// Génère les icônes PWA (maskable) à partir d'un SVG DocuSûr : bouclier + éclair.
+// Génère les icônes de l'application et l'image de partage, à la charte KAYZEN
+// (navy #132944, or #F3BD49, terracotta #B7481F), à partir de SVG écrits ici.
+// À relancer après toute modification : node scripts/gen-icons.mjs
 import sharp from 'sharp';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const pub = join(process.cwd(), 'public');
 
-// Fond navy plein bord à bord (safe-zone maskable), éclair rouge, monogramme.
-const svg = (size) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#002347"/>
-  <path d="M256 96 L360 140 L360 250 C360 330 312 388 256 416 C200 388 152 330 152 250 L152 140 Z"
-        fill="none" stroke="#2f6fd0" stroke-width="18" stroke-linejoin="round"/>
-  <path d="M272 176 L212 278 L252 278 L240 344 L306 236 L262 236 Z" fill="#e23b42"/>
+const NAVY = '#132944';
+const GOLD = '#F3BD49';
+const TERRACOTTA = '#B7481F';
+
+// Bouclier coché. `scale` réduit le motif pour la zone de sécurité des
+// icônes masquables (le système peut rogner jusqu'à 20 % de chaque bord).
+const shield = (scale = 1) => `
+  <g transform="translate(256 256) scale(${scale}) translate(-256 -256)" fill="none" stroke="${GOLD}"
+     stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 92 L384 140 V252 C384 338 330 396 256 424 C182 396 128 338 128 252 V140 Z"/>
+    <path d="M200 258 L240 298 L316 214"/>
+  </g>`;
+
+const icon = ({ radius, scale }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="${radius}" fill="${NAVY}"/>${shield(scale)}
+</svg>`;
+
+const ogImage = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="light" cx="88%" cy="0%" r="55%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm" cx="0%" cy="100%" r="60%">
+      <stop offset="0" stop-color="${TERRACOTTA}" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="${TERRACOTTA}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="${NAVY}"/>
+  <rect width="1200" height="630" fill="url(#light)"/>
+  <rect width="1200" height="630" fill="url(#warm)"/>
+  <g transform="translate(80 84) scale(0.22)">
+    <rect width="512" height="512" rx="112" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18" stroke-width="6"/>
+    ${shield(0.78)}
+  </g>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="216" y="158" font-size="50" font-weight="800" fill="#ffffff">DocuS<tspan fill="${GOLD}">ûr</tspan></text>
+    <text x="80" y="330" font-size="76" font-weight="800" fill="#ffffff" letter-spacing="-2">Vos PDF ne quittent pas</text>
+    <text x="80" y="420" font-size="76" font-weight="800" fill="${GOLD}" letter-spacing="-2">votre appareil.</text>
+    <text x="80" y="508" font-size="31" font-weight="400" fill="#ffffff" fill-opacity="0.78">Fusionner, compresser, convertir, protéger : tout se passe dans votre navigateur.</text>
+    <text x="80" y="566" font-size="24" font-weight="700" fill="#ffffff" fill-opacity="0.6" letter-spacing="3">GRATUIT · SANS COMPTE · CONÇU À LYON PAR KAYZEN</text>
+  </g>
 </svg>`;
 
 async function main() {
-  const buf512 = Buffer.from(svg(512));
-  await sharp(buf512).resize(192, 192).png().toFile(join(pub, 'icon-192.png'));
-  await sharp(buf512).resize(512, 512).png().toFile(join(pub, 'icon-512.png'));
-  // apple-touch-icon avec léger padding géré par le fond plein
-  await sharp(buf512).resize(180, 180).png().toFile(join(pub, 'apple-touch-icon.png'));
-  console.log('Icônes PWA générées dans public/');
+  const rounded = Buffer.from(icon({ radius: 112, scale: 1 }));
+  const fullBleed = Buffer.from(icon({ radius: 0, scale: 1 }));
+  const maskable = Buffer.from(icon({ radius: 0, scale: 0.72 }));
+
+  writeFileSync(join(pub, 'favicon.svg'), icon({ radius: 112, scale: 1 }));
+  await sharp(rounded).resize(32, 32).png().toFile(join(pub, 'favicon-32.png'));
+  await sharp(rounded).resize(192, 192).png().toFile(join(pub, 'icon-192.png'));
+  await sharp(rounded).resize(512, 512).png().toFile(join(pub, 'icon-512.png'));
+  await sharp(maskable).resize(512, 512).png().toFile(join(pub, 'icon-maskable-512.png'));
+  // iOS arrondit lui-même l'icône : fond plein, sans coins.
+  await sharp(fullBleed).resize(180, 180).png().toFile(join(pub, 'apple-touch-icon.png'));
+  await sharp(Buffer.from(ogImage)).jpeg({ quality: 88 }).toFile(join(pub, 'og-image.jpg'));
+  console.log('Icônes et image de partage générées dans public/');
 }
 main();

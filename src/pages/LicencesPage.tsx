@@ -17,6 +17,9 @@ const libs: { name: string; license: string; use: string }[] = [
   { name: "React / React Router", license: "MIT", use: "Interface de l'application" },
   { name: "Tailwind CSS", license: "MIT", use: "Système de design" },
   { name: "lucide-react", license: "ISC", use: "Icônes" },
+  { name: "@pdf-lib/fontkit", license: "MIT", use: "Polices embarquées dans les PDF générés" },
+  { name: "DejaVu Sans", license: "Bitstream Vera / domaine public", use: "Police Unicode des PDF créés à partir de texte" },
+  { name: "Outfit, Plus Jakarta Sans", license: "SIL OFL 1.1", use: "Polices de l'interface, servies localement" },
 ];
 
 export default function LicencesPage() {

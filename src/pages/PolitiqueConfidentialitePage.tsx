@@ -45,8 +45,7 @@ const PolitiqueConfidentialitePage = () => {
           </p>
           <ul className="list-disc pl-5 text-muted-foreground text-sm space-y-2">
             <li>
-              <strong className={STRONG}>Préférences :</strong> thème clair ou sombre et choix fait dans le bandeau
-              d'information (stockage local du navigateur).
+              <strong className={STRONG}>Préférences :</strong> thème clair ou sombre (stockage local du navigateur).
             </li>
             <li>
               <strong className={STRONG}>Historique récent :</strong> le nom, la taille et l'outil utilisé pour chaque

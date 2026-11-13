@@ -1,50 +1,52 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
+import { MotionConfig } from "framer-motion";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/docusur/ErrorBoundary";
 import { Layout } from "@/components/docusur/Layout";
 import Index from "./pages/Index";
-import ToolsPage from "./pages/ToolsPage";
-import ToolPage from "./pages/ToolPage";
-import SecurityPage from "./pages/SecurityPage";
-import AboutPage from "./pages/AboutPage";
-import CgvPage from "./pages/CgvPage";
-import MentionsLegalesPage from "./pages/MentionsLegalesPage";
-import PolitiqueConfidentialitePage from "./pages/PolitiqueConfidentialitePage";
-import TarifsPage from "./pages/TarifsPage";
-import LicencesPage from "./pages/LicencesPage";
-import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+// L'accueil est chargé d'emblée ; les autres pages le sont à la demande,
+// pour que la première visite ne télécharge pas tout le site.
+const ToolsPage = lazy(() => import("./pages/ToolsPage"));
+const ToolPage = lazy(() => import("./pages/ToolPage"));
+const SecurityPage = lazy(() => import("./pages/SecurityPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const CgvPage = lazy(() => import("./pages/CgvPage"));
+const MentionsLegalesPage = lazy(() => import("./pages/MentionsLegalesPage"));
+const PolitiqueConfidentialitePage = lazy(() => import("./pages/PolitiqueConfidentialitePage"));
+const TarifsPage = lazy(() => import("./pages/TarifsPage"));
+const LicencesPage = lazy(() => import("./pages/LicencesPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
+  // `reducedMotion="user"` : les animations respectent le réglage
+  // « réduire les animations » du système, y compris celles en boucle.
+  <MotionConfig reducedMotion="user">
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
       <BrowserRouter>
         <ErrorBoundary>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Index />} />
-            <Route path="outils" element={<ToolsPage />} />
-            <Route path="outils/:id" element={<ToolPage />} />
-            <Route path="tarifs" element={<TarifsPage />} />
-            <Route path="securite" element={<SecurityPage />} />
-            <Route path="a-propos" element={<AboutPage />} />
-            <Route path="cgv" element={<CgvPage />} />
-            <Route path="mentions-legales" element={<MentionsLegalesPage />} />
-            <Route path="politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
-            <Route path="licences" element={<LicencesPage />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<Layout />}>
+                <Route index element={<Index />} />
+                <Route path="outils" element={<ToolsPage />} />
+                <Route path="outils/:id" element={<ToolPage />} />
+                <Route path="tarifs" element={<TarifsPage />} />
+                <Route path="securite" element={<SecurityPage />} />
+                <Route path="a-propos" element={<AboutPage />} />
+                <Route path="cgv" element={<CgvPage />} />
+                <Route path="mentions-legales" element={<MentionsLegalesPage />} />
+                <Route path="politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
+                <Route path="licences" element={<LicencesPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </Suspense>
         </ErrorBoundary>
       </BrowserRouter>
     </TooltipProvider>
-  </QueryClientProvider>
+  </MotionConfig>
 );
 
 export default App;

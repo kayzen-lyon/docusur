@@ -1,5 +1,5 @@
 import type { ProcessorFn, ProcessedResult, ProgressCallback } from './types';
-import { pdfBlob, loadPdfLib, htmlToPlainText, sniffImageType } from './shared';
+import { pdfBlob, loadPdfLib, htmlToPlainText, sniffImageType, embedTextFonts } from './shared';
 
 // Helper to create PDF blob from Uint8Array (fixes TS Uint8Array/BlobPart compat)
 
@@ -457,8 +457,7 @@ const wordToPdf: ProcessorFn = async (files, onProgress) => {
   const textContent = htmlDoc.body.innerText || htmlDoc.body.textContent || '';
   const lines = textContent.split('\n').filter(l => l.trim());
   const doc = await PDFDocument.create();
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { regular: font, bold: boldFont } = await embedTextFonts(doc);
   const fontSize = 11;
   const lineHeight = fontSize * 1.5;
   const margin = 50;
@@ -500,8 +499,7 @@ const excelToPdf: ProcessorFn = async (files, onProgress) => {
   const data = await files[0].arrayBuffer();
   const workbook = XLSX.read(data, { type: 'array' });
   const doc = await PDFDocument.create();
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { regular: font, bold: boldFont } = await embedTextFonts(doc);
   onProgress(40, 'Conversion des feuilles…');
   for (let si = 0; si < workbook.SheetNames.length; si++) {
     const sheetName = workbook.SheetNames[si];
@@ -543,8 +541,7 @@ const pptToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(10, 'Extraction du contenu…');
   const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const doc = await PDFDocument.create();
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+  const { regular: font, bold: boldFont } = await embedTextFonts(doc);
   // PPT files are ZIP-based; extract text from XML
   const JSZip = (await import('jszip')).default;
   const zip = await JSZip.loadAsync(await files[0].arrayBuffer());
@@ -589,7 +586,7 @@ const htmlToPdf: ProcessorFn = async (files, onProgress) => {
   const lines = content.split('\n');
   onProgress(40, 'Mise en page…');
   const doc = await PDFDocument.create();
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const { regular: font } = await embedTextFonts(doc);
   let page = doc.addPage([595, 842]);
   let yPos = 842 - 50;
   for (let i = 0; i < lines.length; i++) {

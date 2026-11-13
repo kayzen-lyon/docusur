@@ -1,6 +1,6 @@
 // Nouveaux outils (plan D). Majoritairement pdf-lib / pdf.js / petites libs OSS.
 import type { ProcessorFn, ProcessedResult } from './types';
-import { pdfBlob, loadPdfLib, parsePageRanges, parseCsv, findPersonalData } from './shared';
+import { pdfBlob, loadPdfLib, parsePageRanges, parseCsv, findPersonalData, embedTextFonts } from './shared';
 
 const loadPdfJs = async () => {
   const pdfjsLib = await import('pdfjs-dist');
@@ -149,7 +149,7 @@ export const textToPdf: ProcessorFn = async (files, onProgress) => {
   const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const text = await files[0].text();
   const out = await PDFDocument.create();
-  const font = await out.embedFont(StandardFonts.Helvetica);
+  const { regular: font } = await embedTextFonts(out);
   const size = 11, margin = 50, lh = size * 1.5;
   let page = out.addPage([595, 842]);
   let y = 842 - margin;
@@ -181,8 +181,7 @@ export const markdownToPdf: ProcessorFn = async (files, onProgress) => {
   const md = await files[0].text();
   const tokens = marked.lexer(md);
   const out = await PDFDocument.create();
-  const font = await out.embedFont(StandardFonts.Helvetica);
-  const bold = await out.embedFont(StandardFonts.HelveticaBold);
+  const { regular: font, bold: bold } = await embedTextFonts(out);
   const margin = 50;
   let page = out.addPage([595, 842]);
   let y = 842 - margin;
@@ -221,8 +220,7 @@ export const csvToPdf: ProcessorFn = async (files, onProgress) => {
   const rows = parseCsv(await files[0].text());
   if (rows.length === 0) throw new Error('Ce fichier CSV ne contient aucune ligne.');
   const out = await PDFDocument.create();
-  const font = await out.embedFont(StandardFonts.Helvetica);
-  const bold = await out.embedFont(StandardFonts.HelveticaBold);
+  const { regular: font, bold: bold } = await embedTextFonts(out);
   const MAX_COLS = 12;
   const totalCols = Math.max(...rows.map((r) => r.length));
   const cols = Math.min(totalCols, MAX_COLS);

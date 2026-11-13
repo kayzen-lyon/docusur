@@ -4,7 +4,7 @@
 // formatBytes, parsePageRanges…) et n'étaient donc pas testables. Tout ce qui
 // est ici est pur, ou n'a besoin que du DOM : voir shared.test.ts.
 
-import type { PDFFont, PDFPage, PDFPageDrawTextOptions } from 'pdf-lib';
+import type { PDFDocument, PDFFont, PDFPage, PDFPageDrawTextOptions } from 'pdf-lib';
 
 // ───────────────────────── Fichiers ─────────────────────────
 
@@ -105,6 +105,11 @@ const REPLACEMENTS: Record<string, string> = {
   '\u201A': ',',
 };
 
+/** Fins de ligne Windows et tabulations, qu'aucune police ne sait dessiner. */
+export function normalizeWhitespace(text: string): string {
+  return text.replace(/\r\n?/g, "\n").replace(/\t/g, "    ");
+}
+
 export function isWinAnsi(char: string): boolean {
   const code = char.codePointAt(0) ?? 0;
   return (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || CP1252_EXTRAS.has(char);
@@ -123,7 +128,7 @@ export function isWinAnsi(char: string): boolean {
  */
 export function toWinAnsi(text: string): string {
   let out = '';
-  for (const char of text.replace(/\r\n?/g, '\n').replace(/\t/g, '    ')) {
+  for (const char of normalizeWhitespace(text)) {
     if (char === '\n' || isWinAnsi(char)) {
       out += char;
       continue;
@@ -260,14 +265,74 @@ export async function loadPdfLib() {
 
     const drawText = lib.PDFPage.prototype.drawText;
     lib.PDFPage.prototype.drawText = function (this: PDFPage, text: string, options?: PDFPageDrawTextOptions) {
-      return drawText.call(this, isStandard(options?.font) ? toWinAnsi(text) : text, options);
+      return drawText.call(this, isStandard(options?.font) ? toWinAnsi(text) : normalizeWhitespace(text), options);
     };
 
     const widthOfTextAtSize = lib.PDFFont.prototype.widthOfTextAtSize;
     lib.PDFFont.prototype.widthOfTextAtSize = function (this: PDFFont, text: string, size: number) {
       // Un saut de ligne n'a pas de largeur : il ferait échouer l'encodage.
-      return widthOfTextAtSize.call(this, isStandard(this) ? toWinAnsi(text).replace(/\n/g, ' ') : text, size);
+      const safe = isStandard(this) ? toWinAnsi(text) : normalizeWhitespace(text);
+      return widthOfTextAtSize.call(this, safe.replace(/\n/g, ' '), size);
     };
   }
   return lib;
+}
+
+// ───────────────────────── Police Unicode ─────────────────────────
+
+export interface TextFonts {
+  regular: PDFFont;
+  bold: PDFFont;
+  /** Faux si la police Unicode n'a pas pu être chargée (repli sur Helvetica). */
+  unicode: boolean;
+}
+
+const fontBytes = new Map<string, Promise<ArrayBuffer>>();
+
+function fetchFont(url: string): Promise<ArrayBuffer> {
+  let pending = fontBytes.get(url);
+  if (!pending) {
+    pending = fetch(url).then((response) => {
+      if (!response.ok) throw new Error('Police indisponible : ' + url);
+      return response.arrayBuffer();
+    });
+    // Un échec (hors ligne) ne doit pas rester en cache pour toute la session.
+    pending.catch(() => fontBytes.delete(url));
+    fontBytes.set(url, pending);
+  }
+  return pending;
+}
+
+/**
+ * Polices des PDF que DocuSûr crée de toutes pièces (texte, Markdown, CSV,
+ * Word, Excel, PowerPoint, HTML vers PDF).
+ *
+ * DejaVu Sans couvre le latin étendu, le grec, le cyrillique, les flèches et
+ * les symboles courants : le texte est restitué tel quel, sans « ? ».
+ * Seuls les caractères utilisés sont embarqués dans le PDF.
+ * Si la police ne peut pas être chargée, on retombe sur Helvetica, dont les
+ * caractères inconnus sont remplacés (voir toWinAnsi) : la conversion aboutit
+ * toujours.
+ */
+export async function embedTextFonts(doc: PDFDocument): Promise<TextFonts> {
+  const { StandardFonts } = await loadPdfLib();
+  try {
+    const [fontkit, regular, bold] = await Promise.all([
+      import('@pdf-lib/fontkit').then((module) => module.default),
+      fetchFont('/fonts/DejaVuSans.ttf'),
+      fetchFont('/fonts/DejaVuSans-Bold.ttf'),
+    ]);
+    doc.registerFontkit(fontkit);
+    return {
+      regular: await doc.embedFont(regular, { subset: true }),
+      bold: await doc.embedFont(bold, { subset: true }),
+      unicode: true,
+    };
+  } catch {
+    return {
+      regular: await doc.embedFont(StandardFonts.Helvetica),
+      bold: await doc.embedFont(StandardFonts.HelveticaBold),
+      unicode: false,
+    };
+  }
 }

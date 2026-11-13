@@ -46,7 +46,7 @@ function computeCompliance(data: AnalysisData): { score: number; checks: Complia
       status: 'danger',
       message: `Le champ auteur contient "${author}". Risque de fuite d'identité.`,
       icon: User,
-      action: { label: 'Purger les métadonnées', route: '/outil/purge-adn' },
+      action: { label: 'Purger les métadonnées', route: '/outils/purge-adn' },
     });
     score -= 25;
   } else {
@@ -61,7 +61,7 @@ function computeCompliance(data: AnalysisData): { score: number; checks: Complia
       status: 'warning',
       message: `Créé avec "${creator}". Peut révéler votre environnement de travail.`,
       icon: FileWarning,
-      action: { label: 'Purger les métadonnées', route: '/outil/purge-adn' },
+      action: { label: 'Purger les métadonnées', route: '/outils/purge-adn' },
     });
     score -= 15;
   } else {
@@ -76,7 +76,7 @@ function computeCompliance(data: AnalysisData): { score: number; checks: Complia
       status: 'warning',
       message: `Producteur : "${producer}".`,
       icon: Fingerprint,
-      action: { label: 'Purger les métadonnées', route: '/outil/purge-adn' },
+      action: { label: 'Purger les métadonnées', route: '/outils/purge-adn' },
     });
     score -= 10;
   } else {
@@ -93,7 +93,7 @@ function computeCompliance(data: AnalysisData): { score: number; checks: Complia
       status: 'warning',
       message: 'Peu de texte par page. Le PDF pourrait contenir des images lourdes non optimisées.',
       icon: Gauge,
-      action: { label: 'Compresser le PDF', route: '/outil/compresser' },
+      action: { label: 'Compresser le PDF', route: '/outils/compresser' },
     });
     score -= 10;
   } else {
@@ -121,7 +121,7 @@ function computeCompliance(data: AnalysisData): { score: number; checks: Complia
       status: 'warning',
       message: `Date visible : ${creationDate}.`,
       icon: Calendar,
-      action: { label: 'Purger les métadonnées', route: '/outil/purge-adn' },
+      action: { label: 'Purger les métadonnées', route: '/outils/purge-adn' },
     });
     score -= 5;
   } else {
@@ -157,7 +157,7 @@ export const AnalysisResultView = ({ result, onReset }: Props) => {
   const statCards = [
     { label: 'Pages', value: data.summary.pages, color: 'text-trust-blue' },
     { label: 'Mots', value: data.summary.words.toLocaleString('fr-FR'), color: 'text-emerald' },
-    { label: 'Caractères', value: data.summary.characters.toLocaleString('fr-FR'), color: 'text-primary' },
+    { label: 'Caractères', value: data.summary.characters.toLocaleString('fr-FR'), color: 'text-navy' },
     { label: 'Score Santé', value: `${score}%`, color: score >= 80 ? 'text-emerald' : score >= 50 ? 'text-amber-500' : 'text-bright-red' },
   ];
 
@@ -205,19 +205,19 @@ export const AnalysisResultView = ({ result, onReset }: Props) => {
       <div className="flex items-center gap-2">
         <button
           onClick={() => setView('tree')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${view === 'tree' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${view === 'tree' ? 'bg-primary text-primary-foreground font-display' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
         >
           <Layers className="w-3 h-3 inline mr-1" /> Arborescence
         </button>
         <button
           onClick={() => setView('security')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${view === 'security' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${view === 'security' ? 'bg-primary text-primary-foreground font-display' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
         >
           <ShieldAlert className="w-3 h-3 inline mr-1" /> Conseils de Sécurité
         </button>
         <button
           onClick={() => setView('json')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${view === 'json' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${view === 'json' ? 'bg-primary text-primary-foreground font-display' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
         >
           <Code className="w-3 h-3 inline mr-1" /> JSON
         </button>
@@ -319,7 +319,7 @@ export const AnalysisResultView = ({ result, onReset }: Props) => {
       <div className="flex gap-3">
         <button
           onClick={() => result.files[0] && downloadBlob(result.files[0].blob, result.files[0].filename)}
-          className="flex-1 flex items-center justify-center gap-2 bg-primary text-primary-foreground py-3 rounded-xl font-semibold hover:opacity-90 transition text-sm"
+          className="flex-1 flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display py-3 rounded-full font-semibold hover:shadow-e3 transition text-sm"
         >
           <Download className="w-4 h-4" /> Télécharger le rapport JSON
         </button>

@@ -135,7 +135,7 @@ export function PdfEditor() {
       <div className="bg-card p-8 rounded-2xl border border-emerald/30 text-center space-y-5">
         <p className="text-lg font-bold text-foreground">PDF modifié ({items.length} élément{items.length > 1 ? "s" : ""})</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={() => downloadBlob(result, (file?.name.replace(/\.pdf$/i, "") || "document") + "_modifié.pdf")} className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition text-sm">
+          <button onClick={() => downloadBlob(result, (file?.name.replace(/\.pdf$/i, "") || "document") + "_modifié.pdf")} className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display px-6 py-3 rounded-full font-semibold hover:shadow-e3 transition text-sm">
             <Download className="w-4 h-4" /> Télécharger
           </button>
           <button onClick={() => setResult(null)} className="border border-border text-muted-foreground hover:text-foreground px-6 py-3 rounded-xl text-sm transition">Continuer l'édition</button>
@@ -148,10 +148,10 @@ export function PdfEditor() {
     return (
       <div
         onClick={() => document.getElementById("editor-file")?.click()}
-        className="cursor-pointer bg-card p-10 rounded-2xl border-2 border-dashed border-border hover:border-trust-blue/40 flex flex-col items-center gap-4 text-center transition"
+        className="cursor-pointer bg-card p-10 rounded-2xl border-2 border-dashed border-border hover:border-primary/40 flex flex-col items-center gap-4 text-center transition"
       >
         {loading ? <Loader2 className="w-8 h-8 text-trust-blue animate-spin" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
-        <p className="text-lg font-bold text-primary">{loading ? "Chargement du PDF…" : "Déposez un PDF à éditer"}</p>
+        <p className="text-lg font-bold text-navy">{loading ? "Chargement du PDF…" : "Déposez un PDF à éditer"}</p>
         <input id="editor-file" type="file" accept=".pdf" className="hidden" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
       </div>
     );
@@ -165,7 +165,7 @@ export function PdfEditor() {
       {/* Barre d'outils */}
       <div className="flex flex-wrap items-center gap-2 bg-card border border-border rounded-xl p-2">
         {([["text", Type, "Texte"], ["highlight", Highlighter, "Surligner"], ["rect", Square, "Cadre"]] as const).map(([t, Icon, label]) => (
-          <button key={t} onClick={() => setTool(t)} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${tool === t ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+          <button key={t} onClick={() => setTool(t)} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${tool === t ? "bg-primary text-primary-foreground font-display" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
             <Icon className="w-3.5 h-3.5" /> {label}
           </button>
         ))}
@@ -174,7 +174,7 @@ export function PdfEditor() {
           <button key={c} onClick={() => setColor(c)} aria-label={`Couleur ${c}`} className={`w-6 h-6 rounded-full border-2 transition ${color === c ? "border-foreground scale-110" : "border-transparent"}`} style={{ background: c }} />
         ))}
         <div className="flex-1" />
-        <button onClick={exportPdf} disabled={exporting || !items.length} className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-xs font-bold hover:opacity-90 transition disabled:opacity-40">
+        <button onClick={exportPdf} disabled={exporting || !items.length} className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground font-display px-4 py-1.5 rounded-full text-xs font-bold hover:shadow-e3 transition disabled:opacity-40">
           {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Exporter
         </button>
       </div>

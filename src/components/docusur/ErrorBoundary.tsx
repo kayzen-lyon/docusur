@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </p>
             <button
               onClick={() => { this.setState({ hasError: false }); window.location.href = "/"; }}
-              className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-semibold hover:opacity-90 transition text-sm"
+              className="bg-primary text-primary-foreground font-display px-6 py-2.5 rounded-full font-semibold hover:shadow-e3 transition text-sm"
             >
               Revenir à l'accueil
             </button>

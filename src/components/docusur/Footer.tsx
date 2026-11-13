@@ -1,73 +1,75 @@
 import { Link } from "react-router-dom";
-import { Shield, Server } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { COMPANY, HOST } from "@/lib/site";
+
+const FOOTER_LINK = "text-white/75 hover:text-white transition-colors";
+const BADGE_LABEL = "text-[10px] uppercase tracking-[0.12em] font-display font-bold text-gold-bright mb-1";
 
 export function Footer() {
   return (
-    <footer className="py-16 bg-primary text-primary-foreground border-t border-primary/80">
-      <div className="max-w-7xl mx-auto px-6">
+    <footer className="band-navy py-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="grid md:grid-cols-4 gap-10 mb-14">
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2 mb-5">
-              <div className="w-8 h-8 bg-destructive rounded-lg flex items-center justify-center">
-                <Shield className="text-primary-foreground w-5 h-5" />
-              </div>
-              <span className="text-xl font-black tracking-tight">DocuSûr</span>
+            <div className="flex items-center gap-2.5 mb-5">
+              <span className="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center">
+                <ShieldCheck className="text-gold-bright w-5 h-5" aria-hidden="true" />
+              </span>
+              <span className="font-display text-xl font-extrabold tracking-tight text-white">DocuSûr</span>
             </div>
-            <p className="text-sm leading-relaxed max-w-sm mb-6 opacity-70">
-              Zéro stockage. 100% Français.<br />
-              Une solution de l'Économie Sociale et Solidaire (ESS) dédiée à la souveraineté documentaire.
+            <p className="text-sm leading-relaxed max-w-sm mb-6 text-white/75">
+              Vos fichiers ne quittent pas votre appareil.<br />
+              Une suite PDF conçue à Lyon par {COMPANY.name}, traitée entièrement dans votre navigateur.
             </p>
             <div className="flex items-center gap-5">
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-red-300 dark:text-red-700 mb-1">Label</span>
-                <span className="text-xs font-bold">French Tech</span>
+                <span className={BADGE_LABEL}>Traitement</span>
+                <span className="text-xs font-bold text-white">100 % local</span>
               </div>
-              <div className="w-px h-8 bg-primary-foreground/10" />
+              <div className="w-px h-8 bg-white/15" />
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-red-300 dark:text-red-700 mb-1">Statut</span>
-                <span className="text-xs font-bold">ESS Kayzen</span>
+                <span className={BADGE_LABEL}>Inscription</span>
+                <span className="text-xs font-bold text-white">Aucune</span>
               </div>
-              <div className="w-px h-8 bg-primary-foreground/10" />
+              <div className="w-px h-8 bg-white/15" />
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-red-300 dark:text-red-700 mb-1">Hébergement</span>
-                <span className="text-xs font-bold flex items-center gap-1">
-                  <Server className="w-3 h-3 text-red-300 dark:text-red-700" /> Vercel
-                </span>
+                <span className={BADGE_LABEL}>Conçu à</span>
+                <span className="text-xs font-bold text-white">Lyon</span>
               </div>
             </div>
           </div>
 
-          <div>
-            <h4 className="font-bold mb-5 uppercase tracking-widest text-xs">Navigation</h4>
-            <ul className="space-y-3 text-sm opacity-70">
-              <li><Link to="/outils" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Outils PDF</Link></li>
-              <li><Link to="/securite" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Sécurité & RAM</Link></li>
-              <li><Link to="/a-propos" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">À propos (ESS)</Link></li>
+          <nav aria-label="Navigation du pied de page">
+            <h2 className="font-display font-bold mb-5 uppercase tracking-[0.12em] text-xs text-white">Navigation</h2>
+            <ul className="space-y-3 text-sm">
+              <li><Link to="/outils" className={FOOTER_LINK}>Outils PDF</Link></li>
+              <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>
+              <li><Link to="/a-propos" className={FOOTER_LINK}>À propos</Link></li>
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h4 className="font-bold mb-5 uppercase tracking-widest text-xs">Légal</h4>
-            <ul className="space-y-3 text-sm opacity-70">
-              <li><Link to="/mentions-legales" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Mentions Légales</Link></li>
-              <li><Link to="/cgv" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">CGU / CGV</Link></li>
-              <li><Link to="/politique-de-confidentialite" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Politique de Confidentialité</Link></li>
-              <li><Link to="/licences" className="hover:text-red-300 dark:hover:text-red-700 transition-colors">Licences open source</Link></li>
+          <nav aria-label="Informations légales">
+            <h2 className="font-display font-bold mb-5 uppercase tracking-[0.12em] text-xs text-white">Légal</h2>
+            <ul className="space-y-3 text-sm">
+              <li><Link to="/mentions-legales" className={FOOTER_LINK}>Mentions Légales</Link></li>
+              <li><Link to="/cgv" className={FOOTER_LINK}>CGU</Link></li>
+              <li><Link to="/politique-de-confidentialite" className={FOOTER_LINK}>Politique de Confidentialité</Link></li>
+              <li><Link to="/licences" className={FOOTER_LINK}>Licences open source</Link></li>
             </ul>
-          </div>
+          </nav>
         </div>
 
-        <div className="pt-10 border-t border-primary-foreground/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div className="text-[11px] leading-relaxed opacity-70 max-w-2xl">
+        <div className="pt-10 border-t border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="text-xs leading-relaxed text-white/75 max-w-2xl">
             <p className="mb-1">
-              <span className="font-bold">Éditeur :</span> KAYZEN SASU (ESS), 6 rue Pierre Termier, 69009 Lyon.
-              <span className="mx-2">|</span> SIRET : 999 418 346 00014
+              <span className="font-bold text-white">Éditeur :</span> {COMPANY.legalName}, {COMPANY.registeredOffice}.
+              <span className="mx-2">|</span> SIRET : {COMPANY.siret}
             </p>
             <p>
-              <span className="font-bold">Hébergement :</span> Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.
+              <span className="font-bold text-white">Hébergement :</span> {HOST.name}, {HOST.address}.
             </p>
           </div>
-          <p className="text-[10px] uppercase tracking-[0.2em] font-bold opacity-60">
+          <p className="text-[11px] uppercase tracking-[0.12em] font-display font-bold text-white/75">
             © 2026 DocuSûr. Conçu à Lyon.
           </p>
         </div>

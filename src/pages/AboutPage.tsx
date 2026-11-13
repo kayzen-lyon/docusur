@@ -1,124 +1,123 @@
-import { Shield, Heart, Zap, MapPin } from "lucide-react";
+import { Shield, Code2, Zap, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { COMPANY } from "@/lib/site";
+
+const PILLARS = [
+  {
+    icon: Shield,
+    title: "Vos fichiers restent chez vous",
+    desc: "Chaque traitement s'exécute dans votre navigateur. Aucun document n'est envoyé à un serveur, ni au nôtre ni à un autre.",
+  },
+  {
+    icon: Zap,
+    title: "Rapide, sans attente d'envoi",
+    desc: "Pas de téléversement, donc pas de file d'attente : la puissance utilisée est celle de votre appareil.",
+  },
+  {
+    icon: Code2,
+    title: "Bâti sur des moteurs ouverts",
+    desc: "DocuSûr s'appuie sur des bibliothèques open source reconnues, dont nous publions la liste et les licences.",
+  },
+];
+
+const STEPS = [
+  { num: "1", title: "Traitement en mémoire", desc: "Le document est lu et transformé dans l'onglet du navigateur." },
+  { num: "2", title: "Aucun téléversement", desc: "Vos fichiers ne sont envoyés à aucun serveur." },
+  { num: "3", title: "Aucun entraînement", desc: "Vos documents ne servent à entraîner aucun modèle." },
+];
 
 const AboutPage = () => {
   return (
-    <div className="py-20">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Hero */}
-        <div className="text-center mb-20">
-          <div className="fade-up inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/5 text-primary text-sm font-bold mb-6">
-            <Heart className="w-4 h-4 text-destructive" /> Économie Sociale et Solidaire
-          </div>
-          <h1 className="fade-up fade-up-1 text-4xl md:text-6xl font-black text-primary mb-6 tracking-tighter">
+    <div className="py-14 md:py-20">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="text-center mb-16">
+          <p className="fade-up eyebrow mb-4">À propos</p>
+          <h1 className="fade-up fade-up-1 mb-6">
             Plus qu'un outil,
             <br />
-            <span className="text-destructive">un engagement éthique.</span>
+            <span className="text-primary">un principe : rien ne sort.</span>
           </h1>
           <p className="fade-up fade-up-2 text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            DocuSûr est né d'une conviction : la sécurité de vos documents ne doit pas être un luxe. En tant que service
-            de l'ESS Kayzen, notre mission est l'impact, pas seulement le profit.
+            DocuSûr est né d'une conviction : manipuler un PDF ne devrait pas obliger à le confier à un inconnu.
+            C'est un service de {COMPANY.name}, agence web à {COMPANY.city}.
           </p>
         </div>
 
-        {/* Pillars */}
-        <div className="grid md:grid-cols-3 gap-8 mb-24">
-          {[
-            {
-              icon: Shield,
-              title: "Souveraineté French Tech",
-              desc: "Labellisé French Tech, chaque ligne de code et chaque octet de donnée reste sous juridiction française.",
-            },
-            {
-              icon: Zap,
-              title: "Sécurité RAM-Only",
-              desc: "Zéro écriture disque. Vos fichiers transitent uniquement par la mémoire vive pour un traitement instantané.",
-            },
-            {
-              icon: Heart,
-              title: "Statut ESS (Kayzen)",
-              desc: "KAYZEN SASU réinvestit ses bénéfices dans l'innovation sociale et la protection du patrimoine numérique.",
-            },
-          ].map((pillar, i) => (
-            <div
-              key={i}
-              className={`fade-up fade-up-${i + 1} p-8 rounded-2xl bg-secondary border border-border`}
-            >
-              <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mb-6 shadow-lg">
-                <pillar.icon className="text-primary-foreground w-6 h-6" />
+        <div className="grid md:grid-cols-3 gap-6 mb-20">
+          {PILLARS.map((pillar, i) => (
+            <div key={pillar.title} className={`fade-up fade-up-${i + 1} card-surface p-8`}>
+              <div className="w-12 h-12 bg-navy-deep rounded-xl flex items-center justify-center mb-6 shadow-e3">
+                <pillar.icon className="text-gold-bright w-6 h-6" aria-hidden="true" />
               </div>
-              <h3 className="text-xl font-bold text-primary mb-3">{pillar.title}</h3>
+              <h2 className="text-xl mb-3">{pillar.title}</h2>
               <p className="text-muted-foreground leading-relaxed text-sm">{pillar.desc}</p>
             </div>
           ))}
         </div>
 
-        {/* Story */}
-        <div className="grid md:grid-cols-2 gap-16 items-center mb-24">
+        <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center mb-20">
           <div>
-            <h2 className="text-3xl font-bold text-primary mb-6">
-              Ancré à Lyon,
+            <h2 className="mb-6">
+              Conçu à Lyon,
               <br />
-              <span className="text-destructive">Rayonnant en Europe.</span>
+              <span className="text-primary">exécuté sur votre appareil.</span>
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                Basés au cœur du 9ème arrondissement de Lyon, nous concevons des solutions de pointe au sein de l'un des
-                pôles technologiques les plus dynamiques de France.
+                Nous concevons DocuSûr depuis le 9ᵉ arrondissement de Lyon, avec les mêmes exigences que pour les sites
+                et applications de nos clients.
               </p>
               <p>
                 Vos documents, eux, ne voyagent pas : chaque traitement s'exécute dans votre navigateur,
                 sans téléversement ni copie sur un serveur.
               </p>
               <div className="flex items-center gap-3 pt-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-trust-blue/10 text-trust-blue font-bold text-xs">
-                  <MapPin className="w-3 h-3" /> Lyon, France
-                </div>
+                <span className="inline-flex items-center gap-2 h-8 px-4 rounded-full bg-primary/10 text-primary font-display font-bold text-xs">
+                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> Lyon, France
+                </span>
               </div>
             </div>
           </div>
-          <div className="relative">
-            <div className="p-10 bg-primary rounded-2xl shadow-xl">
-              <div className="space-y-6">
-                {[
-                  { num: "1", title: "Traitement en RAM", desc: "Aucune donnée écrite sur disque dur." },
-                  { num: "2", title: "LLM Local", desc: "IA auto-hébergée, aucune donnée sortante." },
-                  { num: "3", title: "Zéro Entraînement", desc: "Vos documents ne servent jamais à l'entraînement." },
-                ].map((step) => (
-                  <div key={step.num} className="flex items-start gap-4">
-                    <div className="w-9 h-9 rounded-full bg-destructive flex items-center justify-center text-primary-foreground font-bold text-sm shrink-0">
-                      {step.num}
-                    </div>
-                    <div>
-                      <h4 className="text-primary-foreground font-bold mb-1">{step.title}</h4>
-                      <p className="text-primary-foreground/60 text-sm">{step.desc}</p>
-                    </div>
+          <div className="band-navy overflow-hidden p-8 md:p-10 rounded-3xl shadow-e4">
+            <ol className="space-y-6">
+              {STEPS.map((step) => (
+                <li key={step.num} className="flex items-start gap-4">
+                  <span className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-display font-bold text-sm shrink-0">
+                    {step.num}
+                  </span>
+                  <div>
+                    <h3 className="text-base text-white font-bold mb-1">{step.title}</h3>
+                    <p className="text-white/75 text-sm">{step.desc}</p>
                   </div>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        {/* Legal Summary */}
-        <div className="p-12 bg-secondary rounded-2xl border border-border text-center">
-          <h2 className="text-2xl font-bold text-primary mb-4">Transparence Totale</h2>
+        <div className="card-surface p-8 md:p-12 text-center">
+          <h2 className="text-2xl mb-4">Qui édite DocuSûr ?</h2>
           <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-            En tant qu'entreprise de l'ESS, nous publions régulièrement nos rapports d'impact.
+            DocuSûr est édité par {COMPANY.legalName}. L'identité complète de l'éditeur et de l'hébergeur figure dans
+            les mentions légales.
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <div className="px-6 py-3 bg-card rounded-xl border border-border shadow-sm">
-              <span className="block text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-1">
+          <div className="flex flex-wrap justify-center gap-4 mb-8">
+            <div className="px-6 py-3 bg-card rounded-xl border border-border shadow-e1">
+              <span className="block text-[10px] uppercase tracking-[0.12em] font-display font-bold text-muted-foreground mb-1">
                 SIRET
               </span>
-              <span className="text-primary font-bold text-sm">999 418 346 00014</span>
+              <span className="text-navy font-bold text-sm">{COMPANY.siret}</span>
             </div>
-            <div className="px-6 py-3 bg-card rounded-xl border border-border shadow-sm">
-              <span className="block text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-1">
-                RCS
+            <div className="px-6 py-3 bg-card rounded-xl border border-border shadow-e1">
+              <span className="block text-[10px] uppercase tracking-[0.12em] font-display font-bold text-muted-foreground mb-1">
+                Siège
               </span>
-              <span className="text-primary font-bold text-sm">Lyon B 999 418 346</span>
+              <span className="text-navy font-bold text-sm">{COMPANY.registeredOffice}</span>
             </div>
           </div>
+          <Link to="/mentions-legales" className="btn btn-md btn-outline">
+            Lire les mentions légales
+          </Link>
         </div>
       </div>
     </div>

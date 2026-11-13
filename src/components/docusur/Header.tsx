@@ -1,9 +1,30 @@
-import { Zap, Menu, X, Clock, Search, Download } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ShieldCheck, Menu, X, Clock, Search, Download } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 import { SessionHistory } from "./SessionHistory";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useState } from "react";
+
+const NAV_LINKS = [
+  { to: "/outils", label: "Outils" },
+  { to: "/tarifs", label: "Tarifs" },
+  { to: "/securite", label: "Sécurité" },
+  { to: "/a-propos", label: "À propos" },
+  { to: "/mentions-legales", label: "Légal" },
+];
+
+const MOBILE_LINKS = [
+  { to: "/outils", label: "Outils" },
+  { to: "/tarifs", label: "Tarifs" },
+  { to: "/securite", label: "Sécurité" },
+  { to: "/a-propos", label: "À propos" },
+  { to: "/mentions-legales", label: "Mentions Légales" },
+  { to: "/politique-de-confidentialite", label: "Confidentialité" },
+  { to: "/cgv", label: "CGU" },
+];
+
+const ICON_BUTTON =
+  "w-10 h-10 flex items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:border-primary hover:text-primary transition-colors";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -12,90 +33,107 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center">
-              <Zap className="text-primary-foreground w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold text-primary tracking-tight">
-              Docu<span className="text-destructive">Sûr</span>
+      <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-md border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 h-[72px] md:h-20 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="DocuSûr — accueil">
+            <span className="w-10 h-10 bg-navy-deep rounded-xl flex items-center justify-center">
+              <ShieldCheck className="text-gold-bright w-5 h-5" aria-hidden="true" />
+            </span>
+            <span className="font-display text-xl font-extrabold text-navy tracking-tight">
+              Docu<span className="text-primary">Sûr</span>
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7">
-            <Link to="/outils" className="text-muted-foreground hover:text-primary font-semibold text-sm transition-colors">Outils</Link>
-            <Link to="/tarifs" className="text-muted-foreground hover:text-primary font-semibold text-sm transition-colors">Tarifs</Link>
-            <Link to="/securite" className="text-muted-foreground hover:text-primary font-semibold text-sm transition-colors">Sécurité</Link>
-            <Link to="/a-propos" className="text-muted-foreground hover:text-primary font-semibold text-sm transition-colors">À propos</Link>
-            <Link to="/mentions-legales" className="text-muted-foreground hover:text-primary font-semibold text-sm transition-colors">Légal</Link>
+          <nav className="hidden lg:flex items-center gap-8" aria-label="Navigation principale">
+            {NAV_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  `link-grow text-[15px] font-semibold transition-colors hover:text-primary ${
+                    isActive ? "text-primary" : "text-foreground"
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
-              className="hidden sm:flex items-center gap-2 h-9 pl-3 pr-2 rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition text-muted-foreground"
+              className="hidden sm:flex items-center gap-2 h-10 pl-4 pr-2 rounded-full border border-border bg-card text-muted-foreground hover:border-primary hover:text-primary transition-colors"
               aria-label="Rechercher un outil"
               title="Rechercher un outil (Ctrl+K)"
             >
-              <Search className="w-4 h-4" />
-              <span className="text-xs font-medium">Rechercher</span>
-              <kbd className="text-[10px] font-bold bg-background border border-border rounded px-1.5 py-0.5">⌘K</kbd>
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span className="text-xs font-semibold">Rechercher</span>
+              <kbd className="text-[10px] font-bold bg-secondary border border-border rounded-full px-2 py-0.5">⌘K</kbd>
             </button>
             {canInstall && (
               <button
                 onClick={install}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-emerald/10 text-emerald border border-emerald/20 hover:bg-emerald/20 transition text-xs font-bold"
+                className="btn btn-sm btn-soft hidden md:inline-flex h-10"
                 title="Installer l'application"
               >
-                <Download className="w-4 h-4" /> Installer
+                <Download className="w-4 h-4" aria-hidden="true" /> Installer
               </button>
             )}
             <button
               onClick={() => setHistoryOpen(true)}
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition"
+              className={ICON_BUTTON}
               aria-label="Historique récent"
               title="Historique récent"
             >
-              <Clock className="w-4 h-4 text-muted-foreground" />
+              <Clock className="w-4 h-4" aria-hidden="true" />
             </button>
             <ThemeToggle />
-            <Link
-              to="/outils"
-              className="hidden sm:inline-flex bg-trust-blue text-primary-foreground px-5 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition shadow-sm"
-            >
-              Accès Premium
+            <Link to="/outils" className="btn btn-md btn-primary hidden sm:inline-flex">
+              Ouvrir les outils
             </Link>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-border bg-secondary"
-              aria-label="Menu"
+              className={`lg:hidden ${ICON_BUTTON}`}
+              aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={menuOpen}
+              aria-controls="menu-mobile"
             >
-              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {menuOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
             </button>
           </div>
         </div>
 
         {menuOpen && (
-          <nav className="md:hidden border-t border-border bg-card px-6 py-4 space-y-3">
-            {[
-              { to: "/outils", label: "Outils" },
-              { to: "/tarifs", label: "Tarifs" },
-              { to: "/securite", label: "Sécurité" },
-              { to: "/a-propos", label: "À propos" },
-              { to: "/mentions-legales", label: "Mentions Légales" },
-              { to: "/politique-de-confidentialite", label: "Confidentialité" },
-              { to: "/cgv", label: "CGU / CGV" },
-            ].map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setMenuOpen(false)}
-                className="block text-muted-foreground hover:text-primary font-semibold text-sm transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav
+            id="menu-mobile"
+            className="lg:hidden border-t border-border bg-background px-4 py-4"
+            aria-label="Navigation mobile"
+          >
+            <ul className="space-y-1">
+              {MOBILE_LINKS.map((link) => (
+                <li key={link.to}>
+                  <NavLink
+                    to={link.to}
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center min-h-12 px-4 rounded-xl font-display font-semibold text-base transition-colors hover:bg-secondary hover:text-primary ${
+                        isActive ? "bg-secondary text-primary" : "text-navy"
+                      }`
+                    }
+                  >
+                    {link.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/outils"
+              onClick={() => setMenuOpen(false)}
+              className="btn btn-md btn-primary w-full mt-4 sm:hidden"
+            >
+              Ouvrir les outils
+            </Link>
           </nav>
         )}
       </header>

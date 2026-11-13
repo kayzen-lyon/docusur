@@ -22,7 +22,7 @@ export const ToolOptions = ({ options, values, onChange }: ToolOptionsProps) => 
             <select
               value={values[opt.key] as string || opt.defaultValue || ''}
               onChange={(e) => update(opt.key, e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-trust-blue/30"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             >
               {opt.choices?.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
@@ -35,7 +35,7 @@ export const ToolOptions = ({ options, values, onChange }: ToolOptionsProps) => 
               value={values[opt.key] as string || ''}
               onChange={(e) => update(opt.key, e.target.value)}
               placeholder={opt.placeholder}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-trust-blue/30"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
           )}
           {opt.type === 'password' && (
@@ -44,7 +44,7 @@ export const ToolOptions = ({ options, values, onChange }: ToolOptionsProps) => 
               value={values[opt.key] as string || ''}
               onChange={(e) => update(opt.key, e.target.value)}
               placeholder={opt.placeholder}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-trust-blue/30"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
           )}
           {opt.type === 'signature' && (
@@ -57,7 +57,7 @@ export const ToolOptions = ({ options, values, onChange }: ToolOptionsProps) => 
               onChange={(e) => update(opt.key, Number(e.target.value))}
               min={opt.min}
               max={opt.max}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-trust-blue/30"
+              className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
           )}
         </div>

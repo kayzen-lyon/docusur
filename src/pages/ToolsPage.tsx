@@ -27,21 +27,22 @@ const ToolsPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20">
         <div className="text-center mb-4 fade-up">
-          <h1 className="text-4xl font-bold mb-3 text-primary">La Suite DocuSûr</h1>
+          <p className="eyebrow mb-3">Tous les outils</p>
+          <h1 className="text-4xl md:text-5xl mb-4">La Suite DocuSûr</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            {tools.length} outils PDF souverains pour gérer, convertir et sécuriser vos documents — 100% dans votre navigateur.
+            {tools.length} outils PDF pour gérer, convertir et sécuriser vos documents — 100% dans votre navigateur.
           </p>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 my-10 sticky top-16 z-30 bg-background/90 backdrop-blur-md py-3 -mx-2 px-2 rounded-xl">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 my-10 sticky top-[72px] md:top-20 z-30 bg-background/90 backdrop-blur-md py-3 -mx-2 px-2 rounded-xl">
           <div className="flex flex-wrap gap-2 justify-center md:justify-start">
             {categories.map((category) => (
               <button
                 key={category}
                 onClick={() => setActiveCategory(category)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
                   activeCategory === category
                     ? "bg-primary text-primary-foreground shadow-md"
                     : "bg-card text-muted-foreground hover:bg-secondary border border-border"
@@ -59,7 +60,7 @@ const ToolsPage = () => {
               placeholder="Rechercher un outil..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 bg-card border border-border rounded-lg text-sm focus:ring-2 focus:ring-trust-blue outline-none transition-all"
+              className="w-full pl-9 pr-4 py-2.5 bg-card border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none transition-all"
             />
           </div>
         </div>
@@ -67,7 +68,7 @@ const ToolsPage = () => {
         {grouped.map(({ cat, list }) => (
           <section key={cat} className="mb-12">
             <div className="flex items-baseline gap-3 mb-5">
-              <h2 className="text-lg font-bold text-primary">{cat}</h2>
+              <h2 className="text-lg font-bold text-navy">{cat}</h2>
               <span className="text-xs font-semibold text-muted-foreground">{list.length} outil{list.length > 1 ? "s" : ""}</span>
               <div className="flex-1 h-px bg-border" />
             </div>
@@ -84,7 +85,7 @@ const ToolsPage = () => {
             <p className="text-muted-foreground text-lg">Aucun outil ne correspond à votre recherche.</p>
             <button
               onClick={() => { setSearchQuery(""); setActiveCategory("Tous"); }}
-              className="mt-3 text-destructive font-bold hover:underline"
+              className="mt-3 text-primary font-bold hover:underline"
             >
               Réinitialiser les filtres
             </button>

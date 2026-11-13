@@ -1,3 +1,5 @@
+import { absoluteUrl } from "@/lib/site";
+import { checkFileSizes } from "@/lib/pdf/shared";
 import { useState, useCallback, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { tools } from '@/constants/tools';
@@ -47,7 +49,7 @@ const ToolPageInner = () => {
     document.title = `${tool.name} — 100% local | DocuSûr`;
     const meta = document.querySelector('meta[name="description"]');
     const prevDesc = meta?.getAttribute('content') || '';
-    meta?.setAttribute('content', `${tool.name} : ${tool.description} Traitement 100% local dans votre navigateur, zéro stockage, gratuit.`);
+    meta?.setAttribute('content', `${tool.name} : ${tool.description} Traitement 100 % local dans votre navigateur, sans téléversement, gratuit.`);
 
     // JSON-LD SoftwareApplication : aide Google à comprendre chaque outil.
     const ld = document.createElement('script');
@@ -60,7 +62,7 @@ const ToolPageInner = () => {
       operatingSystem: 'Web',
       description: `${tool.name} : ${tool.description} Traitement 100% local, conforme RGPD.`,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-      url: `https://docusur.vercel.app/outils/${tool.id}`,
+      url: absoluteUrl(`/outils/${tool.id}`),
     });
     document.head.appendChild(ld);
 
@@ -89,6 +91,14 @@ const ToolPageInner = () => {
 
   const handleProcess = async () => {
     if (!id || !processors[id] || !tool) return;
+    setResult(null);
+    // Refus avant de charger le moindre moteur : un fichier trop lourd fige l'onglet.
+    const sizeError = checkFileSizes(files);
+    if (sizeError) {
+      setError(sizeError);
+      setStage('error');
+      return;
+    }
     setStage('processing');
     setProgress(0);
     setStatus('Initialisation…');
@@ -112,8 +122,8 @@ const ToolPageInner = () => {
           fileSize: f.size,
         }).catch(() => {});
       }
-    } catch (err: any) {
-      setError(err.message || 'Une erreur est survenue.');
+    } catch (err: unknown) {
+      setError(err instanceof Error && err.message ? err.message : 'Une erreur est survenue.');
       setStage('error');
     }
   };
@@ -146,7 +156,7 @@ const ToolPageInner = () => {
             <tool.icon className="w-8 h-8" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-primary">{tool.name}</h1>
+            <h1 className="text-3xl font-bold text-navy">{tool.name}</h1>
             <p className="text-muted-foreground">{tool.description}</p>
           </div>
         </div>
@@ -191,13 +201,13 @@ const ToolPageInner = () => {
                   />
                   Architecture Privacy-First en cours
                 </div>
-                <p className="text-xl font-bold text-primary mb-2">Bientôt disponible</p>
+                <p className="text-xl font-bold text-navy mb-2">Bientôt disponible</p>
                 <p className="text-muted-foreground text-sm max-w-lg mx-auto leading-relaxed">{config.comingSoonMessage}</p>
               </div>
               <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 text-emerald" /> Zéro serveur</span>
                 <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-trust-blue" /> 100% WebAssembly</span>
-                <span className="flex items-center gap-1.5"><Cpu className="w-3.5 h-3.5 text-primary" /> Traitement RAM</span>
+                <span className="flex items-center gap-1.5"><Cpu className="w-3.5 h-3.5 text-navy" /> Traitement RAM</span>
               </div>
             </div>
           </motion.div>
@@ -222,7 +232,7 @@ const ToolPageInner = () => {
                     <button
                       onClick={handleProcess}
                       disabled={!canProcess()}
-                      className="w-full bg-primary text-primary-foreground py-4 rounded-xl font-bold text-lg hover:opacity-90 transition shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full bg-primary text-primary-foreground font-display py-4 rounded-full font-bold text-lg hover:shadow-e3 transition shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Lancer le traitement
                     </button>
@@ -261,7 +271,7 @@ const ToolPageInner = () => {
                 <button
                   key={t.id}
                   onClick={() => navigate(`/outils/${t.id}`)}
-                  className="flex items-center gap-3 bg-card border border-border rounded-xl p-3 text-left hover:border-trust-blue/40 hover:shadow-md transition"
+                  className="flex items-center gap-3 bg-card border border-border rounded-xl p-3 text-left hover:border-primary/40 hover:shadow-md transition"
                 >
                   <div className={`w-9 h-9 rounded-lg bg-secondary flex items-center justify-center shrink-0 ${t.color}`}>
                     <t.icon className="w-4 h-4" />

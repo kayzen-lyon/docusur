@@ -81,7 +81,7 @@ writeFileSync(join(out, 'page.html'), `<!doctype html><html><head><title>Test</t
 let qrBuf;
 try {
   const QRCode = (await import('qrcode')).default ?? (await import('qrcode'));
-  qrBuf = await QRCode.toBuffer('https://docusur.vercel.app/test-qr', { width: 300, margin: 2 });
+  qrBuf = await QRCode.toBuffer('https://docusur.kayzen-lyon.com/test-qr', { width: 300, margin: 2 });
   writeFileSync(join(out, 'qr.png'), qrBuf);
 } catch (e) { console.warn('QR fixture non générée:', e.message); }
 

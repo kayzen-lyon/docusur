@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://docusur.vercel.app/sitemap.xml
+Sitemap: https://docusur.kayzen-lyon.com/sitemap.xml

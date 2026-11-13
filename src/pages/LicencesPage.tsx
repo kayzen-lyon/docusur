@@ -24,7 +24,7 @@ export default function LicencesPage() {
   return (
     <section className="py-16 md:py-24">
       <div className="max-w-3xl mx-auto px-6">
-        <h1 className="text-3xl md:text-4xl font-black text-primary mb-4 tracking-tight">Licences open source</h1>
+        <h1 className="text-3xl md:text-4xl font-black text-navy mb-4 tracking-tight">Licences open source</h1>
         <p className="text-muted-foreground mb-10 leading-relaxed">
           DocuSûr est construit sur des logiciels libres qui s'exécutent entièrement dans votre navigateur.
           Aucune donnée n'est envoyée à un serveur. Nous remercions ces projets et publions ici leurs licences.

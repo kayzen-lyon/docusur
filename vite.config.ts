@@ -1,11 +1,25 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { readFileSync } from "node:fs";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
+// `vite preview` applique les mêmes en-têtes de sécurité que la production
+// (vercel.json) : une politique de sécurité du contenu trop stricte se voit
+// ainsi en local, avant le déploiement, et non chez les utilisateurs.
+const vercelConfig = JSON.parse(readFileSync(path.resolve(__dirname, "vercel.json"), "utf8")) as {
+  headers: { source: string; headers: { key: string; value: string }[] }[];
+};
+const securityHeaders = Object.fromEntries(
+  (vercelConfig.headers.find((rule) => rule.source === "/(.*)")?.headers ?? []).map((h) => [h.key, h.value]),
+);
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  preview: {
+    headers: securityHeaders,
+  },
   server: {
     host: "::",
     port: 8080,
@@ -21,11 +35,11 @@ export default defineConfig(({ mode }) => ({
       injectRegister: false,
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "robots.txt"],
       manifest: {
-        name: "DocuSûr — Outils PDF souverains",
+        name: "DocuSûr — Outils PDF 100 % locaux",
         short_name: "DocuSûr",
-        description: "Suite PDF 100% locale : fusionner, compresser, convertir, signer, protéger. Zéro stockage, conforme RGPD.",
-        theme_color: "#002347",
-        background_color: "#002347",
+        description: "Suite PDF 100 % locale : fusionner, compresser, convertir, protéger. Vos fichiers ne quittent pas votre appareil.",
+        theme_color: "#132944",
+        background_color: "#ffffff",
         display: "standalone",
         lang: "fr",
         start_url: "/",

@@ -1,8 +1,7 @@
 // Vague 2 de nouveaux outils : images, extraction, imposition, lecture QR.
 import type { ProcessorFn, ProcessedResult } from './types';
+import { pdfBlob, loadPdfLib, isPdfFile } from './shared';
 
-const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
-const loadPdfLib = () => import('pdf-lib');
 const loadPdfJs = async () => {
   const pdfjsLib = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
@@ -158,7 +157,7 @@ export const invertColors: ProcessorFn = async (files, onProgress) => {
     out.addPage([w, h]).drawImage(embedded, { x: 0, y: 0, width: w, height: h });
   }
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(await out.save()), filename: files[0].name.replace(/\.pdf$/i, '') + '_nuit.pdf' }], message: 'Couleurs inversées (mode nuit) pour une lecture reposante.' };
+  return { files: [{ blob: pdfBlob(await out.save()), filename: files[0].name.replace(/\.pdf$/i, '') + '_nuit.pdf' }], message: 'Couleurs inversées (mode nuit). Attention : les pages sont désormais des images, le texte n\'est plus sélectionnable.' };
 };
 
 export const pdfToMarkdown: ProcessorFn = async (files, onProgress) => {
@@ -218,7 +217,7 @@ export const readQr: ProcessorFn = async (files, onProgress) => {
   const jsQR = (await import('jsqr')).default;
   const file = files[0];
   let canvas: HTMLCanvasElement;
-  if (file.type === 'application/pdf') {
+  if (isPdfFile(file)) {
     const pdfjsLib = await loadPdfJs();
     const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     const page = await doc.getPage(1);

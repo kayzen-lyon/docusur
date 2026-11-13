@@ -38,13 +38,13 @@ export function PwaUpdater() {
           <div className="flex gap-2">
             <button
               onClick={() => updateFn?.()}
-              className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1.5 rounded-lg hover:opacity-90 transition"
+              className="bg-primary text-primary-foreground font-display text-xs font-bold px-3 py-1.5 rounded-full hover:shadow-e3 transition"
             >
               Mettre à jour
             </button>
             <button
               onClick={() => setNeedRefresh(false)}
-              className="text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-lg hover:text-foreground transition"
+              className="text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-full hover:text-foreground transition"
             >
               Plus tard
             </button>

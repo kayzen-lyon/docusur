@@ -1,98 +1,122 @@
-import { ShieldCheck, BrainCircuit, Heart, Lock, Box, Database, FileText } from "lucide-react";
+import { ShieldCheck, Cpu, EyeOff, Lock, Code2, Database, Mail, Scale } from "lucide-react";
 import { Link } from "react-router-dom";
+import { CONTACT_MAILTO, HOST } from "@/lib/site";
+
+const PILLARS = [
+  {
+    icon: ShieldCheck,
+    title: "Aucun téléversement",
+    description:
+      "Vos fichiers ne quittent jamais votre appareil : tout le traitement s'exécute dans votre navigateur, sans envoi à un serveur.",
+  },
+  {
+    icon: Cpu,
+    title: "Traitement en mémoire",
+    description:
+      "Les moteurs PDF tournent en WebAssembly dans l'onglet. Fermez-le : le document en cours de traitement disparaît de la mémoire.",
+  },
+  {
+    icon: EyeOff,
+    title: "Ni compte, ni traceur",
+    description:
+      "Aucune inscription, aucun outil de mesure d'audience tiers, aucun cookie publicitaire.",
+  },
+];
+
+const TECH = [
+  {
+    icon: Lock,
+    title: "Chiffrement AES-256",
+    desc: "L'outil « Protéger » chiffre le PDF sur votre appareil, au format standard lisible par tout lecteur.",
+  },
+  {
+    icon: Code2,
+    title: "Moteurs open source",
+    desc: "pdf-lib, pdf.js, MuPDF, qpdf et Tesseract : la liste et les licences sont publiées.",
+  },
+  {
+    icon: Database,
+    title: "Stockage local minimal",
+    desc: "Seuls votre thème et l'historique des noms de fichiers (une heure) restent dans votre navigateur.",
+  },
+];
+
+const LIMITS = [
+  `Le site lui-même est servi par ${HOST.name} (États-Unis), qui traite les données techniques de connexion (adresse IP, journaux). Vos documents, eux, ne lui sont jamais transmis.`,
+  "L'outil « Mention de signature » appose un texte visible : ce n'est pas une signature électronique au sens du règlement eIDAS.",
+  "La première utilisation d'un outil télécharge son moteur depuis notre site ; il fonctionne ensuite hors ligne.",
+];
 
 const SecurityPage = () => {
   return (
-    <div>
-      <main className="max-w-7xl mx-auto px-6 py-20">
-        {/* Title */}
-        <div className="text-center mb-20 fade-up">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-5 text-primary">
-            Votre confidentialité n'est pas une option.
-            <br /> C'est notre architecture.
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Découvrez comment <span className="font-bold text-destructive">DocuSûr</span> protège vos documents grâce à
-            une infrastructure 100% française.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20">
+      <div className="text-center mb-16 fade-up">
+        <p className="eyebrow mb-4">Sécurité</p>
+        <h1 className="text-4xl md:text-5xl mb-5">
+          Votre confidentialité n'est pas une option.
+          <br /> C'est notre architecture.
+        </h1>
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <span className="font-bold text-primary">DocuSûr</span> protège vos documents par un principe simple : ils
+          sont traités sur votre appareil et ne sont envoyés nulle part.
+        </p>
+      </div>
 
-        {/* Three Pillars */}
-        <div className="grid md:grid-cols-3 gap-8 mb-20 fade-up fade-up-1">
-          {[
-            {
-              icon: ShieldCheck,
-              title: "Souveraineté French Tech",
-              description:
-                "Vos fichiers ne quittent jamais votre appareil : tout le traitement s'exécute dans votre navigateur, sans téléversement.",
-            },
-            {
-              icon: BrainCircuit,
-              title: "IA RAM-Only & Privée",
-              description:
-                "Moteur de traitement s'exécutant uniquement en mémoire vive. Zéro écriture disque, destruction immédiate.",
-            },
-            {
-              icon: Heart,
-              title: "Engagement ESS (Kayzen)",
-              description:
-                "Notre mission est l'impact social et la protection radicale de vos données, pas seulement le profit.",
-            },
-          ].map((pillar, i) => (
-            <div
-              key={i}
-              className="bg-card p-8 rounded-2xl border border-border shadow-sm hover:shadow-md transition-all"
-            >
-              <div className="w-14 h-14 bg-primary rounded-xl flex items-center justify-center mb-6 shadow-lg">
-                <pillar.icon className="w-7 h-7 text-primary-foreground" />
+      <div className="grid md:grid-cols-3 gap-6 mb-16 fade-up fade-up-1">
+        {PILLARS.map((pillar) => (
+          <div key={pillar.title} className="rounded-2xl border border-border bg-card p-8 shadow-e2">
+            <div className="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6">
+              <pillar.icon className="w-7 h-7" aria-hidden="true" />
+            </div>
+            <h2 className="text-xl mb-3">{pillar.title}</h2>
+            <p className="text-muted-foreground leading-relaxed text-sm">{pillar.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <section className="band-navy p-8 md:p-12 rounded-3xl mb-16 overflow-hidden fade-up fade-up-2">
+        <h2 className="text-2xl md:text-3xl mb-10 text-center">Ce qui se passe réellement dans votre navigateur.</h2>
+        <div className="grid md:grid-cols-3 gap-10">
+          {TECH.map((tech) => (
+            <div key={tech.title} className="flex flex-col items-center text-center">
+              <div className="w-14 h-14 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center mb-4">
+                <tech.icon className="w-7 h-7 text-gold-bright" aria-hidden="true" />
               </div>
-              <h3 className="text-xl font-bold mb-3 text-primary">{pillar.title}</h3>
-              <p className="text-muted-foreground leading-relaxed text-sm">{pillar.description}</p>
+              <h3 className="text-lg mb-1">{tech.title}</h3>
+              <p className="text-white/75 text-sm">{tech.desc}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* Technical Focus */}
-        <div className="bg-primary text-primary-foreground p-12 rounded-2xl mb-20 relative overflow-hidden fade-up fade-up-2">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-destructive/10 rounded-full -mr-24 -mt-24 blur-3xl" />
-          <h2 className="text-2xl font-bold mb-10 text-center relative z-10">
-            Une ingénierie de pointe pour une protection maximale.
-          </h2>
-          <div className="grid md:grid-cols-3 gap-10 relative z-10">
-            {[
-              { icon: Lock, title: "Chiffrement de bout en bout", desc: "Transferts SSL/TLS 1.3, AES-256 au repos." },
-              { icon: Box, title: "Isolation par Sandboxing", desc: "Opérations dans des containers isolés et éphémères." },
-              { icon: Database, title: "Zéro Persistance", desc: "Systèmes de fichiers temporaires (tmpfs) uniquement." },
-            ].map((tech, i) => (
-              <div key={i} className="flex flex-col items-center text-center">
-                <div className="w-14 h-14 bg-primary-foreground/10 rounded-xl flex items-center justify-center mb-4">
-                  <tech.icon className="w-7 h-7 text-destructive" />
-                </div>
-                <h4 className="font-bold mb-1">{tech.title}</h4>
-                <p className="text-primary-foreground/70 text-sm">{tech.desc}</p>
-              </div>
-            ))}
-          </div>
+      <section className="mb-16 fade-up fade-up-2">
+        <div className="flex items-center gap-3 mb-6">
+          <Scale className="w-5 h-5 text-primary" aria-hidden="true" />
+          <h2 className="text-2xl">Ce que nous ne prétendons pas</h2>
         </div>
+        <ul className="space-y-3">
+          {LIMITS.map((limit) => (
+            <li key={limit} className="card-surface p-5 text-sm text-muted-foreground leading-relaxed">
+              {limit}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* CTA */}
-        <div className="text-center bg-secondary p-12 rounded-2xl border border-border fade-up fade-up-3">
-          <h3 className="text-2xl font-bold mb-4 text-primary">
-            Besoin d'une instance privée pour votre entreprise ?
-          </h3>
-          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-            Nous proposons des déploiements sur-mesure pour les secteurs critiques (santé, défense, finance).
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-primary text-primary-foreground px-8 py-3 rounded-lg font-bold hover:opacity-90 transition shadow-md">
-              Contacter notre expert sécurité
-            </button>
-            <Link to="/" className="flex items-center gap-2 text-primary font-bold hover:underline justify-center">
-              <FileText className="w-4 h-4" /> Télécharger notre livre blanc
-            </Link>
-          </div>
+      <section className="text-center card-surface p-8 md:p-12 fade-up fade-up-3">
+        <h2 className="text-2xl mb-4">Une question sur la sécurité ?</h2>
+        <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
+          Écrivez-nous : nous répondons précisément sur le fonctionnement des outils et sur ce qui est, ou non, conservé.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href={CONTACT_MAILTO} className="btn btn-md btn-primary">
+            <Mail className="w-4 h-4" aria-hidden="true" /> Nous écrire
+          </a>
+          <Link to="/licences" className="btn btn-md btn-outline">
+            Voir les licences open source
+          </Link>
         </div>
-      </main>
+      </section>
     </div>
   );
 };

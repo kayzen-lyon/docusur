@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BASE = 'https://docusur.vercel.app';
+const BASE = 'https://docusur.kayzen-lyon.com';
 
 // Extrait les ids d'outils depuis src/constants/tools.ts sans exécuter de TS
 const toolsSrc = readFileSync(join(process.cwd(), 'src', 'constants', 'tools.ts'), 'utf8');

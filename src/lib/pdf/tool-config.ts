@@ -6,10 +6,11 @@ export const toolConfigs: Record<string, ToolConfig> = {
   compresser: {
     accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'level', label: 'Niveau de compression', choices: [
-      { value: 'extreme', label: 'Extrême — poids minimal' },
-      { value: 'recommande', label: 'Recommandé — bon équilibre' },
-      { value: 'leger', label: 'Léger — qualité maximale' },
-    ], defaultValue: 'recommande' }]
+      { value: 'sans-perte', label: 'Sans perte — texte et liens conservés (recommandé)' },
+      { value: 'leger', label: 'Image, haute qualité — le texte devient une image' },
+      { value: 'recommande', label: 'Image, équilibré — le texte devient une image' },
+      { value: 'extreme', label: 'Image, poids minimal — le texte devient une image' },
+    ], defaultValue: 'sans-perte' }]
   },
   pivoter: {
     accept: '.pdf', multiple: false, available: true,
@@ -73,14 +74,13 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   'purge-adn': { accept: '.pdf', multiple: false, available: true },
-  'pdf-a': { accept: '.pdf', multiple: false, available: true },
   'pdf-jpg': { accept: '.pdf', multiple: false, available: true },
   'jpg-pdf': { accept: '.jpg,.jpeg,.png,.webp,.bmp', multiple: true, minFiles: 1, maxFiles: 50, available: true },
   'pdf-word': { accept: '.pdf', multiple: false, available: true },
   'pdf-ppt': { accept: '.pdf', multiple: false, available: true },
   'pdf-excel': { accept: '.pdf', multiple: false, available: true },
-  'word-pdf': { accept: '.docx,.doc', multiple: false, available: true },
-  'ppt-pdf': { accept: '.pptx,.ppt', multiple: false, available: true },
+  'word-pdf': { accept: '.docx', multiple: false, available: true },
+  'ppt-pdf': { accept: '.pptx', multiple: false, available: true },
   'excel-pdf': { accept: '.xlsx,.xls,.csv', multiple: false, available: true },
   'html-pdf': { accept: '.html,.htm', multiple: false, available: true },
   ocr: { accept: '.pdf,.jpg,.jpeg,.png', multiple: false, available: true },

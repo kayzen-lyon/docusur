@@ -43,13 +43,13 @@ export function CookieBanner() {
             <div className="flex gap-2">
               <button
                 onClick={accept}
-                className="bg-primary text-primary-foreground px-5 py-2 rounded-lg text-xs font-bold hover:opacity-90 transition"
+                className="bg-primary text-primary-foreground font-display px-5 py-2 rounded-full text-xs font-bold hover:shadow-e3 transition"
               >
                 Accepter
               </button>
               <button
                 onClick={refuse}
-                className="bg-secondary text-secondary-foreground px-5 py-2 rounded-lg text-xs font-bold hover:bg-accent transition border border-border"
+                className="bg-secondary text-secondary-foreground px-5 py-2 rounded-full text-xs font-bold hover:bg-accent transition border border-border"
               >
                 Refuser
               </button>

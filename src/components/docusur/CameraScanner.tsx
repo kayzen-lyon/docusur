@@ -123,7 +123,7 @@ export function CameraScanner() {
         </div>
         <p className="text-lg font-bold text-foreground">Document numérisé ({shots.length} page{shots.length > 1 ? "s" : ""})</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={() => downloadBlob(done, "document_scanné.pdf")} className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition text-sm">
+          <button onClick={() => downloadBlob(done, "document_scanné.pdf")} className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display px-6 py-3 rounded-full font-semibold hover:shadow-e3 transition text-sm">
             <Download className="w-4 h-4" /> Télécharger le PDF
           </button>
           <button onClick={reset} className="inline-flex items-center justify-center gap-2 border border-border text-muted-foreground hover:text-foreground px-6 py-3 rounded-xl text-sm transition">
@@ -145,7 +145,7 @@ export function CameraScanner() {
             <p className="text-sm text-muted-foreground max-w-xs">
               Caméra indisponible. Importez plutôt des photos de votre document.
             </p>
-            <label className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg font-semibold text-sm cursor-pointer hover:opacity-90 transition">
+            <label className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-display px-5 py-2.5 rounded-full font-semibold text-sm cursor-pointer hover:shadow-e3 transition">
               <Upload className="w-4 h-4" /> Choisir des photos
               <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFilePick(e.target.files)} />
             </label>
@@ -179,7 +179,7 @@ export function CameraScanner() {
             {shots.map((s, i) => (
               <div key={i} className="relative group aspect-[3/4] rounded-lg overflow-hidden border border-border">
                 <img src={s.url} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
-                <span className="absolute top-1 left-1 text-[10px] font-bold bg-primary text-primary-foreground rounded px-1.5">{i + 1}</span>
+                <span className="absolute top-1 left-1 text-[10px] font-bold bg-primary text-primary-foreground font-display rounded px-1.5">{i + 1}</span>
                 <button onClick={() => removeShot(i)} className="absolute top-1 right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="Supprimer">
                   <X className="w-3 h-3" />
                 </button>
@@ -189,7 +189,7 @@ export function CameraScanner() {
           <button
             onClick={buildPdf}
             disabled={building}
-            className="w-full bg-primary text-primary-foreground py-3.5 rounded-xl font-bold hover:opacity-90 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
+            className="w-full bg-primary text-primary-foreground font-display py-3.5 rounded-full font-bold hover:shadow-e3 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
           >
             {building ? <><Loader2 className="w-4 h-4 animate-spin" /> Génération…</> : <>Générer le PDF ({shots.length} page{shots.length > 1 ? "s" : ""})</>}
           </button>

@@ -1,9 +1,8 @@
 // Vague 3 de nouveaux outils : JSON→PDF, pages blanches, duplication,
 // rotation d'image, découpe par taille, pages paires/impaires.
 import type { ProcessorFn } from './types';
+import { pdfBlob, loadPdfLib } from './shared';
 
-const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
-const loadPdfLib = () => import('pdf-lib');
 
 function parseList(spec: string, total: number): number[] {
   const out: number[] = [];

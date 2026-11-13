@@ -1,10 +1,9 @@
 import type { ProcessorFn, ProcessedResult, ProgressCallback } from './types';
+import { pdfBlob, loadPdfLib, htmlToPlainText, sniffImageType } from './shared';
 
 // Helper to create PDF blob from Uint8Array (fixes TS Uint8Array/BlobPart compat)
-const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
 
 // Lazy imports for code splitting
-const loadPdfLib = () => import('pdf-lib');
 const loadPdfJs = async () => {
   const pdfjsLib = await import('pdfjs-dist');
   // Worker bundlé localement : la version doit correspondre exactement à celle de l'API,
@@ -113,22 +112,6 @@ const organizePdf: ProcessorFn = async (files, onProgress, options) => {
   return { files: [{ blob: pdfBlob(result), filename: 'organisé.pdf' }] };
 };
 
-const repairPdf: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Tentative de réparation…');
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  onProgress(30, 'Analyse de la structure…');
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  onProgress(60, 'Reconstruction…');
-  doc.setProducer('DocuSûr - Réparé');
-  const result = await doc.save();
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob: pdfBlob(result), filename: 'réparé.pdf' }],
-    message: 'Le PDF a été rechargé et reconstruit avec succès.'
-  };
-};
-
 // ==================== EDITING ====================
 
 const addPageNumbers: ProcessorFn = async (files, onProgress, options) => {
@@ -212,7 +195,7 @@ const signPdf: ProcessorFn = async (files, onProgress, options) => {
   const font = await doc.embedFont(StandardFonts.CourierOblique);
   const name = (options?.name as string) || 'Signataire';
   const pageIdx = Math.max(0, Number(options?.page || 1) - 1);
-  onProgress(50, 'Ajout de la signature…');
+  onProgress(50, 'Ajout de la mention…');
   const pages = doc.getPages();
   const page = pages[Math.min(pageIdx, pages.length - 1)];
   const { width } = page.getSize();
@@ -221,10 +204,13 @@ const signPdf: ProcessorFn = async (files, onProgress, options) => {
   page.drawRectangle({ x: width - 250, y: 60, width: 220, height: 70, borderWidth: 1, borderColor: rgb(0.6, 0.6, 0.6), opacity: 0 });
   page.drawText(`Signé par : ${name}`, { x: width - 240, y: 105, size: 10, font, color: rgb(0.1, 0.1, 0.5) });
   page.drawText(`Date : ${date}`, { x: width - 240, y: 90, size: 9, font, color: rgb(0.3, 0.3, 0.3) });
-  page.drawText('DocuSûr – Signature locale', { x: width - 240, y: 70, size: 7, font, color: rgb(0.5, 0.5, 0.5) });
+  page.drawText('Mention visuelle – DocuSûr', { x: width - 240, y: 70, size: 7, font, color: rgb(0.5, 0.5, 0.5) });
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'signé.pdf' }] };
+  return {
+    files: [{ blob: pdfBlob(result), filename: 'signé.pdf' }],
+    message: 'Mention visuelle ajoutée. Ce n\'est pas une signature électronique au sens du règlement eIDAS.',
+  };
 };
 
 const cropPdf: ProcessorFn = async (files, onProgress, options) => {
@@ -408,44 +394,47 @@ const pdfToJpg: ProcessorFn = async (files, onProgress) => {
   return { files: results };
 };
 
+/** Décode une image que pdf-lib ne sait pas lire (WebP, BMP, GIF…) et la réencode en JPEG. */
+async function rasterToJpeg(file: File): Promise<ArrayBuffer> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`« ${file.name} » n'est pas une image lisible par ce navigateur.`);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#ffffff'; // le JPEG n'a pas de transparence
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  if (!blob) throw new Error(`Impossible de convertir « ${file.name} ».`);
+  return blob.arrayBuffer();
+}
+
 const jpgToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(5, 'Création du PDF…');
   const { PDFDocument } = await loadPdfLib();
   const doc = await PDFDocument.create();
   for (let i = 0; i < files.length; i++) {
     onProgress(10 + (i / files.length) * 80, `Ajout image ${i + 1}/${files.length}…`);
-    const bytes = await files[i].arrayBuffer();
-    const type = files[i].type;
-    let img;
-    if (type === 'image/png') {
-      img = await doc.embedPng(bytes);
-    } else {
-      img = await doc.embedJpg(bytes);
-    }
+    // Le type est lu dans les octets, pas dans le nom : un .jpg qui est en
+    // réalité un PNG, ou un fichier sans type déclaré, est traité correctement.
+    // WebP, BMP et les autres formats passent par un canvas.
+    const bytes = new Uint8Array(await files[i].arrayBuffer());
+    const kind = sniffImageType(bytes);
+    const img = kind === 'png' ? await doc.embedPng(bytes)
+      : kind === 'jpeg' ? await doc.embedJpg(bytes)
+      : await doc.embedJpg(await rasterToJpeg(files[i]));
     const page = doc.addPage([img.width, img.height]);
     page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
   }
   const result = await doc.save();
   onProgress(100, 'Terminé !');
   return { files: [{ blob: pdfBlob(result), filename: 'images.pdf' }] };
-};
-
-const pdfToA: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Chargement…');
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  onProgress(50, 'Configuration PDF/A…');
-  doc.setProducer('DocuSûr PDF/A Generator');
-  doc.setCreator('DocuSûr');
-  doc.setCreationDate(new Date());
-  doc.setModificationDate(new Date());
-  const result = await doc.save();
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob: pdfBlob(result), filename: 'archive_pdfa.pdf' }],
-    message: 'Métadonnées d\'archivage appliquées. Note : la conformité PDF/A complète nécessite une validation par un outil certifié.'
-  };
 };
 
 const scanToPdf: ProcessorFn = async (files, onProgress) => {
@@ -595,9 +584,8 @@ const htmlToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(10, 'Lecture du fichier HTML…');
   const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const text = await files[0].text();
-  const parser = new DOMParser();
-  const htmlDoc = parser.parseFromString(text, 'text/html');
-  const content = htmlDoc.body.innerText || htmlDoc.body.textContent || '';
+  // Sans le contenu des balises <script> et <style>, qui se retrouvait dans le PDF.
+  const content = htmlToPlainText(text);
   const lines = content.split('\n');
   onProgress(40, 'Mise en page…');
   const doc = await PDFDocument.create();
@@ -924,13 +912,12 @@ export const processors: Record<string, ProcessorFn> = {
   diviser: splitPdf,
   pivoter: rotatePdf,
   organiser: organizePdf,
-  reparer: repairPdf,
+  reparer: lazyEngine('repairPdfReal'),
   numeros: addPageNumbers,
   filigrane: addWatermark,
   modifier: editPdf,
   signer: signPdf,
   rogner: cropPdf,
-  'pdf-a': pdfToA,
   'pdf-jpg': pdfToJpg,
   'jpg-pdf': jpgToPdf,
   'pdf-excel': pdfToExcel,

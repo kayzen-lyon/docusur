@@ -60,7 +60,7 @@ export const ProcessingView = ({ progress, status, result, error, onReset }: Pro
           <p className="text-lg font-bold text-foreground">Erreur</p>
           <p className="text-sm text-muted-foreground mt-1">{error}</p>
         </div>
-        <button onClick={onReset} className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-semibold hover:opacity-90 transition text-sm">
+        <button onClick={onReset} className="bg-primary text-primary-foreground font-display px-6 py-2.5 rounded-full font-semibold hover:shadow-e3 transition text-sm">
           Réessayer
         </button>
       </motion.div>
@@ -159,7 +159,7 @@ export const ProcessingView = ({ progress, status, result, error, onReset }: Pro
             </div>
             <motion.button
               onClick={() => downloadBlob(file.blob, file.filename)}
-              className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition relative overflow-hidden"
+              className="flex items-center gap-2 bg-primary text-primary-foreground font-display px-4 py-2 rounded-full text-sm font-semibold hover:shadow-e3 transition relative overflow-hidden"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
             >

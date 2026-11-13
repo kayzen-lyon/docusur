@@ -1,8 +1,7 @@
 // Nouveaux outils (plan D). Majoritairement pdf-lib / pdf.js / petites libs OSS.
 import type { ProcessorFn, ProcessedResult } from './types';
+import { pdfBlob, loadPdfLib, parsePageRanges, parseCsv, findPersonalData } from './shared';
 
-const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
-const loadPdfLib = () => import('pdf-lib');
 const loadPdfJs = async () => {
   const pdfjsLib = await import('pdfjs-dist');
   const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
@@ -10,21 +9,6 @@ const loadPdfJs = async () => {
   return pdfjsLib;
 };
 
-function parsePageRanges(spec: string, total: number): number[] {
-  // "1,3,5-9,12" → indices 0-based, bornés à [0,total)
-  const out: number[] = [];
-  for (const part of spec.split(',').map(s => s.trim()).filter(Boolean)) {
-    const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
-    if (m) {
-      const a = parseInt(m[1]), b = parseInt(m[2]);
-      for (let i = Math.min(a, b); i <= Math.max(a, b); i++) if (i >= 1 && i <= total) out.push(i - 1);
-    } else {
-      const n = parseInt(part);
-      if (!isNaN(n) && n >= 1 && n <= total) out.push(n - 1);
-    }
-  }
-  return out;
-}
 
 // ============ ORGANISATION ============
 
@@ -171,8 +155,8 @@ export const textToPdf: ProcessorFn = async (files, onProgress) => {
   let y = 842 - margin;
   const maxWidth = 595 - 2 * margin;
   onProgress(40, 'Mise en page…');
-  for (const rawLine of text.split('\n')) {
-    const words = rawLine.split(' ');
+  for (const rawLine of text.split(/\r?\n/)) {
+    const words = rawLine.replace(/\t/g, '    ').split(' ');
     let line = '';
     const flush = () => {
       if (y < margin) { page = out.addPage([595, 842]); y = 842 - margin; }
@@ -204,7 +188,7 @@ export const markdownToPdf: ProcessorFn = async (files, onProgress) => {
   let y = 842 - margin;
   const write = (txt: string, size: number, f: typeof font, gap = 1.4) => {
     const maxWidth = 595 - 2 * margin;
-    for (const rawLine of txt.split('\n')) {
+    for (const rawLine of txt.split(/\r?\n/)) {
       let line = '';
       const flush = () => {
         if (y < margin) { page = out.addPage([595, 842]); y = 842 - margin; }
@@ -233,25 +217,39 @@ export const markdownToPdf: ProcessorFn = async (files, onProgress) => {
 export const csvToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(10, 'Lecture du CSV…');
   const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
-  const raw = await files[0].text();
-  const rows = raw.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/[,;\t]/));
+  // Analyse respectant les guillemets : « Dupont, Jean » reste une seule cellule.
+  const rows = parseCsv(await files[0].text());
+  if (rows.length === 0) throw new Error('Ce fichier CSV ne contient aucune ligne.');
   const out = await PDFDocument.create();
   const font = await out.embedFont(StandardFonts.Helvetica);
   const bold = await out.embedFont(StandardFonts.HelveticaBold);
+  const MAX_COLS = 12;
+  const totalCols = Math.max(...rows.map((r) => r.length));
+  const cols = Math.min(totalCols, MAX_COLS);
+  const size = cols > 8 ? 7 : 9;
+  const cw = (842 - 80) / cols;
+  // Ajuste chaque cellule à la largeur réelle de sa colonne, au lieu de couper à 22 caractères.
+  const fit = (value: string, f: typeof font): string => {
+    const text = value.replace(/\s+/g, ' ').trim();
+    if (f.widthOfTextAtSize(text, size) <= cw - 6) return text;
+    let cut = text;
+    while (cut.length > 1 && f.widthOfTextAtSize(cut + '…', size) > cw - 6) cut = cut.slice(0, -1);
+    return cut + '…';
+  };
   let page = out.addPage([842, 595]);
   let y = 595 - 40;
-  const cols = Math.min(rows[0]?.length || 1, 8);
-  const cw = (842 - 80) / cols;
   onProgress(40, 'Génération du tableau…');
   rows.forEach((row, r) => {
     if (y < 40) { page = out.addPage([842, 595]); y = 595 - 40; }
+    const f = r === 0 ? bold : font;
     for (let c = 0; c < cols; c++) {
-      page.drawText(String(row[c] ?? '').substring(0, 22), { x: 40 + c * cw, y, size: 9, font: r === 0 ? bold : font, color: rgb(0.1, 0.1, 0.1) });
+      page.drawText(fit(String(row[c] ?? ''), f), { x: 40 + c * cw, y, size, font: f, color: rgb(0.1, 0.1, 0.1) });
     }
-    y -= 16;
+    y -= size + 7;
   });
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(await out.save()), filename: files[0].name.replace(/\.csv$/i, '') + '.pdf' }], message: `${rows.length} lignes converties.` };
+  const dropped = totalCols > MAX_COLS ? ` Attention : seules les ${MAX_COLS} premières colonnes sur ${totalCols} tiennent sur la page.` : '';
+  return { files: [{ blob: pdfBlob(await out.save()), filename: files[0].name.replace(/\.csv$/i, '') + '.pdf' }], message: `${rows.length} lignes converties.${dropped}` };
 };
 
 // ============ ÉDITION ============
@@ -295,7 +293,7 @@ export const grayscalePdf: ProcessorFn = async (files, onProgress) => {
     out.addPage([w, h]).drawImage(embedded, { x: 0, y: 0, width: w, height: h });
   }
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(await out.save()), filename: files[0].name.replace(/\.pdf$/i, '') + '_gris.pdf' }], message: 'Document converti en niveaux de gris (économie d\'encre).' };
+  return { files: [{ blob: pdfBlob(await out.save()), filename: files[0].name.replace(/\.pdf$/i, '') + '_gris.pdf' }], message: 'Document converti en niveaux de gris. Attention : les pages sont désormais des images, le texte n\'est plus sélectionnable.' };
 };
 
 export const addHeaderFooter: ProcessorFn = async (files, onProgress, options) => {
@@ -392,7 +390,7 @@ export const hashFile: ProcessorFn = async (files, onProgress) => {
 export const qrGenerate: ProcessorFn = async (_files, onProgress, options) => {
   onProgress(30, 'Génération du QR code…');
   const QRCode = (await import('qrcode')).default;
-  const text = (options?.text as string) || 'https://docusur.vercel.app';
+  const text = (options?.text as string) || 'https://docusur.kayzen-lyon.com';
   const dataUrl = await QRCode.toDataURL(text, { width: 800, margin: 2, errorCorrectionLevel: 'H' });
   const blob = await (await fetch(dataUrl)).blob();
   onProgress(100, 'Terminé !');
@@ -446,12 +444,6 @@ export const anonymizeRgpd: ProcessorFn = async (files, onProgress) => {
     loadPage(i: number): { search(s: string, n: number): number[][][]; createAnnotation(t: string): { setQuadPoints(q: number[][]): void }; applyRedactions(b: boolean, m: number): void; getText?(): string };
     saveToBuffer(o: string): { asUint8Array(): Uint8Array };
   };
-  const patterns = [
-    /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,          // email
-    /(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,                        // téléphone FR
-    /[A-Z]{2}\d{2}(?:[ ]?\d{4}){2,5}(?:[ ]?\d{1,3})?/g,          // IBAN
-    /\b[12]\d{2}(?:0[1-9]|1[0-2])\d{2}\d{3}\d{3}(?:\d{2})?\b/g,  // n° sécu FR
-  ];
   // On extrait le texte via pdf.js pour trouver les valeurs, puis on les caviarde via mupdf.search
   const pdfjsLib = await loadPdfJs();
   const jsDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
@@ -459,7 +451,7 @@ export const anonymizeRgpd: ProcessorFn = async (files, onProgress) => {
   for (let i = 0; i < jsDoc.numPages; i++) {
     const content = await (await jsDoc.getPage(i + 1)).getTextContent();
     const text = (content.items as { str: string }[]).map(it => it.str).join(' ');
-    for (const re of patterns) for (const m of text.match(re) || []) found.add(m.trim());
+    for (const value of findPersonalData(text)) found.add(value);
   }
   onProgress(30, `Caviardage de ${found.size} donnée(s) personnelle(s)…`);
   let hits = 0;

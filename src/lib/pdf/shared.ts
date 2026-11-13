@@ -1,0 +1,273 @@
+// Fonctions communes aux processeurs PDF.
+//
+// Elles existaient en quatre ou cinq copies privées (pdfBlob, loadPdfLib,
+// formatBytes, parsePageRanges…) et n'étaient donc pas testables. Tout ce qui
+// est ici est pur, ou n'a besoin que du DOM : voir shared.test.ts.
+
+import type { PDFFont, PDFPage, PDFPageDrawTextOptions } from 'pdf-lib';
+
+// ───────────────────────── Fichiers ─────────────────────────
+
+export const pdfBlob = (bytes: Uint8Array): Blob =>
+  new Blob([bytes as unknown as ArrayBuffer], { type: 'application/pdf' });
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+}
+
+export function fileExtension(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
+}
+
+/**
+ * `file.type` est vide pour certains fichiers (glisser-déposer depuis une
+ * archive, partage réseau, Windows sans association) : on retombe sur
+ * l'extension plutôt que de traiter un PDF comme une image.
+ */
+export function isPdfFile(file: { name: string; type: string }): boolean {
+  return file.type === 'application/pdf' || fileExtension(file.name) === 'pdf';
+}
+
+/** Type réel d'une image d'après ses premiers octets, quel que soit son nom. */
+export function sniffImageType(bytes: Uint8Array): 'png' | 'jpeg' | 'other' {
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png';
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8) return 'jpeg';
+  return 'other';
+}
+
+/** Au-delà, le traitement dans l'onglet sature la mémoire du navigateur. */
+export const MAX_FILE_BYTES = 300 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 600 * 1024 * 1024;
+
+/** Message d'erreur si les fichiers dépassent les plafonds, sinon `null`. */
+export function checkFileSizes(files: { name: string; size: number }[]): string | null {
+  const tooBig = files.find((f) => f.size > MAX_FILE_BYTES);
+  if (tooBig) {
+    return `« ${tooBig.name} » pèse ${formatBytes(tooBig.size)}. La limite est de ${formatBytes(MAX_FILE_BYTES)} par fichier : au-delà, le navigateur manque de mémoire. Divisez le document avant de le traiter.`;
+  }
+  const total = files.reduce((sum, f) => sum + f.size, 0);
+  if (total > MAX_TOTAL_BYTES) {
+    return `Les fichiers sélectionnés pèsent ${formatBytes(total)} au total. La limite est de ${formatBytes(MAX_TOTAL_BYTES)} : traitez-les en plusieurs fois.`;
+  }
+  return null;
+}
+
+// ───────────────────────── Pages ─────────────────────────
+
+/** "1,3,5-9,12" → indices commençant à 0, bornés à [0, total). */
+export function parsePageRanges(spec: string, total: number): number[] {
+  const out: number[] = [];
+  for (const part of spec.split(',').map((s) => s.trim()).filter(Boolean)) {
+    const range = part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (range) {
+      const a = parseInt(range[1], 10);
+      const b = parseInt(range[2], 10);
+      for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+        if (i >= 1 && i <= total) out.push(i - 1);
+      }
+    } else if (/^\d+$/.test(part)) {
+      const n = parseInt(part, 10);
+      if (n >= 1 && n <= total) out.push(n - 1);
+    }
+  }
+  return out;
+}
+
+// ───────────────────────── Texte ─────────────────────────
+
+// Caractères de Windows-1252 situés hors de Latin-1.
+const CP1252_EXTRAS = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
+
+const REPLACEMENTS: Record<string, string> = {
+  '\u202F': ' ', // espace fine insécable (ponctuation française)
+  '\u2009': ' ',
+  '\u2002': ' ',
+  '\u2003': ' ',
+  '\u200B': '',
+  '\uFEFF': '',
+  '\u2010': '-',
+  '\u2011': '-',
+  '\u2212': '-',
+  '\u2192': '->',
+  '\u2190': '<-',
+  '\u21D2': '=>',
+  '\u2713': 'v',
+  '\u2714': 'v',
+  '\u2717': 'x',
+  '\u2718': 'x',
+  '\u2264': '<=',
+  '\u2265': '>=',
+  '\u2260': '!=',
+  '\u2248': '~',
+  '\u201A': ',',
+};
+
+export function isWinAnsi(char: string): boolean {
+  const code = char.codePointAt(0) ?? 0;
+  return (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || CP1252_EXTRAS.has(char);
+}
+
+/**
+ * Rend un texte affichable par les polices standard de PDF (Helvetica,
+ * Courier…), qui ne connaissent que Windows-1252.
+ *
+ * Sans cela, pdf-lib lève une exception au premier caractère inconnu : une
+ * flèche, une coche, un mot en cyrillique, ou — cas le plus fréquent — le
+ * retour chariot d'un fichier texte enregistré sous Windows. Un seul de ces
+ * caractères faisait échouer toute la conversion.
+ *
+ * Les sauts de ligne `\n` sont conservés : c'est pdf-lib qui les interprète.
+ */
+export function toWinAnsi(text: string): string {
+  let out = '';
+  for (const char of text.replace(/\r\n?/g, '\n').replace(/\t/g, '    ')) {
+    if (char === '\n' || isWinAnsi(char)) {
+      out += char;
+      continue;
+    }
+    if (char in REPLACEMENTS) {
+      out += REPLACEMENTS[char];
+      continue;
+    }
+    // Lettre accentuée hors Latin-1 (ő, ř, ș…) : on garde la lettre de base.
+    const base = char.normalize('NFD').replace(/[\u0300-\u036F]/g, '');
+    out += base && [...base].every(isWinAnsi) ? base : '?';
+  }
+  return out;
+}
+
+/** Texte lisible d'un document HTML, sans le contenu des scripts et des styles. */
+export function htmlToPlainText(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script, style, noscript, template, head').forEach((node) => node.remove());
+  // Sans mise en page (DOMParser), `innerText` ignore les blocs : on insère
+  // nous-mêmes un saut de ligne après chaque élément de niveau bloc.
+  doc.querySelectorAll('p, div, br, li, h1, h2, h3, h4, h5, h6, tr, section, article, header, footer, blockquote, pre')
+    .forEach((node) => node.append('\n'));
+  return (doc.body?.textContent ?? '')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+// ───────────────────────── CSV ─────────────────────────
+
+function countOutsideQuotes(line: string, delimiter: string): number {
+  let count = 0;
+  let quoted = false;
+  for (const char of line) {
+    if (char === '"') quoted = !quoted;
+    else if (char === delimiter && !quoted) count++;
+  }
+  return count;
+}
+
+/** Séparateur le plus fréquent de la première ligne : virgule, point-virgule ou tabulation. */
+export function detectCsvDelimiter(text: string): string {
+  const firstLine = text.split(/\r?\n/).find((line) => line.trim()) ?? '';
+  const candidates = [';', ',', '\t'];
+  return candidates.reduce((best, d) =>
+    countOutsideQuotes(firstLine, d) > countOutsideQuotes(firstLine, best) ? d : best, ',');
+}
+
+/**
+ * Analyse un CSV en respectant les guillemets (RFC 4180) : un séparateur ou
+ * un saut de ligne placé entre guillemets fait partie de la cellule, et `""`
+ * représente un guillemet. L'ancien découpage sur `[,;\t]` éclatait
+ * « Dupont, Jean » en deux colonnes.
+ */
+export function parseCsv(text: string, delimiter = detectCsvDelimiter(text)): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  const input = text.replace(/^\uFEFF/, '');
+
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+    if (quoted) {
+      if (char === '"' && input[i + 1] === '"') { cell += '"'; i++; }
+      else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"' && cell === '') {
+      quoted = true;
+    } else if (char === delimiter) {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && input[i + 1] === '\n') i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += char;
+    }
+  }
+  if (cell !== '' || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((c) => c.trim() !== ''));
+}
+
+// ───────────────────────── Données personnelles ─────────────────────────
+
+export const PERSONAL_DATA_PATTERNS: readonly RegExp[] = [
+  // Adresse électronique
+  /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+  // Téléphone français : 06 12 34 56 78, 06.12.34.56.78, +33 6 12 34 56 78, 0033612345678
+  /(?:\+33[ .-]?|0033[ .-]?|0)[1-9](?:[ .-]?\d{2}){4}(?!\d)/g,
+  // IBAN, groupé par quatre ou non
+  /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b/g,
+  // Numéro de sécurité sociale, avec ou sans espaces, clé facultative (Corse : 2A, 2B)
+  /\b[12][ ]?\d{2}[ ]?(?:0[1-9]|1[0-2]|[2-9]\d)[ ]?(?:\d{2}|2[AB])[ ]?\d{3}[ ]?\d{3}(?:[ ]?\d{2})?\b/g,
+];
+
+/** Valeurs distinctes ressemblant à des données personnelles dans un texte. */
+export function findPersonalData(text: string): Set<string> {
+  const found = new Set<string>();
+  for (const pattern of PERSONAL_DATA_PATTERNS) {
+    for (const match of text.match(pattern) ?? []) found.add(match.trim());
+  }
+  return found;
+}
+
+// ───────────────────────── pdf-lib ─────────────────────────
+
+let pdfLibPatched = false;
+
+/**
+ * Charge pdf-lib et rend ses polices standard tolérantes.
+ *
+ * `drawText` et `widthOfTextAtSize` passent désormais le texte par
+ * `toWinAnsi` quand la police est une police standard. Le correctif est posé
+ * ici, une seule fois, plutôt que devant la centaine d'appels à `drawText`
+ * répartis dans les processeurs : aucun d'eux ne peut plus oublier.
+ * Une police embarquée (Unicode) n'est pas touchée.
+ */
+export async function loadPdfLib() {
+  const lib = await import('pdf-lib');
+  if (!pdfLibPatched) {
+    pdfLibPatched = true;
+    const isStandard = (font: PDFFont | undefined): boolean =>
+      !font || (font as unknown as { embedder: unknown }).embedder instanceof lib.StandardFontEmbedder;
+
+    const drawText = lib.PDFPage.prototype.drawText;
+    lib.PDFPage.prototype.drawText = function (this: PDFPage, text: string, options?: PDFPageDrawTextOptions) {
+      return drawText.call(this, isStandard(options?.font) ? toWinAnsi(text) : text, options);
+    };
+
+    const widthOfTextAtSize = lib.PDFFont.prototype.widthOfTextAtSize;
+    lib.PDFFont.prototype.widthOfTextAtSize = function (this: PDFFont, text: string, size: number) {
+      // Un saut de ligne n'a pas de largeur : il ferait échouer l'encodage.
+      return widthOfTextAtSize.call(this, isStandard(this) ? toWinAnsi(text).replace(/\n/g, ' ') : text, size);
+    };
+  }
+  return lib;
+}

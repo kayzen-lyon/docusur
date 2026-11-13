@@ -3,6 +3,7 @@
 import type { ProcessorFn, ProcessedResult } from './types';
 import { openPdf, savePdf, loadMuPdf } from './mupdf-engine';
 import { runQpdf } from './qpdf-engine';
+import { loadPdfLib, isPdfFile } from './shared';
 
 const loadPdfJs = async () => {
   const pdfjsLib = await import('pdfjs-dist');
@@ -19,16 +20,45 @@ function formatBytes(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1) + ' Mo';
 }
 
-// ==================== COMPRESSION RÉELLE ====================
-// Rastérise chaque page (pdf.js) en JPEG à un DPI/qualité cible puis reconstruit
-// le PDF (pdf-lib). Technique éprouvée dans le codebase (cf. pdfToPpt) et la plus
-// fiable en navigateur pour réduire réellement le poids des PDF riches en images.
+// ==================== COMPRESSION ====================
+// Deux familles de modes :
+//  - « sans-perte » (défaut) : qpdf regroupe les objets et recompresse les flux.
+//    Le texte, les liens, les formulaires et le balisage sont conservés.
+//  - modes image : chaque page est rendue (pdf.js) en JPEG puis le PDF est
+//    reconstruit (pdf-lib). Gain important sur les PDF numérisés, mais le texte
+//    devient une image — l'utilisateur en est averti dans le libellé du mode
+//    et dans le message de résultat.
+// Dans tous les cas, si le résultat n'est pas plus léger, l'ORIGINAL est rendu.
+const keepOriginal = (file: File, originalSize: number, hint: string): ProcessedResult => ({
+  files: [{ blob: file, filename: file.name }],
+  message: `Ce PDF est déjà optimisé (${formatBytes(originalSize)}) : votre fichier d'origine est rendu tel quel. ${hint}`,
+});
+
 export const compressPdfReal: ProcessorFn = async (files, onProgress, options) => {
-  onProgress(5, 'Chargement du moteur de rendu…');
-  const [{ PDFDocument }, pdfjsLib] = await Promise.all([import('pdf-lib'), loadPdfJs()]);
   const bytes = await files[0].arrayBuffer();
   const originalSize = bytes.byteLength;
-  const level = (options?.level as string) || 'recommande';
+  const level = (options?.level as string) || 'sans-perte';
+  const baseName = files[0].name.replace(/\.pdf$/i, '');
+
+  if (level === 'sans-perte') {
+    onProgress(15, 'Chargement du moteur…');
+    const out = await runQpdf(new Uint8Array(bytes), [
+      '--object-streams=generate', '--compress-streams=y', '--recompress-flate', '--compression-level=9',
+      '--', 'in.pdf', 'out.pdf',
+    ]);
+    onProgress(100, 'Terminé !');
+    if (out.byteLength >= originalSize) {
+      return keepOriginal(files[0], originalSize, 'Pour aller plus loin, essayez un mode image (le texte devient alors une image).');
+    }
+    const gain = ((1 - out.byteLength / originalSize) * 100).toFixed(1);
+    return {
+      files: [{ blob: pdfBlob(out), filename: baseName + '_compressé.pdf' }],
+      message: `Taille réduite de ${gain}% (${formatBytes(originalSize)} → ${formatBytes(out.byteLength)}), sans perte : texte, liens et formulaires conservés.`,
+    };
+  }
+
+  onProgress(5, 'Chargement du moteur de rendu…');
+  const [{ PDFDocument }, pdfjsLib] = await Promise.all([loadPdfLib(), loadPdfJs()]);
   const preset = level === 'extreme' ? { scale: 1.0, q: 0.45 }
     : level === 'leger' ? { scale: 2.0, q: 0.82 }
     : { scale: 1.5, q: 0.65 };
@@ -58,13 +88,14 @@ export const compressPdfReal: ProcessorFn = async (files, onProgress, options) =
   onProgress(92, 'Finalisation…');
   const result = await out.save();
   const newSize = result.byteLength;
-  const reduction = Math.max(0, (1 - newSize / originalSize) * 100).toFixed(1);
   onProgress(100, 'Terminé !');
+  if (newSize >= originalSize) {
+    return keepOriginal(files[0], originalSize, 'Le mode image n\'apporte aucun gain sur ce document.');
+  }
+  const reduction = ((1 - newSize / originalSize) * 100).toFixed(1);
   return {
-    files: [{ blob: pdfBlob(result), filename: files[0].name.replace(/\.pdf$/i, '') + '_compressé.pdf' }],
-    message: newSize < originalSize
-      ? `Taille réduite de ${reduction}% (${formatBytes(originalSize)} → ${formatBytes(newSize)}).`
-      : `Ce PDF est déjà léger (${formatBytes(originalSize)}). Essayez le niveau « extrême » pour aller plus loin.`,
+    files: [{ blob: pdfBlob(result), filename: baseName + '_compressé.pdf' }],
+    message: `Taille réduite de ${reduction}% (${formatBytes(originalSize)} → ${formatBytes(newSize)}). Attention : les pages sont désormais des images, le texte n'est plus sélectionnable ni recherchable.`,
   };
 };
 
@@ -108,6 +139,35 @@ export const redactPdfReal: ProcessorFn = async (files, onProgress, options) => 
   };
 };
 
+// ==================== RÉPARATION ====================
+// MuPDF reconstruit la table des références d'un fichier tronqué ou mal
+// terminé, là où pdf-lib se contente de relire un fichier déjà sain.
+// (qpdf, essayé d'abord, renvoie une erreur sur ces mêmes fichiers dans sa
+// version WebAssembly.) Le résultat est relu pour compter les pages : on
+// n'annonce pas une réparation qui aurait produit un document vide.
+export const repairPdfReal: ProcessorFn = async (files, onProgress) => {
+  onProgress(10, 'Chargement du moteur de réparation…');
+  await loadMuPdf();
+  const bytes = new Uint8Array(await files[0].arrayBuffer());
+  const filename = files[0].name.replace(/[.]pdf$/i, '') + '_réparé.pdf';
+  let repaired: Uint8Array;
+  let pageCount: number;
+  try {
+    onProgress(40, 'Reconstruction de la structure…');
+    const doc = await openPdf(bytes);
+    pageCount = doc.countPages();
+    repaired = savePdf(doc, 'garbage=deduplicate,compress=yes');
+  } catch {
+    throw new Error('Ce fichier est trop endommagé pour être réparé dans le navigateur.');
+  }
+  if (pageCount === 0) throw new Error("Aucune page n'a pu être récupérée dans ce fichier.");
+  onProgress(100, 'Terminé !');
+  return {
+    files: [{ blob: pdfBlob(repaired), filename }],
+    message: `Structure reconstruite : ${pageCount} page(s) récupérée(s). Vérifiez que le document est complet.`,
+  };
+};
+
 // ==================== PURGE ADN COMPLÈTE (XMP inclus) ====================
 export const purgeDnaReal: ProcessorFn = async (files, onProgress) => {
   onProgress(10, 'Chargement du moteur…');
@@ -132,7 +192,7 @@ export const purgeDnaReal: ProcessorFn = async (files, onProgress) => {
   onProgress(100, 'Terminé !');
   return {
     files: [{ blob: pdfBlob(result), filename: files[0].name.replace(/\.pdf$/i, '') + '_purgé.pdf' }],
-    message: 'Métadonnées classiques ET paquet XMP supprimés. Aucune trace résiduelle.',
+    message: 'Métadonnées du document et paquet XMP supprimés. Les données propres aux images incorporées (EXIF) et aux pièces jointes ne sont pas analysées.',
   };
 };
 
@@ -257,12 +317,13 @@ export const pdfToWordReal: ProcessorFn = async (files, onProgress) => {
 export const ocrSearchable: ProcessorFn = async (files, onProgress) => {
   onProgress(3, 'Chargement du moteur OCR (auto-hébergé)…');
   const Tesseract = await import('tesseract.js');
-  const { PDFDocument } = await import('pdf-lib');
+  const { PDFDocument } = await loadPdfLib();
   const file = files[0];
+  const fromPdf = isPdfFile(file);
 
   // Prépare la liste d'images (une par page si PDF, sinon l'image seule)
   const images: string[] = [];
-  if (file.type === 'application/pdf') {
+  if (fromPdf) {
     const pdfjsLib = await loadPdfJs();
     const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     for (let i = 0; i < doc.numPages; i++) {
@@ -292,13 +353,19 @@ export const ocrSearchable: ProcessorFn = async (files, onProgress) => {
 
   let fullText = '';
   const pagePdfs: Uint8Array[] = [];
-  for (let i = 0; i < images.length; i++) {
-    onProgress(25 + (i / images.length) * 65, `Reconnaissance page ${i + 1}/${images.length}…`);
-    const { data } = await worker.recognize(images[i], {}, { text: true, pdf: true });
-    fullText += (data.text || '') + '\n\n';
-    if (data.pdf) pagePdfs.push(new Uint8Array(data.pdf));
+  // Le moteur est arrêté et l'URL d'objet libérée même si une page échoue :
+  // sinon le worker (plusieurs dizaines de Mo) restait en mémoire.
+  try {
+    for (let i = 0; i < images.length; i++) {
+      onProgress(25 + (i / images.length) * 65, `Reconnaissance page ${i + 1}/${images.length}…`);
+      const { data } = await worker.recognize(images[i], {}, { text: true, pdf: true });
+      fullText += (data.text || '') + '\n\n';
+      if (data.pdf) pagePdfs.push(new Uint8Array(data.pdf));
+    }
+  } finally {
+    await worker.terminate();
+    if (!fromPdf) URL.revokeObjectURL(images[0]);
   }
-  await worker.terminate();
 
   onProgress(92, 'Assemblage du PDF cherchable…');
   const merged = await PDFDocument.create();

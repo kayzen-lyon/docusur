@@ -131,7 +131,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", "robots.txt"],
+      includeAssets: ["favicon.ico", "favicon-32.png", "apple-touch-icon.png", "brand/embleme-96.webp", "robots.txt"],
       manifest: {
         name: "DocuSûr — Boîte à outils documents",
         short_name: "DocuSûr",

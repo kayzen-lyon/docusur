@@ -45,7 +45,7 @@ Le serveur de développement écoute sur le port 8080.
 | `npm run preview` | Sert `dist/` avec les en-têtes de sécurité de production |
 | `npm test` | Lance les tests unitaires (Vitest) |
 | `npm run lint` | Lance ESLint |
-| `node scripts/gen-icons.mjs` | Régénère les icônes et l'image de partage |
+| `node scripts/gen-brand.mjs` | Régénère logos, favicons, icônes et images de partage à partir de `brand/logo-source.jpeg` |
 | `node scripts/gen-fixtures.mjs` | Fabrique des fichiers d'essai dans `dist/fixtures` |
 
 ## Organisation du code

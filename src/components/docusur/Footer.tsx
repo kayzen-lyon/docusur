@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import { ShareButtons } from "./ShareButtons";
 import { tools } from "@/constants/tools";
 import { COMPANY, HOST } from "@/lib/site";
 import { ThemeSwitch } from "./ThemeToggle";
@@ -27,8 +28,8 @@ export function Footer() {
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-8 mb-12">
             <div className="md:col-span-2 lg:col-span-1">
               <Link to="/" className="mb-5 inline-flex items-center gap-2.5 rounded-xl" aria-label="DocuSûr — accueil">
-                <span className="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center">
-                  <ShieldCheck className="text-gold-bright w-5 h-5" aria-hidden="true" />
+                <span className="w-10 h-10 bg-white rounded-xl flex items-center justify-center">
+                  <img src="/brand/embleme-96.webp" alt="" width={30} height={30} loading="lazy" decoding="async" />
                 </span>
                 <span className="font-display text-xl font-extrabold tracking-tight text-white">DocuSûr</span>
               </Link>
@@ -45,6 +46,9 @@ export function Footer() {
                   </div>
                 ))}
               </dl>
+              <div className="mb-7">
+                <ShareButtons onDark />
+              </div>
               <a
                 href={COMPANY.website}
                 target="_blank"

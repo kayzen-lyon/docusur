@@ -171,8 +171,8 @@ export function Header() {
           }`}
         >
           <Link to="/" className="flex items-center gap-2.5 shrink-0 rounded-xl" aria-label="DocuSûr — accueil">
-            <span className="w-10 h-10 bg-navy-deep rounded-xl flex items-center justify-center">
-              <ShieldCheck className="text-gold-bright w-5 h-5" aria-hidden="true" />
+            <span className="w-10 h-10 bg-white border border-border rounded-xl flex items-center justify-center">
+              <img src="/brand/embleme-96.webp" alt="" width={30} height={30} decoding="async" />
             </span>
             <span className="font-display text-xl font-extrabold text-navy tracking-tight">
               Docu<span className="text-primary">Sûr</span>

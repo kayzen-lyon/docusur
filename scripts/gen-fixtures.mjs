@@ -48,7 +48,8 @@ const ws = XLSX.utils.aoa_to_sheet([
   ['Bob', 'Paris', 34],
 ]);
 XLSX.utils.book_append_sheet(wb, ws, 'Feuille1');
-XLSX.writeFile(wb, join(out, 'data.xlsx'));
+// SheetJS 0.20 n'écrit plus de fichier lui-même hors navigateur : on écrit le tampon.
+writeFileSync(join(out, 'data.xlsx'), XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
 
 // DOCX minimal (mammoth lit word/document.xml)
 const docx = new JSZip();

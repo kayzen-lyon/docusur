@@ -5,7 +5,6 @@
 // On importe directement le build UMD `qpdf.js` (et non le wrapper `.mjs`, dont
 // l'interop CommonJS↔ESM casse au bundling Vite). Son export par défaut est la
 // factory Emscripten : l'appeler avec une config renvoie une Promise du module.
-// @ts-ignore — module WASM sans déclarations de types
 import createQpdfFactory from "@jspawn/qpdf-wasm/qpdf.js";
 import wasmUrl from "@jspawn/qpdf-wasm/qpdf.wasm?url";
 

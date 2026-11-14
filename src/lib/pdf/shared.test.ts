@@ -3,6 +3,9 @@ import {
   MAX_FILE_BYTES,
   checkFileSizes,
   detectCsvDelimiter,
+  diffLines,
+  fitText,
+  groupTextLines,
   fileExtension,
   findPersonalData,
   formatBytes,
@@ -167,6 +170,72 @@ describe("fichiers", () => {
   it("refuse un total trop lourd même si chaque fichier passe", () => {
     const files = [1, 2, 3].map((n) => ({ name: `${n}.pdf`, size: MAX_FILE_BYTES - 1 }));
     expect(checkFileSizes(files)).toContain("au total");
+  });
+});
+
+describe("groupTextLines", () => {
+  const item = (str: string, x: number, y: number) => ({ str, transform: [1, 0, 0, 1, x, y] });
+
+  it("reconstitue les lignes de haut en bas et de gauche à droite", () => {
+    const items = [item("monde", 60, 700), item("Bonjour", 10, 700), item("Seconde ligne", 10, 680)];
+    expect(groupTextLines(items)).toEqual(["Bonjour monde", "Seconde ligne"]);
+  });
+
+  it("réunit des fragments légèrement décalés en hauteur", () => {
+    expect(groupTextLines([item("a", 10, 500), item("b", 30, 501.5)])).toEqual(["a b"]);
+  });
+
+  it("ignore les fragments vides", () => {
+    expect(groupTextLines([item("  ", 10, 500), item("", 20, 480)])).toEqual([]);
+  });
+});
+
+describe("diffLines", () => {
+  const summary = (before: string[], after: string[]) =>
+    diffLines(before, after)
+      .filter((op) => op.type !== "equal")
+      .map((op) => (op.type === "added" ? "+" : "-") + op.line);
+
+  it("ne signale rien pour deux textes identiques", () => {
+    expect(summary(["a", "b"], ["a", "b"])).toEqual([]);
+  });
+
+  it("signale une seule ligne quand une ligne est insérée en tête", () => {
+    // L'ancienne comparaison ligne à ligne déclarait ici trois différences.
+    expect(summary(["a", "b", "c"], ["nouveau", "a", "b", "c"])).toEqual(["+nouveau"]);
+  });
+
+  it("signale une ligne modifiée comme une suppression et un ajout", () => {
+    expect(summary(["a", "prix : 10", "c"], ["a", "prix : 12", "c"])).toEqual(["-prix : 10", "+prix : 12"]);
+  });
+
+  it("gère un document vide d'un côté", () => {
+    expect(summary([], ["a"])).toEqual(["+a"]);
+    expect(summary(["a"], [])).toEqual(["-a"]);
+  });
+
+  it("reste correct au-delà du plafond de mémoire", () => {
+    const ops = diffLines(["a", "b"], ["c", "d"], 1);
+    expect(ops.map((op) => op.type)).toEqual(["removed", "removed", "added", "added"]);
+  });
+});
+
+describe("fitText", () => {
+  // Police factice : chaque caractère fait 5 points de large.
+  const font = { widthOfTextAtSize: (text: string) => text.length * 5 };
+
+  it("laisse intact un texte qui tient", () => {
+    expect(fitText("court", font, 9, 100)).toBe("court");
+  });
+
+  it("raccourcit par des points de suspension sans dépasser la largeur", () => {
+    const result = fitText("un texte beaucoup trop long", font, 9, 50);
+    expect(result.endsWith("…")).toBe(true);
+    expect(font.widthOfTextAtSize(result)).toBeLessThanOrEqual(50);
+  });
+
+  it("réduit les espaces multiples et les sauts de ligne", () => {
+    expect(fitText("a   b\nc", font, 9, 100)).toBe("a b c");
   });
 });
 

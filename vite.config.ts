@@ -2,7 +2,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { readFileSync } from "node:fs";
-import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // `vite preview` applique les mêmes en-têtes de sécurité que la production
@@ -16,7 +15,7 @@ const securityHeaders = Object.fromEntries(
 );
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   preview: {
     headers: securityHeaders,
   },
@@ -29,7 +28,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
@@ -85,7 +83,7 @@ export default defineConfig(({ mode }) => ({
       },
       devOptions: { enabled: false },
     }),
-  ].filter(Boolean),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -110,4 +108,4 @@ export default defineConfig(({ mode }) => ({
     },
     chunkSizeWarningLimit: 2000,
   },
-}));
+});

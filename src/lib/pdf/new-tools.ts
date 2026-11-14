@@ -1,6 +1,6 @@
 // Nouveaux outils (plan D). Majoritairement pdf-lib / pdf.js / petites libs OSS.
 import type { ProcessorFn, ProcessedResult } from './types';
-import { pdfBlob, loadPdfLib, parsePageRanges, parseCsv, findPersonalData, embedTextFonts } from './shared';
+import { pdfBlob, loadPdfLib, parsePageRanges, parseCsv, findPersonalData, embedTextFonts, fitText } from './shared';
 
 const loadPdfJs = async () => {
   const pdfjsLib = await import('pdfjs-dist');
@@ -226,14 +226,6 @@ export const csvToPdf: ProcessorFn = async (files, onProgress) => {
   const cols = Math.min(totalCols, MAX_COLS);
   const size = cols > 8 ? 7 : 9;
   const cw = (842 - 80) / cols;
-  // Ajuste chaque cellule à la largeur réelle de sa colonne, au lieu de couper à 22 caractères.
-  const fit = (value: string, f: typeof font): string => {
-    const text = value.replace(/\s+/g, ' ').trim();
-    if (f.widthOfTextAtSize(text, size) <= cw - 6) return text;
-    let cut = text;
-    while (cut.length > 1 && f.widthOfTextAtSize(cut + '…', size) > cw - 6) cut = cut.slice(0, -1);
-    return cut + '…';
-  };
   let page = out.addPage([842, 595]);
   let y = 595 - 40;
   onProgress(40, 'Génération du tableau…');
@@ -241,7 +233,7 @@ export const csvToPdf: ProcessorFn = async (files, onProgress) => {
     if (y < 40) { page = out.addPage([842, 595]); y = 595 - 40; }
     const f = r === 0 ? bold : font;
     for (let c = 0; c < cols; c++) {
-      page.drawText(fit(String(row[c] ?? ''), f), { x: 40 + c * cw, y, size, font: f, color: rgb(0.1, 0.1, 0.1) });
+      page.drawText(fitText(String(row[c] ?? ''), f, size, cw - 6), { x: 40 + c * cw, y, size, font: f, color: rgb(0.1, 0.1, 0.1) });
     }
     y -= size + 7;
   });

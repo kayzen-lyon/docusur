@@ -58,6 +58,19 @@ async function main() {
 
   writeFileSync(join(pub, 'favicon.svg'), icon({ radius: 112, scale: 1 }));
   await sharp(rounded).resize(32, 32).png().toFile(join(pub, 'favicon-32.png'));
+  // favicon.ico : demandé d'office par certains navigateurs. Un fichier ICO
+  // peut contenir une image PNG telle quelle, derrière un en-tête de 22 octets.
+  const png48 = await sharp(rounded).resize(48, 48).png().toBuffer();
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2); // type : icône
+  header.writeUInt16LE(1, 4); // une image
+  header.writeUInt8(48, 6); // largeur
+  header.writeUInt8(48, 7); // hauteur
+  header.writeUInt16LE(1, 10); // plans
+  header.writeUInt16LE(32, 12); // bits par pixel
+  header.writeUInt32LE(png48.length, 14);
+  header.writeUInt32LE(22, 18); // position des données
+  writeFileSync(join(pub, 'favicon.ico'), Buffer.concat([header, png48]));
   await sharp(rounded).resize(192, 192).png().toFile(join(pub, 'icon-192.png'));
   await sharp(rounded).resize(512, 512).png().toFile(join(pub, 'icon-512.png'));
   await sharp(maskable).resize(512, 512).png().toFile(join(pub, 'icon-maskable-512.png'));

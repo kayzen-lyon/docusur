@@ -160,6 +160,127 @@ export function htmlToPlainText(html: string): string {
     .trim();
 }
 
+// ───────────────────────── Texte extrait d'un PDF ─────────────────────────
+
+/** Fragment de texte renvoyé par pdf.js (seuls les champs utilisés ici). */
+export interface TextItemLike {
+  str: string;
+  /** Matrice de placement : [a, b, c, d, x, y]. */
+  transform: number[];
+  width?: number;
+  height?: number;
+  fontName?: string;
+  hasEOL?: boolean;
+}
+
+/**
+ * Regroupe les fragments d'une page en lignes de texte, de haut en bas puis
+ * de gauche à droite. pdf.js renvoie des fragments, pas des lignes : sans ce
+ * regroupement, une « ligne » comparée était en réalité une page entière.
+ */
+export function groupTextLines(items: TextItemLike[], tolerance = 3): string[] {
+  const rows: { y: number; parts: { x: number; str: string }[] }[] = [];
+  for (const item of items) {
+    if (!item.str || !item.str.trim()) continue;
+    const y = item.transform[5];
+    let row = rows.find((candidate) => Math.abs(candidate.y - y) <= tolerance);
+    if (!row) {
+      row = { y, parts: [] };
+      rows.push(row);
+    }
+    row.parts.push({ x: item.transform[4], str: item.str });
+  }
+  return rows
+    .sort((a, b) => b.y - a.y)
+    .map((row) =>
+      row.parts
+        .sort((a, b) => a.x - b.x)
+        .map((part) => part.str)
+        .join(" ")
+        .replace(/ +/g, " ")
+        .trim(),
+    )
+    .filter(Boolean);
+}
+
+export interface DiffOp {
+  type: "equal" | "removed" | "added";
+  line: string;
+}
+
+/**
+ * Différences entre deux suites de lignes, par plus longue sous-séquence
+ * commune : une ligne insérée en tête ne décale plus toutes les suivantes,
+ * comme le faisait la comparaison ligne n contre ligne n.
+ * Au-delà de `maxCells` comparaisons, on retombe sur une comparaison directe
+ * pour ne pas saturer la mémoire.
+ */
+export function diffLines(before: string[], after: string[], maxCells = 4_000_000): DiffOp[] {
+  let start = 0;
+  while (start < before.length && start < after.length && before[start] === after[start]) start++;
+  let endA = before.length;
+  let endB = after.length;
+  while (endA > start && endB > start && before[endA - 1] === after[endB - 1]) {
+    endA--;
+    endB--;
+  }
+
+  const a = before.slice(start, endA);
+  const b = after.slice(start, endB);
+  const head: DiffOp[] = before.slice(0, start).map((line) => ({ type: "equal", line }));
+  const tail: DiffOp[] = before.slice(endA).map((line) => ({ type: "equal", line }));
+  const middle: DiffOp[] = [];
+
+  if (a.length * b.length > maxCells) {
+    a.forEach((line) => middle.push({ type: "removed", line }));
+    b.forEach((line) => middle.push({ type: "added", line }));
+    return [...head, ...middle, ...tail];
+  }
+
+  const width = b.length + 1;
+  const table = new Uint32Array((a.length + 1) * width);
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      table[i * width + j] =
+        a[i] === b[j]
+          ? table[(i + 1) * width + j + 1] + 1
+          : Math.max(table[(i + 1) * width + j], table[i * width + j + 1]);
+    }
+  }
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      middle.push({ type: "equal", line: a[i] });
+      i++;
+      j++;
+    } else if (table[(i + 1) * width + j] >= table[i * width + j + 1]) {
+      middle.push({ type: "removed", line: a[i] });
+      i++;
+    } else {
+      middle.push({ type: "added", line: b[j] });
+      j++;
+    }
+  }
+  while (i < a.length) middle.push({ type: "removed", line: a[i++] });
+  while (j < b.length) middle.push({ type: "added", line: b[j++] });
+  return [...head, ...middle, ...tail];
+}
+
+/** Raccourcit un texte par « … » pour qu'il tienne dans `maxWidth` points. */
+export function fitText(
+  value: string,
+  font: { widthOfTextAtSize(text: string, size: number): number },
+  size: number,
+  maxWidth: number,
+): string {
+  const text = value.replace(/\s+/g, " ").trim();
+  if (font.widthOfTextAtSize(text, size) <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && font.widthOfTextAtSize(cut + "…", size) > maxWidth) cut = cut.slice(0, -1);
+  return cut + "…";
+}
+
 // ───────────────────────── CSV ─────────────────────────
 
 function countOutsideQuotes(line: string, delimiter: string): number {

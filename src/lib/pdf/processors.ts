@@ -1,5 +1,6 @@
 import type { ProcessorFn, ProcessedResult, ProgressCallback } from './types';
-import { pdfBlob, loadPdfLib, htmlToPlainText, sniffImageType, embedTextFonts } from './shared';
+import { pdfBlob, loadPdfLib, htmlToPlainText, sniffImageType, embedTextFonts, fitText, groupTextLines, diffLines } from './shared';
+import type { TextItemLike } from './shared';
 
 // Helper to create PDF blob from Uint8Array (fixes TS Uint8Array/BlobPart compat)
 
@@ -351,7 +352,7 @@ const censorPdf: ProcessorFn = async (files, onProgress, options) => {
   for (let i = 0; i < pdfJsDoc.numPages; i++) {
     const pdfJsPage = await pdfJsDoc.getPage(i + 1);
     const textContent = await pdfJsPage.getTextContent();
-    textContent.items.forEach((item: any) => {
+    (textContent.items as TextItemLike[]).forEach((item) => {
       if (item.str && item.str.toLowerCase().includes(searchText.toLowerCase())) {
         const tx = item.transform;
         pages[i].drawRectangle({
@@ -501,17 +502,23 @@ const excelToPdf: ProcessorFn = async (files, onProgress) => {
   const doc = await PDFDocument.create();
   const { regular: font, bold: boldFont } = await embedTextFonts(doc);
   onProgress(40, 'Conversion des feuilles…');
+  const MAX_COLS = 12;
+  const truncatedSheets: string[] = [];
   for (let si = 0; si < workbook.SheetNames.length; si++) {
     const sheetName = workbook.SheetNames[si];
     const sheet = workbook.Sheets[sheetName];
-    const jsonData = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 }) as string[][];
+    // `raw: false` : dates et nombres tels qu'ils sont affichés dans le tableur.
+    const jsonData = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1, raw: false, defval: '' }) as string[][];
     if (jsonData.length === 0) continue;
-    // A4 landscape for tables
+    const totalCols = Math.max(...jsonData.map((row) => row.length));
+    const cols = Math.min(totalCols, MAX_COLS);
+    if (totalCols > MAX_COLS) truncatedSheets.push(sheetName);
+    const size = cols > 8 ? 7 : 9;
+    const cellWidth = (842 - 80) / cols;
+    const cellHeight = size + 7;
+    // A4 paysage
     let page = doc.addPage([842, 595]);
     let yPos = 595 - 40;
-    const cellWidth = 100;
-    const cellHeight = 16;
-    // Sheet title
     page.drawText(sheetName, { x: 40, y: yPos, size: 14, font: boldFont, color: rgb(0.05, 0.15, 0.4) });
     yPos -= 25;
     for (let r = 0; r < jsonData.length; r++) {
@@ -521,9 +528,10 @@ const excelToPdf: ProcessorFn = async (files, onProgress) => {
       }
       const row = jsonData[r];
       const usedFont = r === 0 ? boldFont : font;
-      for (let c = 0; c < Math.min(row.length, 7); c++) {
-        const cellText = String(row[c] ?? '').substring(0, 18);
-        page.drawText(cellText, { x: 40 + c * cellWidth, y: yPos, size: 9, font: usedFont, color: rgb(0.1, 0.1, 0.1) });
+      for (let c = 0; c < cols; c++) {
+        // Ajusté à la largeur réelle de la colonne, au lieu d'être coupé à 18 caractères.
+        const cellText = fitText(String(row[c] ?? ''), usedFont, size, cellWidth - 6);
+        page.drawText(cellText, { x: 40 + c * cellWidth, y: yPos, size, font: usedFont, color: rgb(0.1, 0.1, 0.1) });
       }
       yPos -= cellHeight;
     }
@@ -533,7 +541,9 @@ const excelToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(100, 'Terminé !');
   return {
     files: [{ blob: pdfBlob(pdfBytes), filename: files[0].name.replace(/\.(xlsx?|csv)$/i, '') + '.pdf' }],
-    message: 'Conversion optimisée pour la confidentialité — traitement 100% local.'
+    message: truncatedSheets.length
+      ? `${workbook.SheetNames.length} feuille(s) convertie(s). Attention : seules les ${MAX_COLS} premières colonnes tiennent sur la page pour ${truncatedSheets.join(', ')}.`
+      : `${workbook.SheetNames.length} feuille(s) convertie(s).`
   };
 };
 
@@ -619,7 +629,7 @@ const pdfToWord: ProcessorFn = async (files, onProgress) => {
   for (let i = 0; i < doc.numPages; i++) {
     const page = await doc.getPage(i + 1);
     const content = await page.getTextContent();
-    const pageText = content.items.map((item: any) => item.str).join(' ');
+    const pageText = (content.items as TextItemLike[]).map((item) => item.str).join(' ');
     fullText += pageText + '\n\n';
     onProgress(10 + (i / doc.numPages) * 60);
   }
@@ -648,16 +658,16 @@ const pdfToExcel: ProcessorFn = async (files, onProgress) => {
     const page = await doc.getPage(i + 1);
     const content = await page.getTextContent();
     // Group items by Y position to detect rows
-    const itemsByY: Record<number, any[]> = {};
-    content.items.forEach((item: any) => {
+    const itemsByY: Record<number, TextItemLike[]> = {};
+    (content.items as TextItemLike[]).forEach((item) => {
       const y = Math.round(item.transform[5]);
       if (!itemsByY[y]) itemsByY[y] = [];
       itemsByY[y].push(item);
     });
     const sortedYs = Object.keys(itemsByY).map(Number).sort((a, b) => b - a);
     for (const y of sortedYs) {
-      const items = itemsByY[y].sort((a: any, b: any) => a.transform[4] - b.transform[4]);
-      allRows.push(items.map((item: any) => item.str));
+      const items = itemsByY[y].sort((a, b) => a.transform[4] - b.transform[4]);
+      allRows.push(items.map((item) => item.str));
     }
     onProgress(10 + (i / doc.numPages) * 60);
   }
@@ -737,7 +747,7 @@ const ocrPdf: ProcessorFn = async (files, onProgress) => {
   }
   onProgress(20, 'Reconnaissance de texte en cours (peut prendre du temps)…');
   const result = await Tesseract.recognize(imageData, 'fra+eng', {
-    logger: (m: any) => {
+    logger: (m: { status?: string; progress?: number }) => {
       if (m.status === 'recognizing text') {
         onProgress(20 + m.progress * 70, `Reconnaissance : ${Math.round(m.progress * 100)}%`);
       }
@@ -755,43 +765,65 @@ const ocrPdf: ProcessorFn = async (files, onProgress) => {
 const comparePdfs: ProcessorFn = async (files, onProgress) => {
   onProgress(5, 'Chargement…');
   const pdfjsLib = await loadPdfJs();
-  const extractText = async (file: File) => {
+  // Vraies lignes de texte, page par page (voir groupTextLines).
+  const extractLines = async (file: File): Promise<string[]> => {
     const bytes = await file.arrayBuffer();
     const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-    let text = '';
-    for (let i = 0; i < doc.numPages; i++) {
-      const page = await doc.getPage(i + 1);
-      const content = await page.getTextContent();
-      text += content.items.map((item: any) => item.str).join(' ') + '\n';
+    const lines: string[] = [];
+    try {
+      for (let i = 0; i < doc.numPages; i++) {
+        const page = await doc.getPage(i + 1);
+        const content = await page.getTextContent();
+        lines.push(...groupTextLines(content.items as TextItemLike[]));
+      }
+    } finally {
+      await doc.destroy();
     }
-    return text;
+    return lines;
   };
   onProgress(20, 'Extraction du texte (fichier 1)…');
-  const text1 = await extractText(files[0]);
+  const lines1 = await extractLines(files[0]);
   onProgress(50, 'Extraction du texte (fichier 2)…');
-  const text2 = await extractText(files[1]);
-  onProgress(80, 'Comparaison…');
-  const lines1 = text1.split('\n');
-  const lines2 = text2.split('\n');
-  let report = `=== COMPARAISON DE DOCUMENTS ===\n\n`;
-  report += `Fichier 1 : ${files[0].name} (${lines1.length} lignes)\n`;
-  report += `Fichier 2 : ${files[1].name} (${lines2.length} lignes)\n\n`;
-  const maxLines = Math.max(lines1.length, lines2.length);
-  let differences = 0;
-  for (let i = 0; i < maxLines; i++) {
-    const l1 = lines1[i] || '';
-    const l2 = lines2[i] || '';
-    if (l1.trim() !== l2.trim()) {
-      differences++;
-      report += `--- Différence ligne ${i + 1} ---\n  Fichier 1: ${l1.trim()}\n  Fichier 2: ${l2.trim()}\n\n`;
-    }
+  const lines2 = await extractLines(files[1]);
+  if (lines1.length === 0 && lines2.length === 0) {
+    throw new Error("Aucun texte à comparer : ces PDF sont probablement des images. Passez-les d'abord par l'outil OCR.");
   }
-  report += `\n=== ${differences} différence(s) trouvée(s) ===\n`;
-  const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+  onProgress(80, 'Comparaison…');
+  const ops = diffLines(lines1, lines2);
+  const removed = ops.filter((op) => op.type === 'removed').length;
+  const added = ops.filter((op) => op.type === 'added').length;
+  const identical = removed + added === 0;
+
+  const report: string[] = [
+    '=== COMPARAISON DE DOCUMENTS ===',
+    '',
+    `Avant : ${files[0].name} (${lines1.length} lignes)`,
+    `Après : ${files[1].name} (${lines2.length} lignes)`,
+    '',
+    `${removed} ligne(s) supprimée(s), ${added} ligne(s) ajoutée(s).`,
+    'Légende : « - » ligne présente seulement dans le premier fichier, « + » seulement dans le second.',
+    '',
+  ];
+  if (identical) {
+    report.push('Les deux documents ont le même texte.');
+  } else {
+    // Une ligne de contexte avant et après chaque bloc de différences.
+    ops.forEach((op, index) => {
+      const previous = ops[index - 1];
+      const next = ops[index + 1];
+      if (op.type === 'removed') report.push('- ' + op.line);
+      else if (op.type === 'added') report.push('+ ' + op.line);
+      else if (previous && previous.type !== 'equal') report.push('  ' + op.line, '');
+      else if (next && next.type !== 'equal') report.push('  ' + op.line);
+    });
+  }
+  const blob = new Blob([report.join('\n')], { type: 'text/plain;charset=utf-8' });
   onProgress(100, 'Terminé !');
   return {
     files: [{ blob, filename: 'comparaison.txt' }],
-    message: `${differences} différence(s) identifiée(s) entre les deux documents.`
+    message: identical
+      ? 'Les deux documents ont le même texte.'
+      : `${removed} ligne(s) supprimée(s) et ${added} ligne(s) ajoutée(s) entre les deux documents.`,
   };
 };
 
@@ -838,7 +870,7 @@ const analyzeStructure: ProcessorFn = async (files, onProgress) => {
     const textContent = await page.getTextContent();
     let pageText = '';
     let prevFontSize = 0;
-    for (const item of textContent.items as any[]) {
+    for (const item of textContent.items as TextItemLike[]) {
       if (!item.str || !item.str.trim()) continue;
       pageText += item.str + ' ';
       const fontSize = Math.abs(item.transform?.[0] || 12);

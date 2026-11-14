@@ -44,9 +44,9 @@ const ogImage = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="63
   </g>
   <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
     <text x="216" y="158" font-size="50" font-weight="800" fill="#ffffff">DocuS<tspan fill="${GOLD}">ûr</tspan></text>
-    <text x="80" y="330" font-size="76" font-weight="800" fill="#ffffff" letter-spacing="-2">Vos PDF ne quittent pas</text>
-    <text x="80" y="420" font-size="76" font-weight="800" fill="${GOLD}" letter-spacing="-2">votre appareil.</text>
-    <text x="80" y="508" font-size="31" font-weight="400" fill="#ffffff" fill-opacity="0.78">Fusionner, compresser, convertir, protéger : tout se passe dans votre navigateur.</text>
+    <text x="80" y="330" font-size="76" font-weight="800" fill="#ffffff" letter-spacing="-2">La boîte à outils documents</text>
+    <text x="80" y="420" font-size="76" font-weight="800" fill="${GOLD}" letter-spacing="-2">qui n’envoie rien.</text>
+    <text x="80" y="508" font-size="31" font-weight="400" fill="#ffffff" fill-opacity="0.78">PDF, images, Word, Excel, PowerPoint : tout se traite dans votre navigateur.</text>
     <text x="80" y="566" font-size="24" font-weight="700" fill="#ffffff" fill-opacity="0.6" letter-spacing="3">GRATUIT · SANS COMPTE · CONÇU À LYON PAR KAYZEN</text>
   </g>
 </svg>`;

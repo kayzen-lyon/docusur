@@ -9,7 +9,7 @@ const ToolsPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    document.title = "Tous les outils PDF — 100% local | DocuSûr";
+    document.title = "Tous les outils : PDF, images, Office — 100 % local | DocuSûr";
   }, []);
 
   const filteredTools = tools.filter((t) => {
@@ -32,7 +32,7 @@ const ToolsPage = () => {
           <p className="eyebrow mb-3">Tous les outils</p>
           <h1 className="text-4xl md:text-5xl mb-4">La Suite DocuSûr</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            {tools.length} outils PDF pour gérer, convertir et sécuriser vos documents — 100% dans votre navigateur.
+            {tools.length} outils pour gérer, convertir et sécuriser vos PDF, images et documents Office — 100 % dans votre navigateur.
           </p>
         </div>
 

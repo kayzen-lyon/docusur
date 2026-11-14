@@ -19,7 +19,7 @@ export function Footer() {
             </div>
             <p className="text-sm leading-relaxed max-w-sm mb-6 text-white/75">
               Vos fichiers ne quittent pas votre appareil.<br />
-              Une suite PDF conçue à Lyon par {COMPANY.name}, traitée entièrement dans votre navigateur.
+              Une boîte à outils pour PDF, images et documents Office, conçue à Lyon par {COMPANY.name}.
             </p>
             <div className="flex items-center gap-5">
               <div className="flex flex-col">
@@ -42,7 +42,7 @@ export function Footer() {
           <nav aria-label="Navigation du pied de page">
             <h2 className="font-display font-bold mb-5 uppercase tracking-[0.12em] text-xs text-white">Navigation</h2>
             <ul className="space-y-3 text-sm">
-              <li><Link to="/outils" className={FOOTER_LINK}>Outils PDF</Link></li>
+              <li><Link to="/outils" className={FOOTER_LINK}>Tous les outils</Link></li>
               <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>
               <li><Link to="/a-propos" className={FOOTER_LINK}>À propos</Link></li>
             </ul>

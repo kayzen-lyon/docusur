@@ -20,7 +20,7 @@ const CgvPage = () => {
         <section>
           <h2 className={H2}>1. Objet</h2>
           <p className={P}>
-            DocuSûr est une suite d'outils PDF éditée par {COMPANY.legalName}. Les présentes conditions encadrent son
+            DocuSûr est une boîte à outils pour documents (PDF, images, formats bureautiques) éditée par {COMPANY.legalName}. Les présentes conditions encadrent son
             utilisation. L'identité complète de l'éditeur et de l'hébergeur figure dans les{" "}
             <Link to="/mentions-legales" className="text-primary underline">mentions légales</Link>.
           </p>

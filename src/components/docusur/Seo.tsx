@@ -8,18 +8,18 @@ interface PageMeta {
 }
 
 const DEFAULT_META: PageMeta = {
-  title: "DocuSûr — Outils PDF 100 % locaux, sans téléversement",
+  title: "DocuSûr — La boîte à outils documents 100 % locale : PDF, images, Office",
   description:
-    "La suite PDF gratuite qui ne téléverse rien : fusionner, compresser, convertir et protéger vos PDF. Traitement 100 % local dans votre navigateur, sans compte.",
+    "Près de 70 outils gratuits pour vos PDF, images et documents Word, Excel, PowerPoint : fusionner, convertir, compresser, numériser, protéger. Tout se passe dans votre navigateur, sans compte ni téléversement.",
 };
 
 /** Titre et description de chaque page fixe. Les pages d'outils gèrent les leurs. */
 const PAGES: Record<string, PageMeta> = {
   "/": DEFAULT_META,
   "/outils": {
-    title: "Tous les outils PDF — 100 % local | DocuSûr",
+    title: "Tous les outils : PDF, images, Office — 100 % local | DocuSûr",
     description:
-      "Fusionner, diviser, compresser, convertir, protéger, caviarder : tous les outils PDF de DocuSûr, exécutés dans votre navigateur sans téléversement.",
+      "Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils de DocuSûr pour PDF, images et documents Office, exécutés dans votre navigateur.",
   },
   "/tarifs": {
     title: "Tarifs — gratuit, sans compte | DocuSûr",
@@ -28,10 +28,10 @@ const PAGES: Record<string, PageMeta> = {
   "/securite": {
     title: "Sécurité — vos fichiers ne quittent pas votre appareil | DocuSûr",
     description:
-      "Comment DocuSûr traite vos PDF : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.",
+      "Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.",
   },
   "/a-propos": {
-    title: "À propos — une suite PDF conçue à Lyon | DocuSûr",
+    title: "À propos — une boîte à outils documents conçue à Lyon | DocuSûr",
     description: "DocuSûr est conçu et édité par KAYZEN, agence web à Lyon. Un principe : vos documents restent chez vous.",
   },
   "/mentions-legales": {

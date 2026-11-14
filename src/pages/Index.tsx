@@ -75,13 +75,14 @@ const Index = () => {
             </span>
           </div>
           <h1 className="mb-6">
-            DocuSûr.
+            La boîte à outils pour vos documents,
             <br />
-            <span className="text-primary">Vos PDF ne quittent pas votre appareil.</span>
+            <span className="text-primary">qui ne les envoie nulle part.</span>
           </h1>
           <p className="text-lg text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-            La suite PDF pour les professionnels qui ne confient pas leurs documents à un serveur. Tout est traité dans
-            votre navigateur, sans téléversement.
+            PDF, images, Word, Excel, PowerPoint : fusionnez, convertissez, compressez, numérisez et protégez vos
+            fichiers avec {tools.length} outils gratuits. Tout se passe dans votre navigateur, sans compte ni
+            téléversement.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/outils" className="btn btn-lg btn-primary">
@@ -114,7 +115,7 @@ const Index = () => {
           <div>
             <p className="eyebrow mb-3">La suite</p>
             <h2 className="mb-3">Efficacité. Simplicité. Sécurité.</h2>
-            <p className="text-muted-foreground">Une suite complète d'outils PDF pour votre productivité.</p>
+            <p className="text-muted-foreground">PDF, images, documents Office, OCR, QR codes : tout ce qu'il faut pour vos fichiers du quotidien.</p>
           </div>
           <Link
             to="/outils"
@@ -136,7 +137,7 @@ const Index = () => {
           <div className="text-center mb-14">
             <p className="eyebrow mb-4">Pourquoi Docusûr</p>
             <h2 className="mb-6">
-              Une suite PDF complète,
+              Une boîte à outils complète,
               <br />
               <span className="text-primary">sans rien envoyer.</span>
             </h2>

@@ -4,7 +4,7 @@ import { tools } from "@/constants/tools";
 import { CONTACT_MAILTO } from "@/lib/site";
 
 const FREE_FEATURES = [
-  `Les ${tools.length} outils PDF`,
+  `Les ${tools.length} outils : PDF, images, Office`,
   "Aucune limite de nombre de fichiers",
   "Traitement 100 % local",
   "Aucune inscription",

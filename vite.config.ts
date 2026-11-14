@@ -35,9 +35,9 @@ export default defineConfig(({ mode }) => ({
       injectRegister: false,
       includeAssets: ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", "robots.txt"],
       manifest: {
-        name: "DocuSûr — Outils PDF 100 % locaux",
+        name: "DocuSûr — Boîte à outils documents",
         short_name: "DocuSûr",
-        description: "Suite PDF 100 % locale : fusionner, compresser, convertir, protéger. Vos fichiers ne quittent pas votre appareil.",
+        description: "PDF, images, Word, Excel, PowerPoint : fusionner, convertir, compresser, numériser, protéger. Tout se traite sur votre appareil.",
         theme_color: "#132944",
         background_color: "#ffffff",
         display: "standalone",

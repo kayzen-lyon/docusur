@@ -20,7 +20,7 @@
 // Jeton signé : PREFIXE + '.' + base64url(JSON du contenu) + '.' + base64url(signature)
 // La signature porte sur les octets UTF-8 du segment base64url du contenu.
 
-import type { BillingPlan } from './plans';
+import type { BillingPlan } from './plans.js';
 
 export const LICENCE_KEY_PREFIX = 'DS1';
 export const ENTITLEMENT_PREFIX = 'DE1';

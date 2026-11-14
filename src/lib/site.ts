@@ -34,10 +34,19 @@ export const COMPANY = {
   siret: "493 857 262 00098",
   ape: "62.01Z",
   registeredOffice: "6 rue Pierre Termier, 69009 Lyon, France",
+  /** Le même siège, découpé pour les données structurées (schema.org). */
+  address: {
+    street: "6 rue Pierre Termier",
+    postalCode: "69009",
+    city: "Lyon",
+    countryCode: "FR",
+  },
   city: "Lyon",
   email: "contact@kayzen-lyon.fr",
   phoneDisplay: "+33 4 87 77 68 61",
   phoneHref: "tel:+33487776861",
+  /** Le même numéro au format international E.164. */
+  phoneE164: "+33487776861",
   website: "https://www.kayzen-lyon.com",
 } as const;
 

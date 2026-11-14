@@ -17,6 +17,14 @@ interface QpdfModule {
   callMain(args: string[]): number;
 }
 
+/** Échec de qpdf, avec son code de sortie (2 : erreur ; mot de passe refusé, fichier illisible…). */
+export class QpdfError extends Error {
+  constructor(public readonly code: number) {
+    super(`Le moteur qpdf a échoué (code ${code}) : mot de passe incorrect ou fichier illisible.`);
+    this.name = "QpdfError";
+  }
+}
+
 let modPromise: Promise<QpdfModule> | null = null;
 
 function getModule(): Promise<QpdfModule> {
@@ -28,6 +36,8 @@ function getModule(): Promise<QpdfModule> {
       print: () => {},
       printErr: () => {},
     });
+    // Un échec de chargement (hors ligne) ne doit pas rester en cache pour la session.
+    modPromise.catch(() => { modPromise = null; });
   }
   return modPromise;
 }
@@ -35,21 +45,33 @@ function getModule(): Promise<QpdfModule> {
 /**
  * Exécute qpdf sur un fichier en mémoire.
  * `args` reçoit les chemins virtuels d'entrée (`in.pdf`) et de sortie (`out.pdf`).
- * Renvoie les octets du fichier de sortie.
+ * Renvoie les octets du fichier de sortie ; lève `QpdfError` en cas d'échec.
+ * Les deux fichiers virtuels sont toujours effacés, même en cas d'erreur :
+ * le document ne reste pas dans la mémoire du moteur (vérifié : le module
+ * reste utilisable après un échec).
  */
 export async function runQpdf(input: Uint8Array, args: string[]): Promise<Uint8Array> {
   const mod = await getModule();
   const inName = "in.pdf";
   const outName = "out.pdf";
-  mod.FS.writeFile(inName, input);
-  const code = mod.callMain(args);
-  // qpdf renvoie 0 (succès) ou 3 (succès avec avertissements) — les deux sont acceptables.
-  if (code !== 0 && code !== 3) {
-    try { mod.FS.unlink(inName); } catch { /* ignore */ }
-    throw new Error(`qpdf a échoué (code ${code}). Mot de passe incorrect ou fichier illisible.`);
+  try {
+    mod.FS.writeFile(inName, input);
+    let code: number;
+    try {
+      code = mod.callMain(args);
+    } catch {
+      throw new QpdfError(-1);
+    }
+    // qpdf renvoie 0 (succès) ou 3 (succès avec avertissements) — les deux sont acceptables.
+    if (code !== 0 && code !== 3) throw new QpdfError(code);
+    try {
+      // Copie : la vue rendue pointe dans la mémoire du moteur.
+      return mod.FS.readFile(outName).slice();
+    } catch {
+      throw new QpdfError(code);
+    }
+  } finally {
+    try { mod.FS.unlink(inName); } catch { /* absent */ }
+    try { mod.FS.unlink(outName); } catch { /* absent */ }
   }
-  const out = mod.FS.readFile(outName);
-  try { mod.FS.unlink(inName); } catch { /* ignore */ }
-  try { mod.FS.unlink(outName); } catch { /* ignore */ }
-  return out;
 }

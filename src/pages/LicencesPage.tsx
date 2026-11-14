@@ -1,62 +1,77 @@
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Scale } from "lucide-react";
+import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
+import { OPEN_SOURCE_LIBS } from "@/components/docusur/sections/engines";
 
-const libs: { name: string; license: string; use: string }[] = [
-  { name: "pdf-lib", license: "MIT", use: "Manipulation PDF (fusion, découpe, pages…)" },
-  { name: "pdf.js (pdfjs-dist)", license: "Apache-2.0", use: "Rendu et extraction de texte PDF" },
-  { name: "MuPDF WASM", license: "AGPL-3.0", use: "Redaction réelle, purge XMP, anonymisation" },
-  { name: "qpdf (WASM)", license: "Apache-2.0", use: "Chiffrement/déchiffrement AES-256 standard" },
-  { name: "Tesseract.js", license: "Apache-2.0", use: "Reconnaissance de texte (OCR) locale" },
-  { name: "pptxgenjs", license: "MIT", use: "Génération de fichiers PowerPoint" },
-  { name: "docx", license: "MIT", use: "Génération de fichiers Word" },
-  { name: "xlsx (SheetJS)", license: "Apache-2.0", use: "Lecture/écriture de tableurs" },
-  { name: "mammoth", license: "BSD-2-Clause", use: "Extraction du contenu Word" },
-  { name: "jszip", license: "MIT/GPL", use: "Archives ZIP et formats Office" },
-  { name: "marked", license: "MIT", use: "Conversion Markdown" },
-  { name: "qrcode", license: "MIT", use: "Génération de QR codes" },
-  { name: "franc-min", license: "MIT", use: "Détection de langue" },
-  { name: "React / React Router", license: "MIT", use: "Interface de l'application" },
-  { name: "Tailwind CSS", license: "MIT", use: "Système de design" },
-  { name: "lucide-react", license: "ISC", use: "Icônes" },
-  { name: "@pdf-lib/fontkit", license: "MIT", use: "Polices embarquées dans les PDF générés" },
-  { name: "DejaVu Sans", license: "Bitstream Vera / domaine public", use: "Police Unicode des PDF créés à partir de texte" },
-  { name: "Outfit, Plus Jakarta Sans", license: "SIL OFL 1.1", use: "Polices de l'interface, servies localement" },
-];
+const TH = "px-5 py-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-navy";
 
 export default function LicencesPage() {
-  useEffect(() => { document.title = "Licences open source | DocuSûr"; }, []);
   return (
-    <section className="py-16 md:py-24">
-      <div className="max-w-3xl mx-auto px-6">
-        <h1 className="text-3xl md:text-4xl font-black text-navy mb-4 tracking-tight">Licences open source</h1>
-        <p className="text-muted-foreground mb-10 leading-relaxed">
+    <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">
+      <Breadcrumb current="Licences open source" className="mb-6" />
+
+      <header className="fade-up mb-10">
+        <p className="eyebrow mb-3">Transparence</p>
+        <h1 className="mb-4 !text-[length:clamp(2rem,1.4rem_+_2.4vw,3.25rem)]">Licences open source</h1>
+        <p className="measure text-muted-foreground leading-relaxed">
           DocuSûr est construit sur des logiciels libres qui s'exécutent entièrement dans votre navigateur.
-          Aucune donnée n'est envoyée à un serveur. Nous remercions ces projets et publions ici leurs licences.
+          Aucun de vos fichiers n'est envoyé à un serveur. Nous remercions ces projets et publions ici leurs licences.
         </p>
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-secondary text-left">
-                <th className="px-4 py-3 font-bold text-foreground">Bibliothèque</th>
-                <th className="px-4 py-3 font-bold text-foreground">Licence</th>
-                <th className="px-4 py-3 font-bold text-foreground">Usage</th>
+        <p className="mt-4 font-display text-sm font-bold text-navy">{OPEN_SOURCE_LIBS.length} composants référencés</p>
+      </header>
+
+      {/* Grand écran : tableau */}
+      <div className="fade-up fade-up-1 hidden overflow-hidden rounded-3xl border border-border bg-card shadow-e2 md:block">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Bibliothèques open source utilisées par DocuSûr et leurs licences</caption>
+          <thead>
+            <tr className="bg-secondary">
+              <th scope="col" className={TH}>Bibliothèque</th>
+              <th scope="col" className={TH}>Licence</th>
+              <th scope="col" className={TH}>Usage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {OPEN_SOURCE_LIBS.map((lib) => (
+              <tr key={lib.name} className="border-t border-border transition-colors hover:bg-secondary/60">
+                <th scope="row" className="px-5 py-3.5 font-display font-bold text-navy whitespace-nowrap">{lib.name}</th>
+                <td className="px-5 py-3.5 text-trust-blue font-medium">{lib.license}</td>
+                <td className="px-5 py-3.5 text-muted-foreground">{lib.use}</td>
               </tr>
-            </thead>
-            <tbody>
-              {libs.map((l, i) => (
-                <tr key={l.name} className={i % 2 ? "bg-card" : "bg-background"}>
-                  <td className="px-4 py-3 font-semibold text-foreground whitespace-nowrap">{l.name}</td>
-                  <td className="px-4 py-3 text-trust-blue font-medium whitespace-nowrap">{l.license}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{l.use}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-muted-foreground mt-6">
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile : une carte par bibliothèque, sans défilement horizontal */}
+      <ul className="fade-up fade-up-1 space-y-3 md:hidden">
+        {OPEN_SOURCE_LIBS.map((lib) => (
+          <li key={lib.name} className="rounded-2xl border border-border bg-card p-4 shadow-e1">
+            <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="font-display font-bold text-navy">{lib.name}</span>
+              <span className="text-xs font-medium text-trust-blue">{lib.license}</span>
+            </div>
+            <p className="text-sm text-muted-foreground">{lib.use}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="card-surface mt-8 flex items-start gap-4 p-6">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <Scale className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <p className="text-sm leading-relaxed text-muted-foreground">
           MuPDF est distribué sous licence AGPL-3.0 : conformément à ses termes, le code source de DocuSûr est
           disponible sur demande. Les autres composants sont sous licences permissives (MIT, Apache-2.0, BSD, ISC).
         </p>
       </div>
-    </section>
+
+      <Link
+        to="/securite"
+        className="no-print mt-6 inline-flex min-h-11 items-center gap-1 font-display text-sm font-bold text-primary underline-offset-4 hover:underline"
+      >
+        Voir comment ces moteurs sont utilisés <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }

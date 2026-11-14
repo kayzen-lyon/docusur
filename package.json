@@ -5,13 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/gen-sitemap.mjs",
-    "build": "vite build",
+    "prebuild": "node scripts/verify-ocr-assets.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-static-files.mjs",
+    "build": "vite build && node scripts/prerender.mjs",
+    "prerender": "node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
+    "typecheck:strict": "node scripts/typecheck-strict.mjs",
+    "check:prerender": "node scripts/check-prerender.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:ocr": "node scripts/verify-ocr-assets.mjs"
   },
   "dependencies": {
     "@jspawn/qpdf-wasm": "^0.0.2",

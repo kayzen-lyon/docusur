@@ -2,6 +2,8 @@ node_modules
 dist
 playwright.config.ts
 playwright-fixture.ts
-bun.lock
-bun.lockb
+e2e
+test-results
+playwright-report
 .claude
+.github

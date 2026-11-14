@@ -1,79 +1,137 @@
 import { Link } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
+import { tools } from "@/constants/tools";
 import { COMPANY, HOST } from "@/lib/site";
+import { ThemeSwitch } from "./ThemeToggle";
+import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
+import { BackToTop } from "./ui/BackToTop";
 
-const FOOTER_LINK = "text-white/75 hover:text-white transition-colors";
+const FOOTER_LINK =
+  "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white md:min-h-0 md:py-1.5";
+const COLUMN_TITLE = "mb-3 font-display text-xs font-bold uppercase tracking-[0.12em] text-white md:mb-4";
 const BADGE_LABEL = "text-[10px] uppercase tracking-[0.12em] font-display font-bold text-gold-bright mb-1";
 
+const FACTS = [
+  { label: "Traitement", value: "100 % local" },
+  { label: "Inscription", value: "Aucune" },
+  { label: "Conçu à", value: COMPANY.city },
+];
+
 export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="band-navy py-16">
-      <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="grid md:grid-cols-4 gap-10 mb-14">
-          <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2.5 mb-5">
-              <span className="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center">
-                <ShieldCheck className="text-gold-bright w-5 h-5" aria-hidden="true" />
-              </span>
-              <span className="font-display text-xl font-extrabold tracking-tight text-white">DocuSûr</span>
+    <>
+      <footer className="site-footer band-navy pt-14 pb-10 md:pt-20">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-8 mb-12">
+            <div className="md:col-span-2 lg:col-span-1">
+              <Link to="/" className="mb-5 inline-flex items-center gap-2.5 rounded-xl" aria-label="DocuSûr — accueil">
+                <span className="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center">
+                  <ShieldCheck className="text-gold-bright w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="font-display text-xl font-extrabold tracking-tight text-white">DocuSûr</span>
+              </Link>
+              <p className="text-sm leading-relaxed max-w-sm mb-6 text-white/75">
+                Vos fichiers ne quittent pas votre appareil.
+                <br />
+                Une boîte à outils pour PDF, images et documents Office, conçue à {COMPANY.city} par {COMPANY.name}.
+              </p>
+              <dl className="mb-7 flex items-center gap-5">
+                {FACTS.map((fact, index) => (
+                  <div key={fact.label} className={`flex flex-col ${index > 0 ? "border-l border-white/15 pl-5" : ""}`}>
+                    <dt className={BADGE_LABEL}>{fact.label}</dt>
+                    <dd className="text-xs font-bold text-white">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a
+                href={COMPANY.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 font-display text-sm font-bold text-white transition-colors hover:bg-white/15"
+              >
+                Un produit {COMPANY.name}
+                <ArrowUpRight
+                  className="h-4 w-4 text-gold-bright transition-transform duration-300 ease-apple group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">(ouvre le site de l'agence dans un nouvel onglet)</span>
+              </a>
             </div>
-            <p className="text-sm leading-relaxed max-w-sm mb-6 text-white/75">
-              Vos fichiers ne quittent pas votre appareil.<br />
-              Une boîte à outils pour PDF, images et documents Office, conçue à Lyon par {COMPANY.name}.
-            </p>
-            <div className="flex items-center gap-5">
-              <div className="flex flex-col">
-                <span className={BADGE_LABEL}>Traitement</span>
-                <span className="text-xs font-bold text-white">100 % local</span>
-              </div>
-              <div className="w-px h-8 bg-white/15" />
-              <div className="flex flex-col">
-                <span className={BADGE_LABEL}>Inscription</span>
-                <span className="text-xs font-bold text-white">Aucune</span>
-              </div>
-              <div className="w-px h-8 bg-white/15" />
-              <div className="flex flex-col">
-                <span className={BADGE_LABEL}>Conçu à</span>
-                <span className="text-xs font-bold text-white">Lyon</span>
-              </div>
+
+            <div>
+              <h2 className={COLUMN_TITLE}>Familles d'outils</h2>
+              <ul className="text-sm">
+                {TOOL_CATEGORIES.map((category) => (
+                  <li key={category.name} className="flex items-center justify-between gap-3 py-1.5 text-white/75">
+                    <span>{category.name}</span>
+                    <span className="font-display text-xs font-bold text-gold-bright">{category.tools.length}</span>
+                  </li>
+                ))}
+                <li>
+                  <Link to="/outils" className={`${FOOTER_LINK} font-semibold !text-white underline underline-offset-4`}>
+                    Les {tools.length} outils
+                  </Link>
+                </li>
+              </ul>
             </div>
+
+            <nav aria-label="Outils populaires">
+              <h2 className={COLUMN_TITLE}>Outils populaires</h2>
+              <ul className="text-sm">
+                {POPULAR_TOOLS.map((tool) => (
+                  <li key={tool.id}>
+                    <Link to={`/outils/${tool.id}`} className={FOOTER_LINK}>
+                      {tool.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Navigation du pied de page">
+              <h2 className={COLUMN_TITLE}>DocuSûr</h2>
+              <ul className="text-sm">
+                <li><Link to="/outils" className={FOOTER_LINK}>Tous les outils</Link></li>
+                <li><Link to="/tarifs" className={FOOTER_LINK}>Tarifs</Link></li>
+                <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>
+                <li><Link to="/a-propos" className={FOOTER_LINK}>À propos</Link></li>
+                <li><a href={`mailto:${COMPANY.email}`} className={FOOTER_LINK}>Nous écrire</a></li>
+              </ul>
+            </nav>
+
+            <nav aria-label="Informations légales">
+              <h2 className={COLUMN_TITLE}>Légal</h2>
+              <ul className="text-sm">
+                <li><Link to="/mentions-legales" className={FOOTER_LINK}>Mentions légales</Link></li>
+                <li><Link to="/cgv" className={FOOTER_LINK}>CGU</Link></li>
+                <li><Link to="/politique-de-confidentialite" className={FOOTER_LINK}>Politique de confidentialité</Link></li>
+                <li><Link to="/licences" className={FOOTER_LINK}>Licences open source</Link></li>
+              </ul>
+            </nav>
           </div>
 
-          <nav aria-label="Navigation du pied de page">
-            <h2 className="font-display font-bold mb-5 uppercase tracking-[0.12em] text-xs text-white">Navigation</h2>
-            <ul className="space-y-3 text-sm">
-              <li><Link to="/outils" className={FOOTER_LINK}>Tous les outils</Link></li>
-              <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>
-              <li><Link to="/a-propos" className={FOOTER_LINK}>À propos</Link></li>
-            </ul>
-          </nav>
-
-          <nav aria-label="Informations légales">
-            <h2 className="font-display font-bold mb-5 uppercase tracking-[0.12em] text-xs text-white">Légal</h2>
-            <ul className="space-y-3 text-sm">
-              <li><Link to="/mentions-legales" className={FOOTER_LINK}>Mentions Légales</Link></li>
-              <li><Link to="/cgv" className={FOOTER_LINK}>CGU</Link></li>
-              <li><Link to="/politique-de-confidentialite" className={FOOTER_LINK}>Politique de Confidentialité</Link></li>
-              <li><Link to="/licences" className={FOOTER_LINK}>Licences open source</Link></li>
-            </ul>
-          </nav>
-        </div>
-
-        <div className="pt-10 border-t border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div className="text-xs leading-relaxed text-white/75 max-w-2xl">
-            <p className="mb-1">
-              <span className="font-bold text-white">Éditeur :</span> {COMPANY.legalName}, {COMPANY.registeredOffice}.
-              <span className="mx-2">|</span> SIRET : {COMPANY.siret}
-            </p>
-            <p>
-              <span className="font-bold text-white">Hébergement :</span> {HOST.name}, {HOST.address}.
-            </p>
+          <div className="flex flex-col gap-6 border-t border-white/10 pt-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="text-xs leading-relaxed text-white/75 max-w-2xl">
+              <p className="mb-1">
+                <span className="font-bold text-white">Éditeur :</span> {COMPANY.legalName}, {COMPANY.registeredOffice}.
+                <span className="mx-2" aria-hidden="true">|</span> SIRET : {COMPANY.siret}
+              </p>
+              <p>
+                <span className="font-bold text-white">Hébergement :</span> {HOST.name}, {HOST.address}.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+              <ThemeSwitch onDark />
+              <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-display font-bold text-white/75">
+                <MapPin className="h-3.5 w-3.5 text-gold-bright" aria-hidden="true" />© {year} DocuSûr. Conçu à {COMPANY.city}.
+              </p>
+            </div>
           </div>
-          <p className="text-[11px] uppercase tracking-[0.12em] font-display font-bold text-white/75">
-            © 2026 DocuSûr. Conçu à Lyon.
-          </p>
         </div>
-      </div>
-    </footer>
+      </footer>
+      <BackToTop />
+    </>
   );
 }

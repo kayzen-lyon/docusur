@@ -1,0 +1,29 @@
+# Mises à jour proposées automatiquement.
+#
+# Attention : `xlsx` (SheetJS) est installé depuis une archive du site de
+# l'éditeur (https://cdn.sheetjs.com/…tgz), pas depuis le registre npm.
+# Dependabot ne le suit donc pas : sa version se met à jour à la main, en
+# changeant l'adresse dans package.json après lecture des notes de version.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      developpement:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

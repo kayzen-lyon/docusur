@@ -1,203 +1,223 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Download, CheckCircle2, Loader2, AlertTriangle, Sparkles } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, CheckCircle2, FileArchive, Loader2, ShieldCheck } from 'lucide-react';
 import { downloadBlob, formatFileSize } from '@/lib/pdf/download';
 import type { ProcessedResult } from '@/lib/pdf/types';
+import { uniqueNames } from '@/lib/ux/filename';
+import { summarizeSizeChange } from '@/lib/ux/size-summary';
+import { ContinueWith } from './tool/ContinueWith';
+import { ResultFileRow } from './tool/ResultFileRow';
 
 interface ProcessingViewProps {
   progress: number;
   status: string;
   result: ProcessedResult | null;
   error: string | null;
+  /** Repart d'un formulaire vide. */
   onReset: () => void;
+  /** Revient au formulaire en gardant fichiers et options (après une erreur). */
+  onRetry?: () => void;
+  /** Abandonne le traitement en cours : son résultat sera ignoré. */
+  onCancel?: () => void;
+  /** Fichiers fournis à l'outil, pour le résumé « avant → après ». */
+  inputFiles?: readonly { name: string; size: number }[];
+  toolId?: string;
 }
 
-// Confetti particle component
-const ConfettiParticle = ({ delay, x }: { delay: number; x: number }) => (
-  <motion.div
-    className="absolute w-2 h-2 rounded-full"
-    style={{
-      left: `${x}%`,
-      top: '40%',
-      background: `hsl(${Math.random() * 360}, 70%, 60%)`,
-    }}
-    initial={{ opacity: 1, y: 0, scale: 1 }}
-    animate={{
-      opacity: [1, 1, 0],
-      y: [0, -60 - Math.random() * 40, 80 + Math.random() * 40],
-      x: [0, (Math.random() - 0.5) * 100],
-      scale: [1, 1.2, 0.3],
-      rotate: [0, Math.random() * 360],
-    }}
-    transition={{ duration: 1.5, delay, ease: 'easeOut' }}
-  />
-);
+function useFocusOnMount<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  return ref;
+}
 
-export const ProcessingView = ({ progress, status, result, error, onReset }: ProcessingViewProps) => {
-  const [showConfetti, setShowConfetti] = useState(false);
-  const isProcessing = !result && !error;
-
-  useEffect(() => {
-    if (result && !error) {
-      setShowConfetti(true);
-      const timer = setTimeout(() => setShowConfetti(false), 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [result, error]);
-
-  if (error) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        role="alert"
-        className="bg-card p-8 rounded-2xl border border-destructive/30 text-center space-y-4"
-      >
-        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
-          <AlertTriangle className="w-8 h-8 text-destructive" />
-        </div>
-        <div>
-          <p className="text-lg font-bold text-foreground">Erreur</p>
-          <p className="text-sm text-muted-foreground mt-1">{error}</p>
-        </div>
-        <button onClick={onReset} className="bg-primary text-primary-foreground font-display px-6 py-2.5 rounded-full font-semibold hover:shadow-e3 transition text-sm">
-          Réessayer
+function ErrorPanel({ error, onReset, onRetry }: Pick<ProcessingViewProps, 'onReset' | 'onRetry'> & { error: string }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  return (
+    <div role="alert" className="fade-up space-y-4 rounded-2xl border border-destructive/30 bg-card p-6 text-center sm:p-8">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
+        <AlertTriangle className="h-8 w-8 text-destructive" aria-hidden="true" />
+      </div>
+      <div>
+        <h2 ref={headingRef} tabIndex={-1} className="text-xl outline-none">Le traitement n'a pas abouti</h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">{error}</p>
+      </div>
+      <div className="flex flex-col justify-center gap-3 sm:flex-row">
+        {onRetry && (
+          <button type="button" onClick={onRetry} className="btn btn-md btn-primary">
+            Modifier et réessayer
+          </button>
+        )}
+        <button type="button" onClick={onReset} className={`btn btn-md ${onRetry ? 'btn-outline' : 'btn-primary'}`}>
+          Recommencer à zéro
         </button>
-      </motion.div>
-    );
-  }
+      </div>
+      <p className="text-xs text-muted-foreground">Vos fichiers n'ont pas quitté votre appareil.</p>
+    </div>
+  );
+}
 
-  if (isProcessing) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        role="status"
-        aria-live="polite"
-        className="bg-card p-8 rounded-2xl border border-border text-center space-y-6"
-      >
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-          className="w-16 h-16 rounded-full bg-trust-blue/10 flex items-center justify-center mx-auto"
-        >
-          <Loader2 className="w-8 h-8 text-trust-blue" />
-        </motion.div>
-        <div className="space-y-3 max-w-md mx-auto">
-          <Progress value={progress} className="h-2" />
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>{status}</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-        </div>
-        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald animate-pulse" />
-          Traitement 100% local — vos fichiers ne quittent jamais votre appareil
-        </p>
-      </motion.div>
-    );
-  }
+function ProgressPanel({ progress, status, onCancel }: Pick<ProcessingViewProps, 'progress' | 'status' | 'onCancel'>) {
+  const percent = Math.max(0, Math.min(100, Math.round(progress)));
+  // Les lecteurs d'écran n'annoncent que les changements d'étape et les
+  // quarts d'avancement, pas chaque pour cent.
+  const quarter = Math.floor(percent / 25) * 25;
+  const step = status || 'Traitement en cours…';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="relative bg-card p-8 rounded-2xl border border-emerald/30 space-y-6 overflow-hidden"
-    >
-      {/* Confetti */}
-      {showConfetti && (
-        <div className="absolute inset-0 pointer-events-none z-10">
-          {Array.from({ length: 20 }).map((_, i) => (
-            <ConfettiParticle key={i} delay={i * 0.05} x={10 + (i * 4)} />
+    <div className="fade-up space-y-6 rounded-2xl border border-border bg-card p-6 text-center sm:p-8">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-trust-blue/10">
+        <Loader2 className="h-8 w-8 animate-spin text-trust-blue motion-reduce:animate-none" aria-hidden="true" />
+      </div>
+      <div className="mx-auto max-w-md space-y-3">
+        <h2 className="text-xl">Traitement en cours</h2>
+        <div
+          role="progressbar"
+          aria-label="Avancement du traitement"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          aria-valuetext={`${percent} % — ${step}`}
+          className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <div className="flex justify-between gap-4 text-sm text-muted-foreground">
+          <span className="min-w-0 truncate text-left">{step}</span>
+          <span className="shrink-0 font-semibold tabular-nums text-foreground">{percent} %</span>
+        </div>
+        <p className="sr-only" role="status" aria-live="polite">{`${step} ${quarter} %`}</p>
+      </div>
+      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <ShieldCheck className="h-3.5 w-3.5 text-emerald" aria-hidden="true" />
+        Traitement dans votre navigateur : aucun fichier n'est téléversé.
+      </p>
+      {onCancel && (
+        <div className="space-y-2">
+          <button type="button" onClick={onCancel} className="btn btn-md btn-outline">
+            Abandonner et revenir au formulaire
+          </button>
+          <p className="mx-auto max-w-sm text-xs text-muted-foreground">
+            Le calcul déjà lancé ne peut pas être arrêté net : il se terminera en arrière-plan et son résultat sera ignoré.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResultPanel({ result, onReset, inputFiles, toolId }: Pick<ProcessingViewProps, 'onReset' | 'inputFiles' | 'toolId'> & { result: ProcessedResult }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const [names, setNames] = useState<string[]>(() => result.files.map((file) => file.filename));
+  const [zipState, setZipState] = useState<'idle' | 'working' | 'error'>('idle');
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
+
+  const summary = useMemo(
+    () =>
+      summarizeSizeChange(
+        inputFiles ?? [],
+        result.files.map((file) => ({ name: file.filename, size: file.blob.size })),
+      ),
+    [inputFiles, result],
+  );
+
+  const rename = useCallback((index: number, name: string) => {
+    setNames((current) => current.map((value, i) => (i === index ? name : value)));
+  }, []);
+
+  const getFiles = useCallback(
+    () => result.files.map((file, index) => new File([file.blob], names[index] ?? file.filename, { type: file.blob.type })),
+    [result, names],
+  );
+
+  const downloadZip = async () => {
+    setZipState('working');
+    try {
+      const JSZip = (await import('jszip')).default;
+      const zip = new JSZip();
+      const entryNames = uniqueNames(names);
+      result.files.forEach((file, index) => zip.file(entryNames[index], file.blob));
+      const blob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(blob, 'docusur_resultats.zip');
+      if (alive.current) setZipState('idle');
+    } catch {
+      if (alive.current) setZipState('error');
+    }
+  };
+
+  const count = result.files.length;
+  const message = result.message && !result.message.startsWith('__') ? result.message : null;
+
+  return (
+    <div className="fade-up space-y-6 rounded-2xl border border-emerald/30 bg-card p-5 sm:p-8">
+      <div className="space-y-2 text-center">
+        <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald/10">
+          <CheckCircle2 className="h-8 w-8 text-emerald" aria-hidden="true" />
+          {/* Un seul halo, joué une fois ; absent si l'utilisateur réduit les animations. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full border-2 border-emerald/40 motion-safe:animate-[ping_0.9s_ease-out_1_forwards] motion-reduce:hidden"
+          />
+        </div>
+        <h2 ref={headingRef} tabIndex={-1} className="text-xl outline-none">Traitement terminé</h2>
+        {message && <p className="mx-auto max-w-xl whitespace-pre-line text-sm text-muted-foreground">{message}</p>}
+        {summary && (
+          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-secondary px-4 py-1.5 text-sm font-semibold text-foreground">
+            <span className="sr-only">Taille avant et après : </span>
+            {summary.label}
+          </p>
+        )}
+        {count === 0 && !message && <p className="text-sm text-muted-foreground">L'outil n'a produit aucun fichier.</p>}
+      </div>
+
+      {count > 0 && (
+        <ul className="space-y-2" aria-label={count > 1 ? `${count} fichiers obtenus` : 'Fichier obtenu'}>
+          {result.files.map((file, index) => (
+            <ResultFileRow
+              key={`${file.filename}-${index}`}
+              file={file}
+              name={names[index] ?? file.filename}
+              onRename={(name) => rename(index, name)}
+            />
           ))}
+        </ul>
+      )}
+
+      {count > 1 && (
+        <div className="space-y-2">
+          <button type="button" onClick={downloadZip} disabled={zipState === 'working'} className="btn btn-md btn-soft w-full">
+            {zipState === 'working' ? (
+              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : (
+              <FileArchive className="h-4 w-4" aria-hidden="true" />
+            )}
+            Tout télécharger (ZIP) — {count} fichiers, {formatFileSize(result.files.reduce((sum, file) => sum + file.blob.size, 0))}
+          </button>
+          {zipState === 'error' && (
+            <p role="alert" className="text-center text-sm text-destructive">
+              L'archive ZIP n'a pas pu être créée (mémoire insuffisante ?). Téléchargez les fichiers un par un.
+            </p>
+          )}
         </div>
       )}
 
-      <div className="text-center space-y-2">
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 200, delay: 0.1 }}
-          className="w-16 h-16 rounded-full bg-emerald/10 flex items-center justify-center mx-auto relative"
-        >
-          <CheckCircle2 className="w-8 h-8 text-emerald" />
-          {/* Glow ring */}
-          <motion.div
-            className="absolute inset-0 rounded-full border-2 border-emerald/40"
-            initial={{ scale: 1, opacity: 0.6 }}
-            animate={{ scale: 1.6, opacity: 0 }}
-            transition={{ duration: 1, delay: 0.3 }}
-          />
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex items-center justify-center gap-2"
-        >
-          <Sparkles className="w-4 h-4 text-emerald" />
-          <p className="text-lg font-bold text-foreground">Traitement terminé !</p>
-        </motion.div>
-        {result?.message && !result.message.startsWith('__') && (
-          <p className="text-sm text-muted-foreground">{result.message}</p>
-        )}
-      </div>
+      {count > 0 && <ContinueWith names={names} getFiles={getFiles} currentToolId={toolId} />}
 
-      <div className="space-y-2">
-        {result?.files.map((file, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 + i * 0.05 }}
-            className="flex items-center gap-3 bg-background p-3 rounded-xl border border-border"
-          >
-            {file.preview && (
-              <img src={file.preview} alt="" className="w-12 h-12 rounded-lg object-cover" />
-            )}
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{file.filename}</p>
-              <p className="text-xs text-muted-foreground">{formatFileSize(file.blob.size)}</p>
-            </div>
-            <motion.button
-              onClick={() => downloadBlob(file.blob, file.filename)}
-              className="flex items-center gap-2 bg-primary text-primary-foreground font-display px-4 py-2 rounded-full text-sm font-semibold hover:shadow-e3 transition relative overflow-hidden"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              {/* Glow effect */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-primary-foreground/10 to-transparent"
-                animate={{ x: ['-100%', '200%'] }}
-                transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
-              />
-              <Download className="w-4 h-4 relative z-10" />
-              <span className="relative z-10">Télécharger</span>
-            </motion.button>
-          </motion.div>
-        ))}
-      </div>
-
-      {result && result.files.length > 1 && (
-        <button
-          onClick={async () => {
-            // Regroupe toutes les sorties dans une seule archive ZIP
-            const JSZip = (await import('jszip')).default;
-            const zip = new JSZip();
-            result.files.forEach((f) => zip.file(f.filename, f.blob));
-            const blob = await zip.generateAsync({ type: 'blob' });
-            downloadBlob(blob, 'docusur_resultats.zip');
-          }}
-          className="w-full bg-trust-blue text-primary-foreground py-3 rounded-xl font-semibold hover:opacity-90 transition text-sm"
-        >
-          Tout télécharger en ZIP ({result.files.length} fichiers)
-        </button>
-      )}
-
-      <button onClick={onReset} className="w-full text-muted-foreground hover:text-foreground py-2 text-sm transition">
+      <button type="button" onClick={onReset} className="btn btn-md btn-outline w-full">
         Traiter d'autres fichiers
       </button>
-    </motion.div>
+    </div>
   );
+}
+
+/** Les trois états d'un traitement : en cours, échec, résultat. */
+export const ProcessingView = ({ progress, status, result, error, onReset, onRetry, onCancel, inputFiles, toolId }: ProcessingViewProps) => {
+  if (error) return <ErrorPanel error={error} onReset={onReset} onRetry={onRetry} />;
+  if (!result) return <ProgressPanel progress={progress} status={status} onCancel={onCancel} />;
+  return <ResultPanel result={result} onReset={onReset} inputFiles={inputFiles} toolId={toolId} />;
 };

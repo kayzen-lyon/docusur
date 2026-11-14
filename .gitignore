@@ -7,3 +7,8 @@ scripts/fixtures
 public/tess/
 public/tessdata/
 dev-dist
+
+# Tests de bout en bout (Playwright)
+test-results
+playwright-report
+blob-report

@@ -1,144 +1,497 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Upload, Type, Highlighter, Square, Trash2, Download, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
-import { downloadBlob } from "@/lib/pdf/download";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import {
+  ChevronLeft, ChevronRight, Download, FolderOpen, Highlighter, Loader2, Minus, Plus, Redo2, Square, Trash2, Type,
+  Undo2, Upload,
+} from "lucide-react";
+import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
+import { checkFileSizes, loadPdfLib } from "@/lib/pdf/shared";
+import {
+  MAX_TEXT_SIZE, MIN_TEXT_SIZE, commit, createHistory, hexToRgb01, moveItemBy, moveItemTo, redo, replacePresent,
+  resizeItemTo, toPdfRect, toPdfTextOrigin, undo, withTextSize,
+  type EditorItem, type EditorTool, type History,
+} from "@/lib/ux/pdf-editor-model";
 
-type Tool = "text" | "highlight" | "rect";
-interface Item {
-  id: number;
-  page: number;
-  tool: Tool;
-  x: number; y: number; // coordonnées relatives (0..1) coin haut-gauche
-  w?: number; h?: number; // pour highlight/rect (relatif)
-  text?: string;
-  color: string;
-  size: number;
+interface PdfEditorProps {
+  /** Appelé quand un PDF modifié a été produit (suivi des outils récemment utilisés). */
+  onUsed?: () => void;
 }
 
-const COLORS = ["#c9252c", "#1160d4", "#0b8556", "#111111", "#f5c518"];
+interface PageView {
+  url: string;
+  /** Dimensions de la page affichée, en points PDF. */
+  w: number;
+  h: number;
+}
 
-// Éditeur visuel : on charge un PDF, on clique sur l'aperçu d'une page pour y
-// placer du texte, un surlignage ou un rectangle, puis on exporte via pdf-lib.
-export function PdfEditor() {
+interface Draft {
+  /** Identifiant du texte en cours de modification, absent pour un nouveau texte. */
+  id?: number;
+  x: number;
+  y: number;
+  text: string;
+}
+
+// Encres proposées : ce sont les couleurs écrites dans le PDF, pas celles de l'interface.
+const INKS = [
+  { value: "#c9252c", label: "Rouge" },
+  { value: "#1160d4", label: "Bleu" },
+  { value: "#0b8556", label: "Vert" },
+  { value: "#111111", label: "Noir" },
+  { value: "#f5c518", label: "Jaune" },
+];
+
+const TOOLS: { id: EditorTool; label: string; icon: typeof Type }[] = [
+  { id: "text", label: "Texte", icon: Type },
+  { id: "highlight", label: "Surligner", icon: Highlighter },
+  { id: "rect", label: "Cadre", icon: Square },
+];
+
+const TOOL_NAMES: Record<EditorTool, string> = { text: "Texte", highlight: "Surlignage", rect: "Cadre" };
+const PAGE_CACHE = 8;
+const BAR_BUTTON =
+  "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-35";
+const BAR_IDLE = "bg-secondary text-foreground hover:bg-accent";
+const BAR_ACTIVE = "bg-primary text-primary-foreground";
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+
+// Éditeur visuel : on ouvre un PDF, on pose du texte, un surlignage ou un
+// cadre sur l'aperçu d'une page, puis on exporte avec pdf-lib. Les pages
+// sont dessinées une à une, à la demande : il n'y a pas de limite de pages.
+export function PdfEditor({ onUsed }: PdfEditorProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [pageImages, setPageImages] = useState<string[]>([]);
-  const [dims, setDims] = useState<{ w: number; h: number }[]>([]);
+  const [numPages, setNumPages] = useState(0);
   const [page, setPage] = useState(0);
-  const [tool, setTool] = useState<Tool>("text");
-  const [color, setColor] = useState(COLORS[0]);
-  const [items, setItems] = useState<Item[]>([]);
+  const [view, setView] = useState<PageView | null>(null);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [tool, setTool] = useState<EditorTool>("text");
+  const [color, setColor] = useState(INKS[0].value);
+  const [textSize, setTextSize] = useState(16);
+  const [history, setHistory] = useState<History<EditorItem[]>>(() => createHistory<EditorItem[]>([]));
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [result, setResult] = useState<Blob | null>(null);
-  const idRef = useRef(1);
-  const drag = useRef<{ id: number; startX: number; startY: number } | null>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState("");
+  const [announcement, setAnnouncement] = useState("");
+  const [overlayWidth, setOverlayWidth] = useState(0);
+  const [dropping, setDropping] = useState(false);
 
-  const loadFile = useCallback(async (f: File) => {
-    setLoading(true);
-    setFile(f);
-    setItems([]);
-    setResult(null);
-    try {
-      const pdfjsLib = await import("pdfjs-dist");
-      const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = worker.default;
-      const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-      const imgs: string[] = [];
-      const ds: { w: number; h: number }[] = [];
-      const max = Math.min(doc.numPages, 30);
-      for (let i = 0; i < max; i++) {
-        const pg = await doc.getPage(i + 1);
-        const viewport = pg.getViewport({ scale: 1.5 });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width; canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d")!;
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await pg.render({ canvasContext: ctx, viewport, intent: "print" }).promise;
-        imgs.push(canvas.toDataURL("image/jpeg", 0.8));
-        const base = pg.getViewport({ scale: 1 });
-        ds.push({ w: base.width, h: base.height });
-      }
-      setPageImages(imgs);
-      setDims(ds);
-      setPage(0);
-    } finally {
-      setLoading(false);
-    }
+  const idRef = useRef(1);
+  const docRef = useRef<PDFDocumentProxy | null>(null);
+  const cache = useRef(new Map<number, PageView>());
+  const loadToken = useRef(0);
+  const mounted = useRef(true);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const [overlayElement, setOverlayElement] = useState<HTMLDivElement | null>(null);
+  const attachOverlay = useCallback((element: HTMLDivElement | null) => {
+    overlayRef.current = element;
+    setOverlayElement(element);
+  }, []);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Copie synchrone du texte en cours de saisie : Échap l'annule avant que
+  // la perte de focus (déclenchée par le retrait du champ) ne le valide.
+  const liveDraft = useRef<Draft | null>(null);
+  const [pageField, setPageField] = useState("1");
+  const focusItem = useRef<number | null>(null);
+  const drag = useRef<{
+    id: number;
+    mode: "move" | "resize";
+    origin: EditorItem[];
+    offsetX: number;
+    offsetY: number;
+    moved: boolean;
+  } | null>(null);
+  const pageInputId = useId();
+
+  const items = history.present;
+  const selected = items.find((item) => item.id === selectedId) ?? null;
+  const pageItems = items.filter((item) => item.page === page);
+
+  const disposeDocument = useCallback(() => {
+    cache.current.forEach((entry) => URL.revokeObjectURL(entry.url));
+    cache.current.clear();
+    const doc = docRef.current;
+    docRef.current = null;
+    if (doc) void doc.destroy().catch(() => undefined);
   }, []);
 
-  const onOverlayClick = (e: React.MouseEvent) => {
-    if (drag.current) return;
-    const rect = overlayRef.current!.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    if (tool === "text") {
-      const text = window.prompt("Texte à ajouter :");
-      if (!text) return;
-      setItems((s) => [...s, { id: idRef.current++, page, tool, x, y, text, color, size: 16 }]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      loadToken.current += 1;
+      disposeDocument();
+    };
+  }, [disposeDocument]);
+
+  const loadFile = useCallback(async (candidate: File | undefined) => {
+    if (!candidate) return;
+    if (!/\.pdf$/i.test(candidate.name) && candidate.type !== "application/pdf") {
+      setError(`« ${candidate.name} » n'est pas un PDF. Cet éditeur ouvre uniquement les fichiers PDF.`);
+      return;
+    }
+    const sizeError = checkFileSizes([candidate]);
+    if (sizeError) {
+      setError(sizeError);
+      return;
+    }
+    const token = ++loadToken.current;
+    setLoading(true);
+    setError("");
+    try {
+      const { openPdf } = await import("@/lib/ux/pdf-preview");
+      const doc = await openPdf(await candidate.arrayBuffer());
+      if (token !== loadToken.current) {
+        void doc.destroy().catch(() => undefined);
+        return;
+      }
+      disposeDocument();
+      docRef.current = doc;
+      setFile(candidate);
+      setNumPages(doc.numPages);
+      setPage(0);
+      setView(null);
+      setHistory(createHistory<EditorItem[]>([]));
+      setSelectedId(null);
+      liveDraft.current = null;
+      setDraft(null);
+      setResult(null);
+    } catch {
+      if (token !== loadToken.current) return;
+      disposeDocument();
+      setFile(null);
+      setError("Ce PDF n'a pas pu être ouvert : il est protégé par un mot de passe ou endommagé. Déverrouillez-le ou réparez-le d'abord, puis réessayez.");
+    } finally {
+      if (token === loadToken.current) setLoading(false);
+    }
+  }, [disposeDocument]);
+
+  // Dessin de la page courante, à la demande, avec un petit cache.
+  useEffect(() => {
+    const doc = docRef.current;
+    if (!file || !doc) return;
+    const cached = cache.current.get(page);
+    if (cached) {
+      setView(cached);
+      setPageLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPageLoading(true);
+    (async () => {
+      try {
+        const [{ renderPage }, pdfPage] = await Promise.all([import("@/lib/ux/pdf-preview"), doc.getPage(page + 1)]);
+        const rendered = await renderPage(pdfPage, 1.5);
+        if (cancelled || docRef.current !== doc) return;
+        const entry: PageView = { url: URL.createObjectURL(rendered.blob), w: rendered.width, h: rendered.height };
+        cache.current.set(page, entry);
+        for (const [key, value] of cache.current) {
+          if (cache.current.size <= PAGE_CACHE) break;
+          if (key !== page) {
+            URL.revokeObjectURL(value.url);
+            cache.current.delete(key);
+          }
+        }
+        setView(entry);
+      } catch {
+        if (!cancelled) setError(`La page ${page + 1} n'a pas pu être affichée.`);
+      } finally {
+        if (!cancelled) setPageLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [file, page]);
+
+  // Largeur affichée de la page : elle fixe la taille du texte de l'aperçu,
+  // pour qu'un texte de 16 pt occupe la même place à l'écran que dans le PDF.
+  useEffect(() => {
+    if (!overlayElement) return;
+    const measure = () => setOverlayWidth(overlayElement.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(overlayElement);
+    return () => observer.disconnect();
+  }, [overlayElement]);
+
+  useEffect(() => {
+    setPageField(String(page + 1));
+  }, [page]);
+
+  const openDraft = (next: Draft | null) => {
+    liveDraft.current = next;
+    setDraft(next);
+  };
+
+  // Après un ajout ou une action au clavier, le focus se pose sur l'élément concerné.
+  useEffect(() => {
+    if (focusItem.current === null) return;
+    const element = overlayRef.current?.querySelector<HTMLElement>(`[data-item="${focusItem.current}"]`);
+    if (element) {
+      focusItem.current = null;
+      element.focus();
+    }
+  });
+
+  const apply = (next: EditorItem[], message?: string) => {
+    setHistory((current) => commit(current, next));
+    if (message) setAnnouncement(message);
+  };
+
+  const pointerPosition = (event: { clientX: number; clientY: number }) => {
+    const rect = overlayRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return { u: 0, v: 0 };
+    return { u: (event.clientX - rect.left) / rect.width, v: (event.clientY - rect.top) / rect.height };
+  };
+
+  const addShape = (u: number, v: number, kind: "highlight" | "rect", focus: boolean) => {
+    const id = idRef.current++;
+    const base: EditorItem = { id, page, tool: kind, x: 0, y: 0, w: 0.25, h: kind === "highlight" ? 0.03 : 0.08, color, size: textSize };
+    apply([...items, moveItemTo(base, u, v)], `${TOOL_NAMES[kind]} ajouté page ${page + 1}.`);
+    setSelectedId(id);
+    if (focus) focusItem.current = id;
+  };
+
+  const onOverlayClick = (event: React.MouseEvent) => {
+    if (drag.current || !view) return;
+    const { u, v } = pointerPosition(event);
+    setSelectedId(null);
+    if (tool === "text") openDraft({ x: u, y: v, text: "" });
+    else addShape(u, v, tool, false);
+  };
+
+  const addAtCenter = () => {
+    if (!view) return;
+    if (tool === "text") openDraft({ x: 0.35, y: 0.45, text: "" });
+    else addShape(0.375, 0.45, tool, true);
+  };
+
+  const commitDraft = () => {
+    const current = liveDraft.current;
+    if (!current) return;
+    const text = current.text.trim();
+    openDraft(null);
+    if (current.id !== undefined) {
+      const id = current.id;
+      if (!text) {
+        apply(items.filter((item) => item.id !== id), "Texte supprimé.");
+        setSelectedId(null);
+        return;
+      }
+      apply(items.map((item) => (item.id === id ? { ...item, text } : item)), "Texte modifié.");
+      focusItem.current = id;
+      return;
+    }
+    if (!text) return;
+    const id = idRef.current++;
+    apply([...items, { id, page, tool: "text", x: current.x, y: current.y, text, color, size: textSize }], `Texte ajouté page ${page + 1}.`);
+    setSelectedId(id);
+    focusItem.current = id;
+  };
+
+  const removeItem = (id: number) => {
+    apply(items.filter((item) => item.id !== id), "Élément supprimé.");
+    setSelectedId(null);
+    overlayRef.current?.focus();
+  };
+
+  const doUndo = () => {
+    if (history.past.length === 0) return;
+    setHistory(undo);
+    setAnnouncement("Dernière action annulée.");
+  };
+  const doRedo = () => {
+    if (history.future.length === 0) return;
+    setHistory(redo);
+    setAnnouncement("Action rétablie.");
+  };
+
+  const changeTextSize = (delta: number) => {
+    if (selected && selected.tool === "text") {
+      const id = selected.id;
+      const next = withTextSize(selected, selected.size + delta);
+      setTextSize(next.size);
+      apply(items.map((item) => (item.id === id ? next : item)), `Taille du texte : ${next.size} points.`);
     } else {
-      // surlignage/rectangle : taille par défaut, déplaçable ensuite
-      setItems((s) => [...s, { id: idRef.current++, page, tool, x, y, w: 0.25, h: tool === "highlight" ? 0.03 : 0.08, color, size: 16 }]);
+      setTextSize((size) => Math.max(MIN_TEXT_SIZE, Math.min(MAX_TEXT_SIZE, size + delta)));
     }
   };
 
-  const startDrag = (e: React.PointerEvent, id: number) => {
-    e.stopPropagation();
-    drag.current = { id, startX: e.clientX, startY: e.clientY };
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  const pickColor = (value: string) => {
+    setColor(value);
+    if (selected) {
+      const id = selected.id;
+      apply(items.map((item) => (item.id === id ? { ...item, color: value } : item)));
+    }
   };
-  const moveDrag = (e: React.PointerEvent) => {
-    if (!drag.current) return;
-    const rect = overlayRef.current!.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    setItems((s) => s.map((it) => (it.id === drag.current!.id ? { ...it, x: Math.max(0, Math.min(1, nx)), y: Math.max(0, Math.min(1, ny)) } : it)));
-  };
-  const endDrag = () => { setTimeout(() => (drag.current = null), 0); };
 
-  const removeItem = (id: number) => setItems((s) => s.filter((it) => it.id !== id));
+  const startDrag = (event: React.PointerEvent, item: EditorItem, mode: "move" | "resize") => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    const { u, v } = pointerPosition(event);
+    drag.current = { id: item.id, mode, origin: items, offsetX: u - item.x, offsetY: v - item.y, moved: false };
+    setSelectedId(item.id);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const moveDrag = (event: React.PointerEvent) => {
+    const current = drag.current;
+    if (!current) return;
+    // Valeurs lues tout de suite : la fonction passée à setHistory s'exécute plus tard.
+    const { id, mode, offsetX, offsetY } = current;
+    const { u, v } = pointerPosition(event);
+    current.moved = true;
+    setHistory((state) =>
+      replacePresent(
+        state,
+        state.present.map((item) => {
+          if (item.id !== id) return item;
+          return mode === "move" ? moveItemTo(item, u - offsetX, v - offsetY) : resizeItemTo(item, u - item.x, v - item.y);
+        }),
+      ),
+    );
+  };
+
+  const endDrag = () => {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    if (!current.moved) return;
+    const origin = current.origin;
+    setHistory((state) => commit(state, state.present, origin));
+  };
+
+  const onItemKeyDown = (event: React.KeyboardEvent, item: EditorItem) => {
+    if (event.target !== event.currentTarget) return;
+    const step = event.shiftKey ? 0.02 : 0.005;
+    const arrows: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
+    };
+    const delta = arrows[event.key];
+    if (delta) {
+      event.preventDefault();
+      const next =
+        event.altKey && item.tool !== "text"
+          ? resizeItemTo(item, (item.w ?? 0) + delta[0], (item.h ?? 0) + delta[1])
+          : moveItemBy(item, delta[0], delta[1]);
+      apply(items.map((other) => (other.id === item.id ? next : other)));
+      focusItem.current = item.id;
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      removeItem(item.id);
+    } else if (event.key === "Enter" && item.tool === "text") {
+      event.preventDefault();
+      openDraft({ id: item.id, x: item.x, y: item.y, text: item.text ?? "" });
+    } else if (event.key === "Escape") {
+      setSelectedId(null);
+    }
+  };
+
+  const onEditorKeyDown = (event: React.KeyboardEvent) => {
+    if (isTyping(event.target) || !(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    if (key === "z") {
+      event.preventDefault();
+      if (event.shiftKey) doRedo();
+      else doUndo();
+    } else if (key === "y") {
+      event.preventDefault();
+      doRedo();
+    }
+  };
+
+  const goToPage = (index: number) => {
+    const next = Math.max(0, Math.min(numPages - 1, index));
+    if (next === page) return;
+    openDraft(null);
+    setSelectedId(null);
+    setPage(next);
+  };
 
   const exportPdf = async () => {
-    if (!file) return;
+    if (!file || items.length === 0) return;
     setExporting(true);
+    setError("");
     try {
-      const { PDFDocument, rgb, StandardFonts } = await import("pdf-lib");
+      const { PDFDocument, StandardFonts, degrees, rgb } = await loadPdfLib();
       const doc = await PDFDocument.load(await file.arrayBuffer());
       const font = await doc.embedFont(StandardFonts.Helvetica);
       const pages = doc.getPages();
-      const hex = (h: string) => {
-        const n = h.replace("#", "");
-        return rgb(parseInt(n.slice(0, 2), 16) / 255, parseInt(n.slice(2, 4), 16) / 255, parseInt(n.slice(4, 6), 16) / 255);
-      };
-      for (const it of items) {
-        const pg = pages[it.page];
-        if (!pg) continue;
-        const { width, height } = pg.getSize();
-        const px = it.x * width;
-        const py = height - it.y * height; // origine PDF en bas
-        if (it.tool === "text" && it.text) {
-          pg.drawText(it.text, { x: px, y: py - it.size, size: it.size, font, color: hex(it.color) });
-        } else if (it.tool === "highlight") {
-          pg.drawRectangle({ x: px, y: py - (it.h! * height), width: it.w! * width, height: it.h! * height, color: hex(it.color), opacity: 0.4 });
-        } else if (it.tool === "rect") {
-          pg.drawRectangle({ x: px, y: py - (it.h! * height), width: it.w! * width, height: it.h! * height, borderColor: hex(it.color), borderWidth: 2 });
+      for (const item of items) {
+        const target = pages[item.page];
+        if (!target) continue;
+        const box = target.getCropBox();
+        const angle = target.getRotation().angle;
+        const ink = rgb(...hexToRgb01(item.color));
+        if (item.tool === "text" && item.text) {
+          const origin = toPdfTextOrigin(item, box, angle);
+          target.drawText(item.text, { x: origin.x, y: origin.y, size: item.size, font, color: ink, rotate: degrees(angle) });
+        } else if (item.tool === "highlight") {
+          target.drawRectangle({ ...toPdfRect(item, box, angle), color: ink, opacity: 0.4 });
+        } else if (item.tool === "rect") {
+          target.drawRectangle({ ...toPdfRect(item, box, angle), borderColor: ink, borderWidth: 2 });
         }
       }
       const bytes = await doc.save();
+      if (!mounted.current) return;
       setResult(new Blob([bytes as unknown as ArrayBuffer], { type: "application/pdf" }));
+      onUsed?.();
+    } catch (reason) {
+      if (!mounted.current) return;
+      const encrypted = reason instanceof Error && /encrypt/i.test(reason.message);
+      setError(
+        encrypted
+          ? "Ce PDF est protégé : il ne peut pas être modifié tel quel. Déverrouillez-le d'abord avec l'outil « Déverrouiller PDF »."
+          : "L'export a échoué : le PDF n'a pas pu être réécrit. Vos annotations sont conservées, vous pouvez réessayer.",
+      );
     } finally {
-      setExporting(false);
+      if (mounted.current) setExporting(false);
     }
   };
 
-  if (result) {
+  const errorBox = error && (
+    <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>
+  );
+
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept=".pdf,application/pdf"
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden="true"
+      onChange={(event) => {
+        void loadFile(event.target.files?.[0]);
+        event.target.value = "";
+      }}
+    />
+  );
+
+  if (result && file) {
     return (
-      <div className="bg-card p-8 rounded-2xl border border-emerald/30 text-center space-y-5">
-        <p className="text-lg font-bold text-foreground">PDF modifié ({items.length} élément{items.length > 1 ? "s" : ""})</p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={() => downloadBlob(result, (file?.name.replace(/\.pdf$/i, "") || "document") + "_modifié.pdf")} className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display px-6 py-3 rounded-full font-semibold hover:shadow-e3 transition text-sm">
-            <Download className="w-4 h-4" /> Télécharger
+      <div className="fade-up space-y-5 rounded-2xl border border-emerald/30 bg-card p-6 text-center sm:p-8">
+        <div role="status">
+          <h2 className="text-xl">PDF modifié</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {items.length} élément{items.length > 1 ? "s" : ""} ajouté{items.length > 1 ? "s" : ""} · {formatFileSize(result.size)}
+          </p>
+        </div>
+        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => downloadBlob(result, `${file.name.replace(/\.pdf$/i, "") || "document"}_modifié.pdf`)}
+            className="btn btn-md btn-primary"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" /> Télécharger
           </button>
-          <button onClick={() => setResult(null)} className="border border-border text-muted-foreground hover:text-foreground px-6 py-3 rounded-xl text-sm transition">Continuer l'édition</button>
+          <button type="button" onClick={() => setResult(null)} className="btn btn-md btn-outline">
+            Continuer l'édition
+          </button>
         </div>
       </div>
     );
@@ -146,73 +499,271 @@ export function PdfEditor() {
 
   if (!file || loading) {
     return (
-      <div
-        onClick={() => document.getElementById("editor-file")?.click()}
-        className="cursor-pointer bg-card p-10 rounded-2xl border-2 border-dashed border-border hover:border-primary/40 flex flex-col items-center gap-4 text-center transition"
-      >
-        {loading ? <Loader2 className="w-8 h-8 text-trust-blue animate-spin" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
-        <p className="text-lg font-bold text-navy">{loading ? "Chargement du PDF…" : "Déposez un PDF à éditer"}</p>
-        <input id="editor-file" type="file" accept=".pdf" className="hidden" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
+      <div className="space-y-4">
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(event) => { event.preventDefault(); setDropping(true); }}
+          onDragLeave={() => setDropping(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDropping(false);
+            void loadFile(event.dataTransfer.files?.[0]);
+          }}
+          className={`flex w-full cursor-pointer flex-col items-center gap-4 rounded-2xl border-2 border-dashed bg-card p-8 text-center transition-colors sm:p-10 ${
+            dropping ? "border-primary bg-primary/5" : "border-border-strong/60 hover:border-primary"
+          }`}
+        >
+          {loading ? (
+            <Loader2 className="h-8 w-8 animate-spin text-trust-blue motion-reduce:animate-none" aria-hidden="true" />
+          ) : (
+            <Upload className="h-8 w-8 text-primary" aria-hidden="true" />
+          )}
+          <span className="font-display text-lg font-bold text-navy" role={loading ? "status" : undefined}>
+            {loading ? "Ouverture du PDF…" : "Déposez un PDF à annoter, ou cliquez pour le choisir"}
+          </span>
+          {!loading && <span className="text-sm text-muted-foreground">PDF uniquement · le fichier reste dans votre navigateur</span>}
+        </button>
+        {fileInput}
+        {errorBox}
       </div>
     );
   }
 
-  const pageItems = items.filter((it) => it.page === page);
-  const d = dims[page] || { w: 595, h: 842 };
+  const scale = view && overlayWidth > 0 ? overlayWidth / view.w : 1;
+  const shown = view ?? { w: 595, h: 842, url: "" };
 
   return (
-    <div className="space-y-4">
-      {/* Barre d'outils */}
-      <div className="flex flex-wrap items-center gap-2 bg-card border border-border rounded-xl p-2">
-        {([["text", Type, "Texte"], ["highlight", Highlighter, "Surligner"], ["rect", Square, "Cadre"]] as const).map(([t, Icon, label]) => (
-          <button key={t} onClick={() => setTool(t)} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${tool === t ? "bg-primary text-primary-foreground font-display" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-            <Icon className="w-3.5 h-3.5" /> {label}
+    // onKeyDown ici : raccourcis Ctrl+Z / Ctrl+Y valables dans toute la zone d'édition.
+    <div className="space-y-4" onKeyDown={onEditorKeyDown}>
+      {fileInput}
+
+      <div role="toolbar" aria-label="Outils d'annotation" className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-2">
+        {TOOLS.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)} className={`${BAR_BUTTON} ${tool === id ? BAR_ACTIVE : BAR_IDLE}`}>
+            <Icon className="h-4 w-4" aria-hidden="true" /> {label}
           </button>
         ))}
-        <div className="w-px h-6 bg-border mx-1" />
-        {COLORS.map((c) => (
-          <button key={c} onClick={() => setColor(c)} aria-label={`Couleur ${c}`} className={`w-6 h-6 rounded-full border-2 transition ${color === c ? "border-foreground scale-110" : "border-transparent"}`} style={{ background: c }} />
-        ))}
-        <div className="flex-1" />
-        <button onClick={exportPdf} disabled={exporting || !items.length} className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground font-display px-4 py-1.5 rounded-full text-xs font-bold hover:shadow-e3 transition disabled:opacity-40">
-          {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Exporter
+        <span className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
+        <div role="group" aria-label="Couleur" className="flex items-center">
+          {INKS.map((ink) => (
+            <button
+              key={ink.value}
+              type="button"
+              onClick={() => pickColor(ink.value)}
+              aria-label={ink.label}
+              aria-pressed={color === ink.value}
+              title={ink.label}
+              className="flex h-11 w-9 items-center justify-center rounded-full"
+            >
+              <span
+                className={`h-6 w-6 rounded-full border-2 ${color === ink.value ? "border-foreground ring-2 ring-background ring-offset-1 ring-offset-foreground" : "border-border"}`}
+                style={{ background: ink.value }}
+              />
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="Taille du texte" className="flex items-center gap-1">
+          <button type="button" onClick={() => changeTextSize(-2)} aria-label="Réduire la taille du texte" className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span className="min-w-12 text-center text-sm font-semibold tabular-nums text-foreground">
+            {selected?.tool === "text" ? selected.size : textSize} pt
+          </span>
+          <button type="button" onClick={() => changeTextSize(2)} aria-label="Augmenter la taille du texte" className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={doUndo} disabled={history.past.length === 0} aria-keyshortcuts="Control+Z Meta+Z" className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+          <Undo2 className="h-4 w-4" aria-hidden="true" /> Annuler
+        </button>
+        <button type="button" onClick={doRedo} disabled={history.future.length === 0} aria-keyshortcuts="Control+Y Meta+Shift+Z" className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+          <Redo2 className="h-4 w-4" aria-hidden="true" /> Rétablir
+        </button>
+        <button type="button" onClick={addAtCenter} disabled={!view} className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+          <Plus className="h-4 w-4" aria-hidden="true" /> Ajouter au centre
+        </button>
+        <button
+          type="button"
+          onClick={() => selected && removeItem(selected.id)}
+          disabled={!selected}
+          aria-keyshortcuts="Delete"
+          className={`${BAR_BUTTON} ${BAR_IDLE} hover:text-destructive`}
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" /> Supprimer
+        </button>
+        <span className="flex-1" />
+        <button type="button" onClick={() => inputRef.current?.click()} className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+          <FolderOpen className="h-4 w-4" aria-hidden="true" /> Autre PDF
+        </button>
+        <button type="button" onClick={exportPdf} disabled={exporting || items.length === 0} className="btn btn-primary h-11 px-5 text-sm">
+          {exporting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+          Exporter
         </button>
       </div>
 
-      <p className="text-xs text-muted-foreground text-center">
-        Sélectionnez un outil et une couleur, puis <b>cliquez sur la page</b> pour placer l'élément. Glissez pour déplacer, cliquez sur 🗑 pour supprimer.
-      </p>
+      <details className="rounded-xl bg-secondary px-4 py-2 text-sm text-muted-foreground">
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-foreground">Mode d'emploi et raccourcis clavier</summary>
+        <ul className="list-disc space-y-1 pb-3 pl-5">
+          <li>Choisissez un outil et une couleur, puis cliquez sur la page pour poser l'élément. Au clavier : « Ajouter au centre ».</li>
+          <li>Déplacer : glissez l'élément, ou sélectionnez-le (Tab) et utilisez les flèches. Maj + flèche = pas plus grand.</li>
+          <li>Redimensionner un surlignage ou un cadre : glissez sa poignée, ou Alt + flèches.</li>
+          <li>Modifier un texte : double-clic ou Entrée. Supprimer : touche Suppr. Annuler : Ctrl/⌘ + Z. Rétablir : Ctrl + Y ou ⌘ + Maj + Z.</li>
+          <li>Le texte est écrit en Helvetica : les caractères hors alphabet latin (émojis, cyrillique…) peuvent être remplacés à l'export.</li>
+        </ul>
+      </details>
 
-      {/* Aperçu de page avec calque d'édition */}
-      <div className="relative mx-auto shadow-lg" style={{ maxWidth: 640 }}>
-        <div ref={overlayRef} onClick={onOverlayClick} onPointerMove={moveDrag} onPointerUp={endDrag} className="relative cursor-crosshair select-none" style={{ aspectRatio: `${d.w} / ${d.h}` }}>
-          <img src={pageImages[page]} alt={`Page ${page + 1}`} className="w-full h-full object-contain pointer-events-none rounded" draggable={false} />
-          {pageItems.map((it) => (
-            <div
-              key={it.id}
-              onPointerDown={(e) => startDrag(e, it.id)}
-              className="absolute group cursor-move"
-              style={{ left: `${it.x * 100}%`, top: `${it.y * 100}%`, width: it.tool === "text" ? "auto" : `${(it.w || 0) * 100}%`, height: it.tool === "text" ? "auto" : `${(it.h || 0) * 100}%` }}
-            >
-              {it.tool === "text" && <span style={{ color: it.color, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{it.text}</span>}
-              {it.tool === "highlight" && <div className="w-full h-full" style={{ background: it.color, opacity: 0.4 }} />}
-              {it.tool === "rect" && <div className="w-full h-full" style={{ border: `2px solid ${it.color}` }} />}
-              <button onClick={(e) => { e.stopPropagation(); removeItem(it.id); }} className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="Supprimer">
-                <Trash2 className="w-3 h-3" />
-              </button>
+      {errorBox}
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+
+      {/* Aperçu de page avec calque d'édition. Fond blanc : c'est une feuille de papier, dans les deux thèmes. */}
+      <div className="relative mx-auto max-w-2xl rounded shadow-e3">
+        <div
+          ref={attachOverlay}
+          tabIndex={-1}
+          onClick={onOverlayClick}
+          aria-label={`Page ${page + 1} sur ${numPages} : cliquez pour poser un élément`}
+          role="group"
+          className="relative cursor-crosshair select-none overflow-hidden rounded bg-white outline-none"
+          style={{ aspectRatio: `${shown.w} / ${shown.h}` }}
+        >
+          {view && (
+            <img src={view.url} alt={`Aperçu de la page ${page + 1}`} className="pointer-events-none h-full w-full object-contain" draggable={false} />
+          )}
+          {pageLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-white/70" role="status">
+              <Loader2 className="h-8 w-8 animate-spin text-slate-600 motion-reduce:animate-none" aria-hidden="true" />
+              <span className="sr-only">Affichage de la page {page + 1}…</span>
             </div>
-          ))}
+          )}
+
+          {pageItems.map((item) => {
+            const isSelected = item.id === selectedId;
+            const isText = item.tool === "text";
+            if (draft?.id === item.id) return null;
+            return (
+              <div
+                key={item.id}
+                data-item={item.id}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                aria-label={`${TOOL_NAMES[item.tool]}${isText ? ` « ${item.text} »` : ""}. Flèches pour déplacer, Suppr pour supprimer${isText ? ", Entrée pour modifier" : ", Alt et flèches pour redimensionner"}.`}
+                onPointerDown={(event) => startDrag(event, item, "move")}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                onClick={(event) => event.stopPropagation()}
+                onDoubleClick={(event) => {
+                  event.stopPropagation();
+                  if (isText) openDraft({ id: item.id, x: item.x, y: item.y, text: item.text ?? "" });
+                }}
+                onFocus={() => setSelectedId(item.id)}
+                onKeyDown={(event) => onItemKeyDown(event, item)}
+                className={`absolute cursor-move touch-none outline-none ${isSelected ? "ring-2 ring-sky-600 ring-offset-1 ring-offset-white" : "focus-visible:ring-2 focus-visible:ring-sky-600"}`}
+                style={{
+                  left: `${item.x * 100}%`,
+                  top: `${item.y * 100}%`,
+                  width: isText ? "auto" : `${(item.w ?? 0) * 100}%`,
+                  height: isText ? "auto" : `${(item.h ?? 0) * 100}%`,
+                }}
+              >
+                {isText && (
+                  <span
+                    className="block whitespace-nowrap"
+                    style={{ color: item.color, fontSize: item.size * scale, lineHeight: 1, fontFamily: "Helvetica, Arial, sans-serif" }}
+                  >
+                    {item.text}
+                  </span>
+                )}
+                {item.tool === "highlight" && <span className="block h-full w-full" style={{ background: item.color, opacity: 0.4 }} />}
+                {item.tool === "rect" && <span className="block h-full w-full" style={{ border: `2px solid ${item.color}` }} />}
+                {!isText && isSelected && (
+                  <span
+                    aria-hidden="true"
+                    onPointerDown={(event) => startDrag(event, item, "resize")}
+                    onPointerMove={moveDrag}
+                    onPointerUp={endDrag}
+                    onPointerCancel={endDrag}
+                    className="absolute -bottom-4 -right-4 flex h-8 w-8 cursor-nwse-resize touch-none items-center justify-center"
+                  >
+                    <span className="h-3 w-3 rounded-full border-2 border-white bg-sky-600" />
+                  </span>
+                )}
+              </div>
+            );
+          })}
+
+          {draft && (
+            <form
+              onSubmit={(event) => { event.preventDefault(); commitDraft(); }}
+              onClick={(event) => event.stopPropagation()}
+              className="absolute z-10"
+              style={{ left: `min(${draft.x * 100}%, calc(100% - 13.5rem))`, top: `min(${draft.y * 100}%, calc(100% - 3rem))` }}
+            >
+              <label className="sr-only" htmlFor={`${pageInputId}-texte`}>Texte à écrire sur la page (Entrée pour valider, Échap pour annuler)</label>
+              <input
+                id={`${pageInputId}-texte`}
+                autoFocus
+                value={draft.text}
+                onChange={(event) => openDraft({ ...draft, text: event.target.value })}
+                onBlur={commitDraft}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const id = draft.id;
+                    openDraft(null);
+                    if (id !== undefined) focusItem.current = id;
+                    else overlayRef.current?.focus();
+                  }
+                }}
+                maxLength={200}
+                autoComplete="off"
+                placeholder="Votre texte, puis Entrée"
+                className="h-11 w-52 rounded-lg border-2 border-sky-600 bg-white px-2 text-base text-slate-900 shadow-e3 outline-none placeholder:text-slate-500"
+              />
+            </form>
+          )}
         </div>
       </div>
 
-      {/* Navigation de pages */}
-      {pageImages.length > 1 && (
-        <div className="flex items-center justify-center gap-4">
-          <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0} className="p-2 rounded-lg border border-border disabled:opacity-30 hover:bg-secondary transition"><ChevronLeft className="w-4 h-4" /></button>
-          <span className="text-sm font-semibold text-muted-foreground">Page {page + 1} / {pageImages.length}</span>
-          <button onClick={() => setPage((p) => Math.min(pageImages.length - 1, p + 1))} disabled={page === pageImages.length - 1} className="p-2 rounded-lg border border-border disabled:opacity-30 hover:bg-secondary transition"><ChevronRight className="w-4 h-4" /></button>
-        </div>
+      {numPages > 1 && (
+        <nav aria-label="Pages du document" className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => goToPage(page - 1)} disabled={page === 0} aria-label="Page précédente" className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <label htmlFor={pageInputId} className="text-sm font-semibold text-muted-foreground">Page</label>
+          <input
+            id={pageInputId}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={numPages}
+            value={pageField}
+            onChange={(event) => {
+              setPageField(event.target.value);
+              const wanted = Number(event.target.value);
+              if (event.target.value && Number.isInteger(wanted) && wanted >= 1 && wanted <= numPages) goToPage(wanted - 1);
+            }}
+            onBlur={() => setPageField(String(page + 1))}
+            className="h-11 w-20 rounded-lg border border-border-strong bg-background px-2 text-center text-sm text-foreground"
+          />
+          <span className="text-sm font-semibold text-muted-foreground">sur {numPages}</span>
+          <button type="button" onClick={() => goToPage(page + 1)} disabled={page === numPages - 1} aria-label="Page suivante" className={`${BAR_BUTTON} ${BAR_IDLE}`}>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </nav>
       )}
+
+      <p className="text-center text-xs text-muted-foreground">
+        {file.name} · {items.length} élément{items.length > 1 ? "s" : ""} posé{items.length > 1 ? "s" : ""}
+        {items.length > pageItems.length ? `, dont ${pageItems.length} sur cette page` : ""}
+      </p>
     </div>
   );
 }

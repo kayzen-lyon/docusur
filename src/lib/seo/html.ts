@@ -1,0 +1,133 @@
+/**
+ * Fabrique le HTML statique d'une route à partir de la coquille produite par
+ * Vite : balises d'en-tête propres à la page, données structurées, et un
+ * contenu lisible sans JavaScript à l'intérieur de `#root`.
+ *
+ * Ce contenu n'est pas « hydraté » : `createRoot().render()` vide `#root` et
+ * le remplace au démarrage de l'application. Il n'y a donc aucun risque
+ * d'écart d'hydratation — le HTML statique sert aux robots qui n'exécutent
+ * pas JavaScript et à l'affichage avant le chargement du script.
+ *
+ * Fonctions pures, sans accès disque : `scripts/prerender.mjs` s'occupe des
+ * fichiers, les tests de ce dossier vérifient le rendu.
+ */
+import { serializeJsonLd, structuredDataFor } from "./jsonld.ts";
+import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, groupByCategory, toolPath } from "./routes.ts";
+import type { ResolvedRoute, SeoTool } from "./routes.ts";
+
+export const JSONLD_MARKER = 'data-seo="jsonld"';
+export const FALLBACK_MARKER = 'data-prerender="fallback"';
+const EMPTY_ROOT = '<div id="root"></div>';
+
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function insertBeforeHeadEnd(html: string, tag: string): string {
+  if (!html.includes("</head>")) throw new Error("Prérendu : balise </head> introuvable dans la coquille.");
+  return html.replace("</head>", `    ${tag}\n  </head>`);
+}
+
+/** Remplace la balise si elle existe, sinon l'ajoute à la fin de l'en-tête. */
+function upsertTag(html: string, pattern: RegExp, tag: string): string {
+  return pattern.test(html) ? html.replace(pattern, () => tag) : insertBeforeHeadEnd(html, tag);
+}
+
+function setMeta(html: string, attribute: "name" | "property", key: string, content: string): string {
+  const pattern = new RegExp(`<meta\\s+${attribute}="${key.replace(/[.:]/g, "\\$&")}"[^>]*>`, "i");
+  return upsertTag(html, pattern, `<meta ${attribute}="${key}" content="${escapeHtml(content)}" />`);
+}
+
+/** Titre, description, canonique, Open Graph, Twitter, robots et JSON-LD. */
+export function applyHead(shell: string, route: ResolvedRoute, tools: readonly SeoTool[]): string {
+  let html = upsertTag(shell, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`);
+  html = setMeta(html, "name", "description", route.description);
+  html = setMeta(html, "name", "robots", route.robots);
+  html = upsertTag(html, /<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(route.url)}" />`);
+  html = setMeta(html, "property", "og:url", route.url);
+  html = setMeta(html, "property", "og:title", route.title);
+  html = setMeta(html, "property", "og:description", route.description);
+  html = setMeta(html, "name", "twitter:title", route.title);
+  html = setMeta(html, "name", "twitter:description", route.description);
+
+  html = html.replace(/\s*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
+  const jsonLd = serializeJsonLd(structuredDataFor(route, tools));
+  return jsonLd ? insertBeforeHeadEnd(html, `<script type="application/ld+json" ${JSONLD_MARKER}>${jsonLd}</script>`) : html;
+}
+
+function link(path: string, label: string): string {
+  return `<a href="${escapeHtml(path)}">${escapeHtml(label)}</a>`;
+}
+
+function toolItems(tools: readonly SeoTool[]): string {
+  return tools
+    .map((tool) => `<li>${link(toolPath(tool.id), tool.name)} — ${escapeHtml(tool.description)}</li>`)
+    .join("");
+}
+
+function toolsByCategory(tools: readonly SeoTool[]): string {
+  return groupByCategory(tools)
+    .map((group) => `<h2>${escapeHtml(group.category)}</h2><ul>${toolItems(group.tools)}</ul>`)
+    .join("");
+}
+
+function siteLinks(currentPath: string): string {
+  const items = STATIC_PAGES.filter((page) => page.path !== currentPath)
+    .map((page) => `<li>${link(page.path, page.path === "/" ? `Accueil ${SITE_NAME}` : page.heading)}</li>`)
+    .join("");
+  return `<nav aria-label="Pages du site"><ul>${items}</ul></nav>`;
+}
+
+function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
+  switch (route.kind) {
+    case "home":
+    case "tools":
+      return toolsByCategory(tools);
+    case "tool": {
+      const tool = route.tool;
+      if (!tool) return "";
+      const related = tools.filter((other) => other.category === tool.category && other.id !== tool.id);
+      const intro = "<p>Le traitement a lieu dans votre navigateur : le fichier n'est pas téléversé. Gratuit, sans compte.</p>";
+      const suggestions = related.length
+        ? `<h2>Outils de la même catégorie (${escapeHtml(tool.category)})</h2><ul>${toolItems(related)}</ul>`
+        : "";
+      return `${intro}${suggestions}<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;
+    }
+    case "not-found":
+      return `<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;
+    default:
+      return "";
+  }
+}
+
+/** Contenu statique de `#root`, remplacé au démarrage de l'application. */
+export function renderFallback(route: ResolvedRoute, tools: readonly SeoTool[]): string {
+  return [
+    `<div ${FALLBACK_MARKER} style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem">`,
+    `<h1>${escapeHtml(route.heading)}</h1>`,
+    `<p>${escapeHtml(route.description)}</p>`,
+    body(route, tools),
+    siteLinks(route.path),
+    "</div>",
+  ].join("");
+}
+
+/** Page statique complète d'une route, à partir de la coquille vide. */
+export function renderPage(shell: string, route: ResolvedRoute, tools: readonly SeoTool[]): string {
+  if (!shell.includes(EMPTY_ROOT)) throw new Error(`Prérendu : ${EMPTY_ROOT} introuvable dans la coquille.`);
+  const withHead = applyHead(shell, route, tools);
+  return withHead.replace(EMPTY_ROOT, () => `<div id="root">${renderFallback(route, tools)}</div>`);
+}
+
+/**
+ * Coquille servie par le service worker pour toute navigation : `#root` vide,
+ * jamais indexée. `Seo.tsx` pose les vraies balises dès le montage.
+ */
+export function renderShell(shell: string): string {
+  return setMeta(shell, "name", "robots", "noindex, follow");
+}

@@ -18,15 +18,28 @@ export type ProcessorFn = (
 ) => Promise<ProcessedResult>;
 
 export interface ToolOption {
-  type: 'select' | 'text' | 'password' | 'number' | 'signature';
+  /**
+   * `checkbox` stocke « oui » / « non » ; `color` une couleur « #rrggbb » ;
+   * `range` un nombre choisi au curseur entre `min` et `max`.
+   */
+  type: 'select' | 'text' | 'password' | 'number' | 'signature' | 'checkbox' | 'color' | 'range';
   key: string;
   label: string;
   placeholder?: string;
   choices?: { value: string; label: string }[];
   min?: number;
   max?: number;
+  step?: number;
+  /** Unité affichée à côté de la valeur d'un curseur (« % », « ° »…). */
+  unit?: string;
   defaultValue?: string | number;
   required?: boolean;
+  /** Aide affichée sous le champ. */
+  hint?: string;
+  /** N'afficher l'option que si une autre option a l'une de ces valeurs. */
+  showIf?: { key: string; equals: string[] };
+  /** Champ mot de passe : afficher une indication de robustesse. */
+  strength?: boolean;
 }
 
 export interface ToolConfig {

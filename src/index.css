@@ -407,6 +407,95 @@
 .fade-up-3 { animation-delay: 0.24s; }
 .fade-up-4 { animation-delay: 0.32s; }
 
+/* ── Révélation au défilement ───────────────────────────────────────
+   Le composant <Reveal> ne pose `.reveal-pending` que sur les blocs situés
+   sous la ligne de flottaison au montage : sans JavaScript, ou si
+   l'observateur échoue, le contenu reste visible. */
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal-in {
+  animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+
+/* ── FAQ : <details> natif, sans puce, réponse qui se dévoile ── */
+.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item[open] > .faq-answer {
+  animation: fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Menus de l'en-tête ── */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menu-in {
+  animation: menu-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.menu-stagger > * {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.menu-stagger > *:nth-child(2) { animation-delay: 0.04s; }
+.menu-stagger > *:nth-child(3) { animation-delay: 0.08s; }
+.menu-stagger > *:nth-child(4) { animation-delay: 0.12s; }
+.menu-stagger > *:nth-child(5) { animation-delay: 0.16s; }
+.menu-stagger > *:nth-child(n + 6) { animation-delay: 0.2s; }
+
+/* ── Illustration du héros : un fichier traité sur place (CSS pur) ── */
+@keyframes illu-dash {
+  to { background-position: 16px 0; }
+}
+.illu-flow {
+  background-image: linear-gradient(90deg, hsl(var(--primary)) 50%, transparent 50%);
+  background-size: 16px 2px;
+  background-repeat: repeat-x;
+  animation: illu-dash 0.8s linear infinite;
+}
+@keyframes illu-progress {
+  0% { transform: scaleX(0.04); }
+  70%, 100% { transform: scaleX(1); }
+}
+.illu-progress {
+  transform-origin: 0 50%;
+  animation: illu-progress 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes illu-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.illu-float { animation: illu-float 5s ease-in-out infinite; }
+.illu-float-slow { animation: illu-float 7s ease-in-out infinite reverse; }
+@keyframes illu-ring {
+  0% { transform: scale(0.9); opacity: 0.5; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.illu-ring { animation: illu-ring 2.4s ease-out infinite; }
+@keyframes illu-check {
+  0%, 55% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  78%, 100% { transform: scale(1); opacity: 1; }
+}
+.illu-check { animation: illu-check 3.2s ease-out infinite; }
+
+/* ── Pages légales : la section visée par une ancre se signale ── */
+.legal-section:target > h2 {
+  color: hsl(var(--primary));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-up {
     animation: none;
@@ -417,5 +506,77 @@
   button:not(:disabled):not([data-state]):active,
   a[class*="rounded-full"]:active {
     transform: none;
+  }
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-in,
+  .menu-in,
+  .menu-stagger > *,
+  .faq-item[open] > .faq-answer,
+  .illu-flow,
+  .illu-progress,
+  .illu-float,
+  .illu-float-slow,
+  .illu-ring,
+  .illu-check {
+    animation: none;
+  }
+}
+
+/* ── Impression : le contenu seul, noir sur blanc, adresses visibles ── */
+@media print {
+  :root,
+  .dark {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --secondary: 0 0% 96%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 20%;
+    --border: 0 0% 75%;
+    --navy: 0 0% 0%;
+    --primary: 16 71% 32%;
+    --surface-sunken: 0 0% 100%;
+  }
+
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  body {
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .site-header,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .reveal-pending,
+  .reveal-in,
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+  .legal-section,
+  tr {
+    break-inside: avoid;
+  }
+
+  .legal-body a[href^="http"]::after,
+  .legal-body a[href^="mailto:"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
   }
 }

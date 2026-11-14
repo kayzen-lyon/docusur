@@ -1,5 +1,10 @@
 # Contrôle automatique : chaque push et chaque demande de fusion doit passer
-# la vérification des types, le lint, les tests et le build de production.
+# la vérification des types, le lint, les tests, le build de production, la
+# vérification du prérendu et le budget de poids.
+#
+# Les actions sont épinglées par empreinte de commit complète (la version est
+# en commentaire) : une étiquette comme `v4` peut être déplacée, pas un commit.
+# Dependabot (.github/dependabot.yml) propose les mises à jour.
 name: Contrôle qualité
 
 on:
@@ -19,18 +24,69 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          # Les scripts de build importent directement du TypeScript :
+          # il faut Node 22.18 ou plus récent.
           node-version: 22
           cache: npm
       - name: Installer les dépendances
         run: npm ci
+      - name: Audit des dépendances de production (informatif)
+        # Non bloquant : une alerte se lit et se traite, elle n'empêche pas de
+        # livrer un correctif. Ne jamais lancer `npm audit fix --force`.
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
       - name: Vérifier les types
         run: npm run typecheck
+      - name: Vérifier les types des tests de bout en bout
+        run: npm run typecheck:e2e
       - name: Lint
         run: npm run lint
       - name: Tests
         run: npm test
       - name: Build de production
+        # Les données OCR (public/tess, public/tessdata) ne sont pas dans Git :
+        # leur vérification d'intégrité est ignorée ici, avec un avertissement.
         run: npm run build
+      - name: Vérifier le prérendu
+        run: npm run check:prerender
+      - name: Budget de poids
+        run: npm run check:bundle
+      - name: Conserver le build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+          if-no-files-found: error
+
+  e2e:
+    # Tests de bout en bout sur le build de production servi par `vite preview`.
+    name: Tests de bout en bout
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Tests de bout en bout
+        run: npm run test:e2e
+      - name: Conserver les traces en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-traces
+          path: test-results
+          retention-days: 7

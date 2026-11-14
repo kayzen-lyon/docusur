@@ -1,6 +1,12 @@
-import { ShieldCheck, Cpu, EyeOff, Lock, Code2, Database, Mail, Scale } from "lucide-react";
+import { ShieldCheck, Cpu, EyeOff, Lock, Code2, Database, Mail, Scale, ArrowRight, FileInput, FileOutput } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CONTACT_MAILTO, HOST } from "@/lib/site";
+import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
+import { Faq } from "@/components/docusur/ui/Faq";
+import { Reveal } from "@/components/docusur/ui/Reveal";
+import { SectionHeading } from "@/components/docusur/ui/SectionHeading";
+import { EngineTable } from "@/components/docusur/sections/EngineTable";
+import { SECURITY_FAQ } from "@/components/docusur/sections/faq-content";
 
 const PILLARS = [
   {
@@ -41,6 +47,13 @@ const TECH = [
   },
 ];
 
+/** Parcours d'un fichier, étape par étape — tout se passe sur l'appareil. */
+const JOURNEY = [
+  { icon: FileInput, title: "Vous déposez un fichier", desc: "Le navigateur l'ouvre depuis votre disque. Aucune requête réseau ne le transporte." },
+  { icon: Cpu, title: "Le moteur le traite", desc: "Le calcul s'exécute en WebAssembly, dans la mémoire de l'onglet." },
+  { icon: FileOutput, title: "Vous enregistrez le résultat", desc: "Le fichier produit est proposé au téléchargement depuis la mémoire, pas depuis un serveur." },
+];
+
 const LIMITS = [
   `Le site lui-même est servi par ${HOST.name} (États-Unis), qui traite les données techniques de connexion (adresse IP, journaux). Vos documents, eux, ne lui sont jamais transmis.`,
   "L'outil « Mention de signature » appose un texte visible : ce n'est pas une signature électronique au sens du règlement eIDAS.",
@@ -49,74 +62,155 @@ const LIMITS = [
 
 const SecurityPage = () => {
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-20">
-      <div className="text-center mb-16 fade-up">
+    <div className="max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-14 md:pt-10 md:pb-20">
+      <Breadcrumb current="Sécurité" className="mb-8" />
+
+      <div className="text-center mb-14 md:mb-16 fade-up">
         <p className="eyebrow mb-4">Sécurité</p>
-        <h1 className="text-4xl md:text-5xl mb-5">
-          Votre confidentialité n'est pas une option.
-          <br /> C'est notre architecture.
+        <h1 className="mb-5 mx-auto max-w-4xl">
+          Votre confidentialité n'est pas une option. <span className="text-primary">C'est notre architecture.</span>
         </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          <span className="font-bold text-primary">DocuSûr</span> protège vos documents par un principe simple : ils
-          sont traités sur votre appareil et ne sont envoyés nulle part.
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          DocuSûr protège vos documents par un principe simple : ils sont traités sur votre appareil et ne sont
+          envoyés nulle part.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6 mb-16 fade-up fade-up-1">
+      <ul className="grid md:grid-cols-3 gap-6 mb-16 md:mb-24 fade-up fade-up-1">
         {PILLARS.map((pillar) => (
-          <div key={pillar.title} className="rounded-2xl border border-border bg-card p-8 shadow-e2">
-            <div className="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6">
+          <li
+            key={pillar.title}
+            className="group rounded-2xl border border-border bg-card p-8 shadow-e2 transition-all duration-300 ease-apple hover:-translate-y-1 hover:shadow-e4 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          >
+            <div className="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6 transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
               <pillar.icon className="w-7 h-7" aria-hidden="true" />
             </div>
-            <h2 className="text-xl mb-3">{pillar.title}</h2>
-            <p className="text-muted-foreground leading-relaxed text-sm">{pillar.description}</p>
-          </div>
+            <h2 className="!text-xl mb-3">{pillar.title}</h2>
+            <p className="text-muted-foreground leading-relaxed text-[15px]">{pillar.description}</p>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <section className="band-navy p-8 md:p-12 rounded-3xl mb-16 overflow-hidden fade-up fade-up-2">
-        <h2 className="text-2xl md:text-3xl mb-10 text-center">Ce qui se passe réellement dans votre navigateur.</h2>
-        <div className="grid md:grid-cols-3 gap-10">
-          {TECH.map((tech) => (
-            <div key={tech.title} className="flex flex-col items-center text-center">
-              <div className="w-14 h-14 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center mb-4">
-                <tech.icon className="w-7 h-7 text-gold-bright" aria-hidden="true" />
-              </div>
-              <h3 className="text-lg mb-1">{tech.title}</h3>
-              <p className="text-white/75 text-sm">{tech.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mb-16 fade-up fade-up-2">
-        <div className="flex items-center gap-3 mb-6">
-          <Scale className="w-5 h-5 text-primary" aria-hidden="true" />
-          <h2 className="text-2xl">Ce que nous ne prétendons pas</h2>
-        </div>
-        <ul className="space-y-3">
-          {LIMITS.map((limit) => (
-            <li key={limit} className="card-surface p-5 text-sm text-muted-foreground leading-relaxed">
-              {limit}
+      {/* Parcours d'un fichier */}
+      <section className="mb-16 md:mb-24" aria-labelledby="parcours">
+        <Reveal>
+          <SectionHeading
+            id="parcours"
+            eyebrow="Le parcours d'un fichier"
+            title="De votre disque à votre disque."
+            lead="Entre le dépôt et le téléchargement, votre document ne passe par aucun serveur."
+          />
+        </Reveal>
+        <ol className="mt-10 grid gap-4 md:grid-cols-3 md:gap-6">
+          {JOURNEY.map((step, index) => (
+            <li key={step.title}>
+              <Reveal delay={index * 90} className="card-surface relative h-full p-6 md:p-7">
+                <span className="mb-4 flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-deep shadow-e2">
+                    <step.icon className="h-5 w-5 text-gold-bright" aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-xs font-bold uppercase tracking-[0.1em] text-primary">
+                    Étape {index + 1}
+                  </span>
+                </span>
+                <h3 className="mb-2 !text-lg">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
+              </Reveal>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      <section className="text-center card-surface p-8 md:p-12 fade-up fade-up-3">
-        <h2 className="text-2xl mb-4">Une question sur la sécurité ?</h2>
-        <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-          Écrivez-nous : nous répondons précisément sur le fonctionnement des outils et sur ce qui est, ou non, conservé.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href={CONTACT_MAILTO} className="btn btn-md btn-primary">
-            <Mail className="w-4 h-4" aria-hidden="true" /> Nous écrire
-          </a>
-          <Link to="/licences" className="btn btn-md btn-outline">
-            Voir les licences open source
+      <Reveal>
+        <section className="band-navy p-8 md:p-12 rounded-3xl mb-16 md:mb-24 overflow-hidden" aria-labelledby="dans-le-navigateur">
+          <h2 id="dans-le-navigateur" className="mb-10 text-center !text-[length:clamp(1.5rem,1.2rem_+_1.2vw,2.125rem)]">
+            Ce qui se passe réellement dans votre navigateur.
+          </h2>
+          <div className="grid md:grid-cols-3 gap-10">
+            {TECH.map((tech) => (
+              <div key={tech.title} className="flex flex-col items-center text-center">
+                <div className="w-14 h-14 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center mb-4">
+                  <tech.icon className="w-7 h-7 text-gold-bright" aria-hidden="true" />
+                </div>
+                <h3 className="!text-lg mb-1">{tech.title}</h3>
+                <p className="text-white/75 text-sm leading-relaxed">{tech.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Moteurs utilisés */}
+      <section className="mb-16 md:mb-24" aria-labelledby="moteurs">
+        <Reveal className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <SectionHeading
+            id="moteurs"
+            align="left"
+            eyebrow="Transparence"
+            title="Les moteurs utilisés."
+            lead="Chaque traitement repose sur une bibliothèque open source identifiée. Toutes s'exécutent dans votre navigateur."
+          />
+          <Link
+            to="/licences"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 font-display text-sm font-bold text-primary underline-offset-4 hover:underline"
+          >
+            Toutes les licences <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-        </div>
+        </Reveal>
+        <Reveal>
+          <EngineTable />
+        </Reveal>
       </section>
+
+      <section className="mb-16 md:mb-24" aria-labelledby="limites">
+        <Reveal>
+          <div className="flex items-center gap-3 mb-6">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Scale className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <h2 id="limites" className="!text-[length:clamp(1.5rem,1.2rem_+_1.2vw,2.125rem)]">
+              Ce que nous ne prétendons pas
+            </h2>
+          </div>
+          <ul className="space-y-3">
+            {LIMITS.map((limit) => (
+              <li
+                key={limit}
+                className="card-surface border-l-4 border-primary/40 p-5 text-[15px] text-muted-foreground leading-relaxed"
+              >
+                {limit}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
+
+      {/* Questions fréquentes */}
+      <section className="mx-auto mb-16 max-w-3xl md:mb-24" aria-labelledby="faq-securite">
+        <Reveal>
+          <SectionHeading id="faq-securite" eyebrow="Questions fréquentes" title="Vérifiez par vous-même." className="mb-8" />
+          <Faq items={SECURITY_FAQ} />
+        </Reveal>
+      </section>
+
+      <Reveal>
+        <section className="text-center card-surface p-8 md:p-12" aria-labelledby="contact-securite">
+          <h2 id="contact-securite" className="mb-4 !text-[length:clamp(1.5rem,1.2rem_+_1.2vw,2.125rem)]">
+            Une question sur la sécurité ?
+          </h2>
+          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
+            Écrivez-nous : nous répondons précisément sur le fonctionnement des outils et sur ce qui est, ou non, conservé.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href={CONTACT_MAILTO} className="btn btn-md btn-primary">
+              <Mail className="w-4 h-4" aria-hidden="true" /> Nous écrire
+            </a>
+            <Link to="/licences" className="btn btn-md btn-outline">
+              Voir les licences open source
+            </Link>
+          </div>
+        </section>
+      </Reveal>
     </div>
   );
 };

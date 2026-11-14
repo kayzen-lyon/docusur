@@ -1,525 +1,457 @@
-import type { ProcessorFn, ProcessedResult, ProgressCallback } from './types';
-import { pdfBlob, loadPdfLib, htmlToPlainText, sniffImageType, embedTextFonts, fitText, groupTextLines, diffLines } from './shared';
+import type { ProcessorFn, ProcessedResult } from './types';
+import {
+  pdfBlob, loadPdfLib, loadPdfDoc, withPdfJsDoc, htmlToPlainText, embedTextFonts, fitText, groupTextLines, diffLines,
+  outputName, baseName, numberOption, textOption, flagOption, resolvePageSelection, splitGroups, uniqueFileName,
+  addOutline, formatPageNumber, placeBox, parseHexColor, wrapText, PAGE_FORMATS, fitInside, scaleForDpi,
+  renderPdfPage, canvasToBlob, releaseCanvas, drawImageToCanvas, pauseEvery, yieldToEventLoop,
+  assertOfficeArchive, embedImageFile, sortSlideNames,
+} from './shared';
 import type { TextItemLike } from './shared';
 
-// Helper to create PDF blob from Uint8Array (fixes TS Uint8Array/BlobPart compat)
+// ==================== GESTION ====================
 
-// Lazy imports for code splitting
-const loadPdfJs = async () => {
-  const pdfjsLib = await import('pdfjs-dist');
-  // Worker bundlé localement : la version doit correspondre exactement à celle de l'API,
-  // et aucun fichier ne doit être chargé depuis un CDN tiers (traitement 100% local).
-  const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = worker.default;
-  return pdfjsLib;
-};
-
-// ==================== MANAGEMENT ====================
-
-const mergePdfs: ProcessorFn = async (files, onProgress) => {
+const mergePdfs: ProcessorFn = async (files, onProgress, options) => {
   onProgress(5, 'Chargement des fichiers…');
   const { PDFDocument } = await loadPdfLib();
+  const withBookmarks = flagOption(options, 'bookmarks');
+  const separator = textOption(options, 'separator', 'aucune');
   const merged = await PDFDocument.create();
+  const outline: { title: string; pageIndex: number }[] = [];
+  let blanks = 0;
   for (let i = 0; i < files.length; i++) {
-    const bytes = await files[i].arrayBuffer();
-    const doc = await PDFDocument.load(bytes);
+    // Un fichier chiffré ou illisible est nommé dans le message d'erreur.
+    const doc = await loadPdfDoc(files[i]);
     const pages = await merged.copyPages(doc, doc.getPageIndices());
-    pages.forEach(p => merged.addPage(p));
+    outline.push({ title: baseName(files[i].name), pageIndex: merged.getPageCount() });
+    pages.forEach((p) => merged.addPage(p));
+    if (i < files.length - 1) {
+      const needBlank = separator === 'blanche' || (separator === 'recto-verso' && merged.getPageCount() % 2 === 1);
+      if (needBlank) {
+        const { width, height } = pages[pages.length - 1].getSize();
+        merged.addPage([width, height]);
+        blanks++;
+      }
+    }
     onProgress(10 + ((i + 1) / files.length) * 80, `Fusion du fichier ${i + 1}/${files.length}…`);
+    await yieldToEventLoop();
   }
+  if (withBookmarks) await addOutline(merged, outline);
   onProgress(95, 'Finalisation…');
   const result = await merged.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'fusionné.pdf' }] };
+  const details = [
+    `${files.length} fichiers fusionnés en ${merged.getPageCount()} pages`,
+    withBookmarks ? 'un signet par fichier' : '',
+    blanks ? `${blanks} page(s) blanche(s) intercalée(s)` : '',
+  ].filter(Boolean).join(', ');
+  return { files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'fusionné') }], message: details + '.' };
 };
 
-const splitPdf: ProcessorFn = async (files, onProgress) => {
+const splitPdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(5, 'Chargement du PDF…');
   const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const pageCount = doc.getPageCount();
+  const doc = await loadPdfDoc(files[0]);
+  const mode = textOption(options, 'mode', 'pages') as 'pages' | 'every' | 'ranges';
+  const groups = splitGroups(doc.getPageCount(), mode, {
+    every: numberOption(options, 'every', 2, 1, 9999),
+    ranges: textOption(options, 'ranges'),
+  });
+  const used = new Set<string>();
   const results: ProcessedResult['files'] = [];
-  for (let i = 0; i < pageCount; i++) {
-    const newDoc = await PDFDocument.create();
-    const [page] = await newDoc.copyPages(doc, [i]);
-    newDoc.addPage(page);
-    const pdfBytes = await newDoc.save();
-    results.push({
-      blob: pdfBlob(pdfBytes),
-      filename: `page_${i + 1}.pdf`
-    });
-    onProgress(10 + ((i + 1) / pageCount) * 85, `Extraction page ${i + 1}/${pageCount}…`);
+  for (let g = 0; g < groups.length; g++) {
+    const group = groups[g];
+    const part = await PDFDocument.create();
+    (await part.copyPages(doc, group)).forEach((page) => part.addPage(page));
+    const first = group[0] + 1;
+    const last = group[group.length - 1] + 1;
+    const contiguous = group.every((index, i) => i === 0 || index === group[i - 1] + 1);
+    const suffix = group.length === 1 ? `page_${first}` : contiguous ? `pages_${first}-${last}` : `partie_${g + 1}`;
+    results.push({ blob: pdfBlob(await part.save()), filename: uniqueFileName(outputName(files[0], suffix), used) });
+    onProgress(10 + ((g + 1) / groups.length) * 85, `Fichier ${g + 1}/${groups.length}…`);
+    await pauseEvery(g);
   }
   onProgress(100, 'Terminé !');
-  return { files: results };
-};
-
-const compressPdf: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Chargement du PDF…');
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const originalSize = bytes.byteLength;
-  const doc = await PDFDocument.load(bytes);
-  onProgress(40, 'Optimisation en cours…');
-  // Strip metadata for size reduction
-  doc.setTitle('');
-  doc.setAuthor('');
-  doc.setSubject('');
-  doc.setKeywords([]);
-  doc.setProducer('DocuSûr');
-  doc.setCreator('DocuSûr');
-  onProgress(70, 'Recompilation…');
-  const result = await doc.save();
-  const newSize = result.byteLength;
-  const reduction = ((1 - newSize / originalSize) * 100).toFixed(1);
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob: pdfBlob(result), filename: 'compressé.pdf' }],
-    message: `Taille réduite de ${reduction}% (${formatBytes(originalSize)} → ${formatBytes(newSize)})`
-  };
+  return { files: results, message: `${results.length} fichier(s) créé(s) à partir de ${doc.getPageCount()} page(s).` };
 };
 
 const rotatePdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
-  const { PDFDocument, degrees } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const angle = Number(options?.angle || 90);
+  const { degrees } = await loadPdfLib();
+  const doc = await loadPdfDoc(files[0]);
+  const angle = numberOption(options, 'angle', 90);
+  const pages = doc.getPages();
+  const selected = new Set(resolvePageSelection(textOption(options, 'pages'), pages.length, true));
   onProgress(40, 'Rotation des pages…');
-  doc.getPages().forEach(page => page.setRotation(degrees(page.getRotation().angle + angle)));
+  pages.forEach((page, i) => {
+    if (selected.has(i)) page.setRotation(degrees((((page.getRotation().angle + angle) % 360) + 360) % 360));
+  });
   onProgress(80, 'Sauvegarde…');
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'pivoté.pdf' }] };
+  return {
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'pivoté') }],
+    message: `${selected.size} page(s) sur ${pages.length} pivotée(s) de ${angle}°.`,
+  };
 };
 
 const organizePdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
   const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const orderStr = (options?.order as string) || '';
+  const doc = await loadPdfDoc(files[0]);
   const pageCount = doc.getPageCount();
-  const order = orderStr.split(',').map(s => parseInt(s.trim()) - 1).filter(n => !isNaN(n) && n >= 0 && n < pageCount);
-  if (order.length === 0) throw new Error('Ordre de pages invalide. Utilisez des numéros séparés par des virgules.');
+  // Les entrées invalides ne sont plus ignorées en silence : elles sont nommées.
+  const order = resolvePageSelection(textOption(options, 'order'), pageCount);
+  if (order.length === 0) throw new Error('Indiquez le nouvel ordre des pages (ex. « 3, 1, 2 » ou « 5-1 »).');
   onProgress(40, 'Réorganisation…');
   const newDoc = await PDFDocument.create();
-  const pages = await newDoc.copyPages(doc, order);
-  pages.forEach(p => newDoc.addPage(p));
+  (await newDoc.copyPages(doc, order)).forEach((p) => newDoc.addPage(p));
   onProgress(80, 'Sauvegarde…');
   const result = await newDoc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'organisé.pdf' }] };
+  const missing = pageCount - new Set(order).size;
+  return {
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'organisé') }],
+    message: missing > 0
+      ? `${order.length} page(s) dans le nouvel ordre. Attention : ${missing} page(s) du document d'origine n'y figurent pas.`
+      : `${order.length} page(s) dans le nouvel ordre.`,
+  };
 };
 
-// ==================== EDITING ====================
+// ==================== ÉDITION ====================
 
 const addPageNumbers: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
-  const { PDFDocument, rgb, StandardFonts } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
+  const { rgb, StandardFonts } = await loadPdfLib();
+  const doc = await loadPdfDoc(files[0]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  const pos = (options?.position as string) || 'bottom-center';
+  const position = textOption(options, 'position', 'bottom-center');
+  const format = textOption(options, 'format', 'n-total');
+  const start = numberOption(options, 'start', 1, 0, 999999);
+  const size = numberOption(options, 'size', 10, 6, 36);
+  const margin = numberOption(options, 'margin', 30, 5, 200);
   const pages = doc.getPages();
+  const selected = resolvePageSelection(textOption(options, 'pages'), pages.length, true);
+  const targets = [...new Set(selected)].sort((a, b) => a - b);
+  const lastNumber = start + targets.length - 1;
   onProgress(30, 'Ajout des numéros…');
-  pages.forEach((page, i) => {
-    const { width } = page.getSize();
-    const text = `${i + 1} / ${pages.length}`;
-    const textWidth = font.widthOfTextAtSize(text, 10);
-    let x = (width - textWidth) / 2;
-    if (pos === 'bottom-right') x = width - textWidth - 40;
-    if (pos === 'bottom-left') x = 40;
-    page.drawText(text, { x, y: 30, size: 10, font, color: rgb(0.4, 0.4, 0.4) });
-    onProgress(30 + ((i + 1) / pages.length) * 60);
-  });
+  for (let k = 0; k < targets.length; k++) {
+    const page = pages[targets[k]];
+    const { width, height } = page.getSize();
+    const text = formatPageNumber(format, start + k, lastNumber);
+    const { x, y } = placeBox(position, width, height, font.widthOfTextAtSize(text, size), size, margin);
+    page.drawText(text, { x, y, size, font, color: rgb(0.4, 0.4, 0.4) });
+    onProgress(30 + ((k + 1) / targets.length) * 60);
+    await pauseEvery(k, 50);
+  }
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'numéroté.pdf' }] };
+  return {
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'numéroté') }],
+    message: `${targets.length} page(s) numérotée(s), de ${start} à ${lastNumber}.`,
+  };
 };
 
 const addWatermark: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
-  const { PDFDocument, rgb, StandardFonts, degrees } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const text = (options?.text as string) || 'CONFIDENTIEL';
-  const opacity = Number(options?.opacity || 30) / 100;
+  const { rgb, StandardFonts, degrees } = await loadPdfLib();
+  const doc = await loadPdfDoc(files[0]);
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const text = textOption(options, 'text', 'CONFIDENTIEL');
+  const opacity = numberOption(options, 'opacity', 30, 5, 80) / 100;
+  const angle = numberOption(options, 'angle', 45, -90, 90);
+  const wantedSize = numberOption(options, 'size', 0, 0, 300);
+  const mosaic = textOption(options, 'repeat', 'centre') === 'mosaique';
+  const color = parseHexColor(options?.color, { r: 0.7, g: 0.7, b: 0.7 });
   const pages = doc.getPages();
+  const selected = new Set(resolvePageSelection(textOption(options, 'pages'), pages.length, true));
+  const theta = (angle * Math.PI) / 180;
+  const unitWidth = Math.max(font.widthOfTextAtSize(text, 1), 0.01);
   onProgress(30, 'Application du filigrane…');
-  pages.forEach((page, i) => {
+  for (let i = 0; i < pages.length; i++) {
+    if (!selected.has(i)) continue;
+    const page = pages[i];
     const { width, height } = page.getSize();
-    const fontSize = Math.min(width, height) / 8;
-    page.drawText(text, {
-      x: width / 2 - font.widthOfTextAtSize(text, fontSize) / 2,
-      y: height / 2,
-      size: fontSize,
-      font,
-      color: rgb(0.7, 0.7, 0.7),
-      opacity,
-      rotate: degrees(-45),
-    });
+    // Taille automatique : le texte tient dans la page, quelle que soit sa longueur.
+    const available = mosaic ? Math.min(width, height) * 0.4 : Math.hypot(width, height) * 0.7;
+    const autoSize = Math.min(Math.min(width, height) / (mosaic ? 16 : 8), available / unitWidth);
+    const size = wantedSize > 0 ? wantedSize : Math.max(6, autoSize);
+    const textWidth = font.widthOfTextAtSize(text, size);
+    // Point d'origine tel que le centre du texte incliné tombe sur (cx, cy).
+    const drawAt = (cx: number, cy: number) => {
+      const halfW = textWidth / 2;
+      const halfH = size * 0.35;
+      page.drawText(text, {
+        x: cx - (halfW * Math.cos(theta) - halfH * Math.sin(theta)),
+        y: cy - (halfW * Math.sin(theta) + halfH * Math.cos(theta)),
+        size, font, opacity, rotate: degrees(angle),
+        color: rgb(color.r, color.g, color.b),
+      });
+    };
+    if (mosaic) {
+      const stepX = textWidth + size * 3;
+      const stepY = Math.max(size * 5, 90);
+      let row = 0;
+      for (let cy = stepY / 2; cy < height + stepY / 2; cy += stepY, row++) {
+        for (let cx = (row % 2 ? stepX / 2 : 0); cx < width + stepX / 2; cx += stepX) drawAt(cx, cy);
+      }
+    } else {
+      drawAt(width / 2, height / 2);
+    }
     onProgress(30 + ((i + 1) / pages.length) * 60);
-  });
+    await pauseEvery(i, 20);
+  }
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'filigrané.pdf' }] };
+  return {
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'filigrané') }],
+    message: `Filigrane « ${text} » appliqué sur ${selected.size} page(s). Il est ajouté par-dessus le contenu : un éditeur PDF peut le retirer.`,
+  };
 };
+
+/** Page désignée par l'utilisateur (à partir de 1), avec un refus explicite hors document. */
+function pageIndexOption(options: Parameters<typeof numberOption>[0], total: number): number {
+  const wanted = Math.floor(numberOption(options, 'page', 1, 1));
+  if (wanted > total) {
+    throw new Error(`Ce document compte ${total} page${total > 1 ? 's' : ''} : la page ${wanted} n'existe pas.`);
+  }
+  return wanted - 1;
+}
 
 const editPdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
-  const { PDFDocument, rgb, StandardFonts } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const text = (options?.text as string) || '';
-  const pageIdx = Math.max(0, Number(options?.page || 1) - 1);
-  const x = Number(options?.x || 50);
-  const y = Number(options?.y || 50);
+  const { rgb, StandardFonts } = await loadPdfLib();
+  const text = textOption(options, 'text');
   if (!text) throw new Error('Veuillez saisir un texte à ajouter.');
-  onProgress(50, 'Ajout du texte…');
+  const doc = await loadPdfDoc(files[0]);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
   const pages = doc.getPages();
-  const page = pages[Math.min(pageIdx, pages.length - 1)];
-  page.drawText(text, { x, y: page.getSize().height - y, size: 14, font, color: rgb(0, 0, 0) });
+  const page = pages[pageIndexOption(options, pages.length)];
+  const size = numberOption(options, 'size', 14, 6, 96);
+  const color = parseHexColor(options?.color, { r: 0, g: 0, b: 0 });
+  const { width, height } = page.getSize();
+  // Position mesurée depuis le coin haut-gauche, ramenée dans la page.
+  const x = Math.min(numberOption(options, 'x', 50, 0), Math.max(0, width - 10));
+  const y = Math.min(numberOption(options, 'y', 50, 0), Math.max(0, height - size));
+  onProgress(50, 'Ajout du texte…');
+  page.drawText(text, { x, y: height - y - size, size, font, color: rgb(color.r, color.g, color.b) });
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'modifié.pdf' }] };
+  return { files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'modifié') }] };
 };
 
 const signPdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
-  const { PDFDocument, rgb, StandardFonts } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
+  const { rgb, StandardFonts } = await loadPdfLib();
+  const doc = await loadPdfDoc(files[0]);
   const font = await doc.embedFont(StandardFonts.CourierOblique);
-  const name = (options?.name as string) || 'Signataire';
-  const pageIdx = Math.max(0, Number(options?.page || 1) - 1);
+  const name = textOption(options, 'name', 'Signataire');
   onProgress(50, 'Ajout de la mention…');
   const pages = doc.getPages();
-  const page = pages[Math.min(pageIdx, pages.length - 1)];
+  const page = pages[pageIndexOption(options, pages.length)];
   const { width } = page.getSize();
   const date = new Date().toLocaleDateString('fr-FR');
-  // Draw signature box
-  page.drawRectangle({ x: width - 250, y: 60, width: 220, height: 70, borderWidth: 1, borderColor: rgb(0.6, 0.6, 0.6), opacity: 0 });
-  page.drawText(`Signé par : ${name}`, { x: width - 240, y: 105, size: 10, font, color: rgb(0.1, 0.1, 0.5) });
-  page.drawText(`Date : ${date}`, { x: width - 240, y: 90, size: 9, font, color: rgb(0.3, 0.3, 0.3) });
-  page.drawText('Mention visuelle – DocuSûr', { x: width - 240, y: 70, size: 7, font, color: rgb(0.5, 0.5, 0.5) });
+  const boxX = Math.max(10, width - 250);
+  page.drawRectangle({ x: boxX, y: 60, width: 220, height: 70, borderWidth: 1, borderColor: rgb(0.6, 0.6, 0.6), opacity: 0 });
+  page.drawText(fitText(`Signé par : ${name}`, font, 10, 200), { x: boxX + 10, y: 105, size: 10, font, color: rgb(0.1, 0.1, 0.5) });
+  page.drawText(`Date : ${date}`, { x: boxX + 10, y: 90, size: 9, font, color: rgb(0.3, 0.3, 0.3) });
+  page.drawText('Mention visuelle – DocuSûr', { x: boxX + 10, y: 70, size: 7, font, color: rgb(0.5, 0.5, 0.5) });
   const result = await doc.save();
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob: pdfBlob(result), filename: 'signé.pdf' }],
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'signé') }],
     message: 'Mention visuelle ajoutée. Ce n\'est pas une signature électronique au sens du règlement eIDAS.',
   };
 };
 
 const cropPdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(10, 'Chargement…');
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const margin = Number(options?.margin || 50);
+  const doc = await loadPdfDoc(files[0]);
+  const margin = numberOption(options, 'margin', 50, 0, 2000);
+  const pages = doc.getPages();
+  const selected = new Set(resolvePageSelection(textOption(options, 'pages'), pages.length, true));
   onProgress(40, 'Rognage des pages…');
-  doc.getPages().forEach(page => {
-    const { width, height } = page.getSize();
-    page.setCropBox(margin, margin, width - 2 * margin, height - 2 * margin);
+  pages.forEach((page, i) => {
+    if (!selected.has(i)) return;
+    // La zone d'origine peut ne pas commencer en (0, 0) : on part de la MediaBox.
+    const box = page.getMediaBox();
+    if (box.width - 2 * margin < 20 || box.height - 2 * margin < 20) {
+      throw new Error(`Une marge de ${margin} pt ne laisse rien de la page ${i + 1} (${Math.round(box.width)} × ${Math.round(box.height)} pt). Choisissez une marge plus petite.`);
+    }
+    page.setCropBox(box.x + margin, box.y + margin, box.width - 2 * margin, box.height - 2 * margin);
   });
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'rogné.pdf' }] };
-};
-
-// ==================== SECURITY ====================
-
-const protectPdf: ProcessorFn = async (files, onProgress, options) => {
-  onProgress(10, 'Chargement…');
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  const password = (options?.password as string) || '';
-  if (!password) throw new Error('Veuillez saisir un mot de passe.');
-  onProgress(40, 'Application du chiffrement…');
-  // pdf-lib doesn't natively encrypt, so we apply a metadata-based protection marker
-  // and use the SubtleCrypto API for real AES-256 encryption of the PDF bytes
-  const encoder = new TextEncoder();
-  const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-    keyMaterial,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt']
-  );
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  onProgress(60, 'Chiffrement AES-256 en cours…');
-  const pdfBytes = await doc.save();
-  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, pdfBytes.buffer as ArrayBuffer);
-  // Package: magic header + salt(16) + iv(12) + encrypted data
-  const magic = encoder.encode('DOCUSUR_ENC_V1\0\0'); // 16 bytes
-  const output = new Uint8Array(16 + 16 + 12 + encrypted.byteLength);
-  output.set(new Uint8Array(magic), 0);
-  output.set(salt, 16);
-  output.set(iv, 32);
-  output.set(new Uint8Array(encrypted), 44);
-  onProgress(100, 'Terminé !');
   return {
-    files: [{ blob: new Blob([output], { type: 'application/octet-stream' }), filename: 'protégé.pdf.enc' }],
-    message: 'Fichier chiffré avec AES-256-GCM. Conservez votre mot de passe, il est impossible de le récupérer.'
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], 'rogné') }],
+    message: `${selected.size} page(s) rognée(s) de ${margin} pt par bord. Le contenu rogné est masqué à l'affichage et à l'impression, mais reste présent dans le fichier.`,
   };
-};
-
-const unlockPdf: ProcessorFn = async (files, onProgress, options) => {
-  onProgress(10, 'Lecture du fichier…');
-  const password = (options?.password as string) || '';
-  if (!password) throw new Error('Veuillez saisir le mot de passe.');
-  const bytes = new Uint8Array(await files[0].arrayBuffer());
-  const magic = new TextDecoder().decode(bytes.slice(0, 14));
-  if (magic !== 'DOCUSUR_ENC_V1') {
-    // Try loading as standard PDF with ignoreEncryption
-    onProgress(30, 'Tentative de déverrouillage standard…');
-    const { PDFDocument } = await loadPdfLib();
-    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-    doc.setProducer('DocuSûr - Déverrouillé');
-    const result = await doc.save();
-    onProgress(100, 'Terminé !');
-    return {
-      files: [{ blob: pdfBlob(result), filename: 'déverrouillé.pdf' }],
-      message: 'PDF reconstruit sans restrictions.'
-    };
-  }
-  onProgress(30, 'Déchiffrement AES-256…');
-  const salt = bytes.slice(16, 32);
-  const iv = bytes.slice(32, 44);
-  const encData = bytes.slice(44);
-  const encoder = new TextEncoder();
-  const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-    keyMaterial,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['decrypt']
-  );
-  onProgress(60, 'Vérification du mot de passe…');
-  try {
-    const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encData);
-    onProgress(100, 'Terminé !');
-    return {
-      files: [{ blob: pdfBlob(new Uint8Array(decrypted)), filename: 'déchiffré.pdf' }],
-      message: 'Fichier déchiffré avec succès.'
-    };
-  } catch {
-    throw new Error('Mot de passe incorrect ou fichier corrompu.');
-  }
-};
-
-const purgeDna: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Chargement…');
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  onProgress(40, 'Suppression des métadonnées…');
-  doc.setTitle('');
-  doc.setAuthor('');
-  doc.setSubject('');
-  doc.setKeywords([]);
-  doc.setProducer('');
-  doc.setCreator('');
-  doc.setCreationDate(new Date(0));
-  doc.setModificationDate(new Date(0));
-  onProgress(80, 'Sauvegarde…');
-  const result = await doc.save();
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob: pdfBlob(result), filename: 'purgé.pdf' }],
-    message: 'Toutes les métadonnées (auteur, dates, logiciel, mots-clés) ont été supprimées.'
-  };
-};
-
-const censorPdf: ProcessorFn = async (files, onProgress, options) => {
-  onProgress(10, 'Chargement…');
-  const { PDFDocument, rgb } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await PDFDocument.load(bytes);
-  const searchText = (options?.searchText as string) || '';
-  if (!searchText) throw new Error('Veuillez saisir le texte à censurer.');
-  onProgress(30, 'Analyse des pages…');
-  const pdfjsLib = await loadPdfJs();
-  const pdfJsDoc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-  const pages = doc.getPages();
-  for (let i = 0; i < pdfJsDoc.numPages; i++) {
-    const pdfJsPage = await pdfJsDoc.getPage(i + 1);
-    const textContent = await pdfJsPage.getTextContent();
-    (textContent.items as TextItemLike[]).forEach((item) => {
-      if (item.str && item.str.toLowerCase().includes(searchText.toLowerCase())) {
-        const tx = item.transform;
-        pages[i].drawRectangle({
-          x: tx[4] - 2, y: tx[5] - 2,
-          width: item.width + 4, height: item.height + 4,
-          color: rgb(0, 0, 0),
-        });
-      }
-    });
-    onProgress(30 + ((i + 1) / pdfJsDoc.numPages) * 60);
-  }
-  const result = await doc.save();
-  onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'censuré.pdf' }] };
 };
 
 // ==================== CONVERSION ====================
 
-const pdfToJpg: ProcessorFn = async (files, onProgress) => {
-  onProgress(5, 'Chargement de la bibliothèque de rendu…');
-  const pdfjsLib = await loadPdfJs();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-  const results: ProcessedResult['files'] = [];
-  for (let i = 0; i < doc.numPages; i++) {
-    onProgress(10 + (i / doc.numPages) * 80, `Rendu page ${i + 1}/${doc.numPages}…`);
-    const page = await doc.getPage(i + 1);
-    const viewport = page.getViewport({ scale: 2 });
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d')!;
-    await page.render({ canvasContext: ctx, viewport, intent: 'print' }).promise;
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-    const resp = await fetch(dataUrl);
-    const blob = await resp.blob();
-    results.push({ blob, filename: `page_${i + 1}.jpg`, preview: dataUrl });
-  }
-  onProgress(100, 'Terminé !');
-  return { files: results };
-};
-
-/** Décode une image que pdf-lib ne sait pas lire (WebP, BMP, GIF…) et la réencode en JPEG. */
-async function rasterToJpeg(file: File): Promise<ArrayBuffer> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error(`« ${file.name} » n'est pas une image lisible par ce navigateur.`);
-  }
-  const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#ffffff'; // le JPEG n'a pas de transparence
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-  if (!blob) throw new Error(`Impossible de convertir « ${file.name} ».`);
-  return blob.arrayBuffer();
+/** Vignette légère (96 px) : l'aperçu ne garde plus l'image entière en mémoire. */
+function thumbnailOf(canvas: HTMLCanvasElement): string {
+  const fitted = fitInside(canvas.width, canvas.height, 96, 96);
+  const { canvas: small } = drawImageToCanvas(canvas, canvas.width, canvas.height, {
+    background: '#ffffff',
+    maxWidth: Math.max(1, Math.round(fitted.width)),
+  });
+  const url = small.toDataURL('image/jpeg', 0.7);
+  releaseCanvas(small);
+  return url;
 }
 
-const jpgToPdf: ProcessorFn = async (files, onProgress) => {
+const pdfToJpg: ProcessorFn = async (files, onProgress, options) => {
+  onProgress(5, 'Chargement de la bibliothèque de rendu…');
+  const dpi = numberOption(options, 'dpi', 150, 36, 600);
+  const png = textOption(options, 'format', 'jpg') === 'png';
+  const quality = numberOption(options, 'quality', 90, 30, 100) / 100;
+  return withPdfJsDoc(files[0], async (doc) => {
+    const selected = [...new Set(resolvePageSelection(textOption(options, 'pages'), doc.numPages, true))].sort((a, b) => a - b);
+    const results: ProcessedResult['files'] = [];
+    let reduced = 0;
+    for (let k = 0; k < selected.length; k++) {
+      const pageNumber = selected[k] + 1;
+      onProgress(10 + (k / selected.length) * 85, `Rendu page ${pageNumber} (${k + 1}/${selected.length})…`);
+      const page = await doc.getPage(pageNumber);
+      const wanted = scaleForDpi(dpi);
+      const rendered = await renderPdfPage(page, wanted);
+      if (rendered.scale < wanted - 1e-6) reduced++;
+      const blob = await canvasToBlob(rendered.canvas, png ? 'image/png' : 'image/jpeg', png ? undefined : quality);
+      const preview = thumbnailOf(rendered.canvas);
+      releaseCanvas(rendered.canvas);
+      results.push({ blob, filename: outputName(files[0], `page_${pageNumber}`, png ? 'png' : 'jpg'), preview });
+      await yieldToEventLoop();
+    }
+    onProgress(100, 'Terminé !');
+    return {
+      files: results,
+      message: `${results.length} page(s) convertie(s) en ${png ? 'PNG' : 'JPG'} à ${dpi} ppp.`
+        + (reduced ? ` ${reduced} page(s) très grande(s) ont été rendues à une résolution inférieure pour ne pas saturer la mémoire.` : ''),
+    };
+  });
+};
+
+const jpgToPdf: ProcessorFn = async (files, onProgress, options) => {
   onProgress(5, 'Création du PDF…');
   const { PDFDocument } = await loadPdfLib();
+  const format = textOption(options, 'format', 'fit');
+  const orientation = textOption(options, 'orientation', 'auto');
+  const margin = numberOption(options, 'margin', 0, 0, 200);
   const doc = await PDFDocument.create();
   for (let i = 0; i < files.length; i++) {
     onProgress(10 + (i / files.length) * 80, `Ajout image ${i + 1}/${files.length}…`);
-    // Le type est lu dans les octets, pas dans le nom : un .jpg qui est en
-    // réalité un PNG, ou un fichier sans type déclaré, est traité correctement.
-    // WebP, BMP et les autres formats passent par un canvas.
-    const bytes = new Uint8Array(await files[i].arrayBuffer());
-    const kind = sniffImageType(bytes);
-    const img = kind === 'png' ? await doc.embedPng(bytes)
-      : kind === 'jpeg' ? await doc.embedJpg(bytes)
-      : await doc.embedJpg(await rasterToJpeg(files[i]));
-    const page = doc.addPage([img.width, img.height]);
-    page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+    // Type lu dans les octets ; WebP, BMP et images démesurées passent par un canvas borné.
+    const img = await embedImageFile(doc, files[i]);
+    const paper = PAGE_FORMATS[format];
+    if (!paper) {
+      // « Ajusté à l'image » : la page épouse l'image (1 pixel = 1 point).
+      const page = doc.addPage([img.width + 2 * margin, img.height + 2 * margin]);
+      page.drawImage(img, { x: margin, y: margin, width: img.width, height: img.height });
+    } else {
+      const landscape = orientation === 'paysage' || (orientation === 'auto' && img.width > img.height);
+      const [pw, ph] = landscape ? [paper.size[1], paper.size[0]] : paper.size;
+      const box = fitInside(img.width, img.height, pw - 2 * margin, ph - 2 * margin, true);
+      const page = doc.addPage([pw, ph]);
+      page.drawImage(img, { x: (pw - box.width) / 2, y: (ph - box.height) / 2, width: box.width, height: box.height });
+    }
+    await yieldToEventLoop();
   }
   const result = await doc.save();
   onProgress(100, 'Terminé !');
-  return { files: [{ blob: pdfBlob(result), filename: 'images.pdf' }] };
+  const suffix = files.length > 1 ? `et_${files.length - 1}_autres` : '';
+  return {
+    files: [{ blob: pdfBlob(result), filename: outputName(files[0], suffix) }],
+    message: `${files.length} image(s) assemblée(s) en un PDF de ${doc.getPageCount()} page(s).`,
+  };
 };
 
-const scanToPdf: ProcessorFn = async (files, onProgress) => {
-  return jpgToPdf(files, onProgress);
-};
+// ==================== CONVERSIONS OFFICE ====================
 
-// ==================== OFFICE CONVERSIONS ====================
+const A4: [number, number] = [595, 842];
 
 const wordToPdf: ProcessorFn = async (files, onProgress) => {
-  onProgress(5, 'Chargement de mammoth.js…');
+  onProgress(5, 'Vérification du document…');
+  await assertOfficeArchive(files[0]);
   const mammoth = await import('mammoth');
-  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+  const { PDFDocument, rgb } = await loadPdfLib();
   onProgress(15, 'Extraction du contenu Word…');
-  const arrayBuffer = await files[0].arrayBuffer();
-  const result = await mammoth.convertToHtml({ arrayBuffer });
+  let html: string;
+  try {
+    html = (await mammoth.convertToHtml({ arrayBuffer: await files[0].arrayBuffer() })).value;
+  } catch {
+    throw new Error(`« ${files[0].name} » n'a pas pu être lu comme un document Word (.docx).`);
+  }
   onProgress(40, 'Conversion en PDF…');
-  // Parse HTML to extract text
-  const parser = new DOMParser();
-  const htmlDoc = parser.parseFromString(result.value, 'text/html');
-  const textContent = htmlDoc.body.innerText || htmlDoc.body.textContent || '';
-  const lines = textContent.split('\n').filter(l => l.trim());
+  // Un paragraphe, un élément de liste ou une ligne de tableau par ligne.
+  const paragraphs = htmlToPlainText(html).split('\n').filter((line) => line.trim());
+  if (paragraphs.length === 0) throw new Error('Ce document Word ne contient aucun texte à convertir.');
   const doc = await PDFDocument.create();
-  const { regular: font, bold: boldFont } = await embedTextFonts(doc);
+  const { regular: font } = await embedTextFonts(doc);
   const fontSize = 11;
   const lineHeight = fontSize * 1.5;
   const margin = 50;
-  let currentPage = doc.addPage([595, 842]); // A4
-  let yPos = 842 - margin;
+  let page = doc.addPage(A4);
+  let y = A4[1] - margin;
   onProgress(60, 'Mise en page…');
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    // Wrap long lines
-    const maxCharsPerLine = 80;
-    const wrappedLines = [];
-    for (let j = 0; j < line.length; j += maxCharsPerLine) {
-      wrappedLines.push(line.substring(j, j + maxCharsPerLine));
-    }
-    if (wrappedLines.length === 0) wrappedLines.push('');
-    for (const wLine of wrappedLines) {
-      if (yPos < margin + lineHeight) {
-        currentPage = doc.addPage([595, 842]);
-        yPos = 842 - margin;
+  for (let i = 0; i < paragraphs.length; i++) {
+    for (const line of wrapText(paragraphs[i], font, fontSize, A4[0] - 2 * margin)) {
+      if (y < margin + lineHeight) {
+        page = doc.addPage(A4);
+        y = A4[1] - margin;
       }
-      currentPage.drawText(wLine, { x: margin, y: yPos, size: fontSize, font, color: rgb(0.1, 0.1, 0.1) });
-      yPos -= lineHeight;
+      page.drawText(line, { x: margin, y, size: fontSize, font, color: rgb(0.1, 0.1, 0.1) });
+      y -= lineHeight;
     }
-    onProgress(60 + (i / lines.length) * 30);
+    y -= lineHeight * 0.4;
+    onProgress(60 + (i / paragraphs.length) * 30);
+    await pauseEvery(i, 100);
   }
   const pdfBytes = await doc.save();
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob: pdfBlob(pdfBytes), filename: files[0].name.replace(/\.(docx?|doc)$/i, '') + '.pdf' }],
-    message: 'Conversion optimisée pour la confidentialité — traitement 100% local.'
+    files: [{ blob: pdfBlob(pdfBytes), filename: outputName(files[0]) }],
+    message: `Texte du document converti (${doc.getPageCount()} page(s)). Les images, les tableaux et la mise en forme d'origine ne sont pas reproduits.`,
   };
 };
 
 const excelToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(5, 'Chargement…');
-  const XLSX = await import('xlsx');
-  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
-  onProgress(15, 'Lecture du fichier Excel…');
   const data = await files[0].arrayBuffer();
-  const workbook = XLSX.read(data, { type: 'array' });
+  // .xlsx est une archive ZIP (« PK ») : on en vérifie la taille décompressée.
+  const head = new Uint8Array(data.slice(0, 2));
+  if (head[0] === 0x50 && head[1] === 0x4b) await assertOfficeArchive(files[0]);
+  const XLSX = await import('xlsx');
+  const { PDFDocument, rgb } = await loadPdfLib();
+  onProgress(15, 'Lecture du classeur…');
+  let workbook: ReturnType<typeof XLSX.read>;
+  try {
+    workbook = XLSX.read(data, { type: 'array' });
+  } catch {
+    throw new Error(`« ${files[0].name} » n'a pas pu être lu comme un classeur (.xlsx, .xls ou .csv).`);
+  }
   const doc = await PDFDocument.create();
   const { regular: font, bold: boldFont } = await embedTextFonts(doc);
   onProgress(40, 'Conversion des feuilles…');
   const MAX_COLS = 12;
   const truncatedSheets: string[] = [];
+  let converted = 0;
   for (let si = 0; si < workbook.SheetNames.length; si++) {
     const sheetName = workbook.SheetNames[si];
     const sheet = workbook.Sheets[sheetName];
     // `raw: false` : dates et nombres tels qu'ils sont affichés dans le tableur.
     const jsonData = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1, raw: false, defval: '' }) as string[][];
     if (jsonData.length === 0) continue;
-    const totalCols = Math.max(...jsonData.map((row) => row.length));
-    const cols = Math.min(totalCols, MAX_COLS);
+    converted++;
+    const totalCols = jsonData.reduce((max, row) => Math.max(max, row.length), 0);
+    const cols = Math.max(1, Math.min(totalCols, MAX_COLS));
     if (totalCols > MAX_COLS) truncatedSheets.push(sheetName);
     const size = cols > 8 ? 7 : 9;
     const cellWidth = (842 - 80) / cols;
     const cellHeight = size + 7;
-    // A4 paysage
-    let page = doc.addPage([842, 595]);
+    let page = doc.addPage([842, 595]); // A4 paysage
     let yPos = 595 - 40;
-    page.drawText(sheetName, { x: 40, y: yPos, size: 14, font: boldFont, color: rgb(0.05, 0.15, 0.4) });
+    page.drawText(fitText(sheetName, boldFont, 14, 842 - 80), { x: 40, y: yPos, size: 14, font: boldFont, color: rgb(0.05, 0.15, 0.4) });
     yPos -= 25;
     for (let r = 0; r < jsonData.length; r++) {
       if (yPos < 40) {
@@ -529,149 +461,135 @@ const excelToPdf: ProcessorFn = async (files, onProgress) => {
       const row = jsonData[r];
       const usedFont = r === 0 ? boldFont : font;
       for (let c = 0; c < cols; c++) {
-        // Ajusté à la largeur réelle de la colonne, au lieu d'être coupé à 18 caractères.
         const cellText = fitText(String(row[c] ?? ''), usedFont, size, cellWidth - 6);
         page.drawText(cellText, { x: 40 + c * cellWidth, y: yPos, size, font: usedFont, color: rgb(0.1, 0.1, 0.1) });
       }
       yPos -= cellHeight;
+      await pauseEvery(r, 200);
     }
     onProgress(40 + ((si + 1) / workbook.SheetNames.length) * 50);
   }
+  if (converted === 0) throw new Error('Ce classeur ne contient aucune donnée à convertir.');
   const pdfBytes = await doc.save();
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob: pdfBlob(pdfBytes), filename: files[0].name.replace(/\.(xlsx?|csv)$/i, '') + '.pdf' }],
-    message: truncatedSheets.length
-      ? `${workbook.SheetNames.length} feuille(s) convertie(s). Attention : seules les ${MAX_COLS} premières colonnes tiennent sur la page pour ${truncatedSheets.join(', ')}.`
-      : `${workbook.SheetNames.length} feuille(s) convertie(s).`
+    files: [{ blob: pdfBlob(pdfBytes), filename: outputName(files[0]) }],
+    message: (truncatedSheets.length
+      ? `${converted} feuille(s) convertie(s). Attention : seules les ${MAX_COLS} premières colonnes tiennent sur la page pour ${truncatedSheets.join(', ')}.`
+      : `${converted} feuille(s) convertie(s).`) + ' Valeurs uniquement : couleurs, bordures et graphiques ne sont pas reproduits.',
   };
 };
 
 const pptToPdf: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Extraction du contenu…');
-  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+  onProgress(10, 'Vérification de la présentation…');
+  await assertOfficeArchive(files[0]);
+  const { PDFDocument, rgb } = await loadPdfLib();
   const doc = await PDFDocument.create();
   const { regular: font, bold: boldFont } = await embedTextFonts(doc);
-  // PPT files are ZIP-based; extract text from XML
+  // Un .pptx est une archive : le texte de chaque diapositive est dans un XML.
   const JSZip = (await import('jszip')).default;
   const zip = await JSZip.loadAsync(await files[0].arrayBuffer());
-  const slideFiles = Object.keys(zip.files).filter(f => f.match(/ppt\/slides\/slide\d+\.xml$/)).sort();
+  // Tri numérique : « slide10 » ne passe plus avant « slide2 ».
+  const slideFiles = sortSlideNames(Object.keys(zip.files));
+  if (slideFiles.length === 0) throw new Error('Aucune diapositive trouvée : ce fichier n\'est pas une présentation PowerPoint (.pptx) lisible.');
   onProgress(30, `Conversion de ${slideFiles.length} diapositive(s)…`);
+  const SLIDE: [number, number] = [960, 540];
   for (let i = 0; i < slideFiles.length; i++) {
     const xml = await zip.files[slideFiles[i]].async('text');
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xml, 'text/xml');
-    const texts: string[] = [];
-    xmlDoc.querySelectorAll('t').forEach(t => { if (t.textContent) texts.push(t.textContent); });
-    // Landscape slide
-    const page = doc.addPage([960, 540]);
-    // Slide number
+    const xmlDoc = new DOMParser().parseFromString(xml, 'text/xml');
+    // Un paragraphe (a:p) par ligne, au lieu d'un fragment (a:t) par ligne.
+    const paragraphs: string[] = [];
+    Array.from(xmlDoc.getElementsByTagName('a:p')).forEach((p) => {
+      const text = Array.from(p.getElementsByTagName('a:t')).map((t) => t.textContent ?? '').join('');
+      if (text.trim()) paragraphs.push(text.trim());
+    });
+    let page = doc.addPage(SLIDE);
     page.drawText(`Diapositive ${i + 1}`, { x: 40, y: 500, size: 12, font: boldFont, color: rgb(0.3, 0.3, 0.3) });
     let yPos = 460;
-    for (const text of texts) {
-      if (yPos < 40) break;
-      page.drawText(text.substring(0, 100), { x: 50, y: yPos, size: 14, font, color: rgb(0.1, 0.1, 0.1) });
-      yPos -= 24;
+    for (const paragraph of paragraphs) {
+      for (const line of wrapText(paragraph, font, 14, SLIDE[0] - 100)) {
+        if (yPos < 40) {
+          // Le texte qui ne tenait pas était abandonné : il continue sur une page.
+          page = doc.addPage(SLIDE);
+          page.drawText(`Diapositive ${i + 1} (suite)`, { x: 40, y: 500, size: 12, font: boldFont, color: rgb(0.3, 0.3, 0.3) });
+          yPos = 460;
+        }
+        page.drawText(line, { x: 50, y: yPos, size: 14, font, color: rgb(0.1, 0.1, 0.1) });
+        yPos -= 24;
+      }
     }
     onProgress(30 + ((i + 1) / slideFiles.length) * 60);
-  }
-  if (slideFiles.length === 0) {
-    const page = doc.addPage([960, 540]);
-    page.drawText('Aucun contenu extractible.', { x: 50, y: 300, size: 16, font, color: rgb(0.5, 0.5, 0.5) });
+    await pauseEvery(i, 10);
   }
   const pdfBytes = await doc.save();
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob: pdfBlob(pdfBytes), filename: files[0].name.replace(/\.(pptx?|ppt)$/i, '') + '.pdf' }],
-    message: 'Conversion optimisée pour la confidentialité — traitement 100% local.'
+    files: [{ blob: pdfBlob(pdfBytes), filename: outputName(files[0]) }],
+    message: `Texte de ${slideFiles.length} diapositive(s) converti. Les images, les schémas et la mise en page d'origine ne sont pas reproduits.`,
   };
 };
 
 const htmlToPdf: ProcessorFn = async (files, onProgress) => {
   onProgress(10, 'Lecture du fichier HTML…');
-  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
-  const text = await files[0].text();
-  // Sans le contenu des balises <script> et <style>, qui se retrouvait dans le PDF.
-  const content = htmlToPlainText(text);
-  const lines = content.split('\n');
+  const { PDFDocument, rgb } = await loadPdfLib();
+  // Sans le contenu des balises <script> et <style>.
+  const content = htmlToPlainText(await files[0].text());
+  if (!content) throw new Error('Ce fichier HTML ne contient aucun texte à convertir.');
+  const paragraphs = content.split('\n');
   onProgress(40, 'Mise en page…');
   const doc = await PDFDocument.create();
   const { regular: font } = await embedTextFonts(doc);
-  let page = doc.addPage([595, 842]);
-  let yPos = 842 - 50;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const wrappedLines: string[] = [];
-    for (let j = 0; j < Math.max(line.length, 1); j += 85) {
-      wrappedLines.push(line.substring(j, j + 85));
-    }
-    for (const wl of wrappedLines) {
-      if (yPos < 50) { page = doc.addPage([595, 842]); yPos = 842 - 50; }
-      page.drawText(wl, { x: 50, y: yPos, size: 10, font, color: rgb(0.1, 0.1, 0.1) });
+  let page = doc.addPage(A4);
+  let yPos = A4[1] - 50;
+  for (let i = 0; i < paragraphs.length; i++) {
+    for (const line of wrapText(paragraphs[i], font, 10, A4[0] - 100)) {
+      if (yPos < 50) {
+        page = doc.addPage(A4);
+        yPos = A4[1] - 50;
+      }
+      page.drawText(line, { x: 50, y: yPos, size: 10, font, color: rgb(0.1, 0.1, 0.1) });
       yPos -= 15;
     }
-    onProgress(40 + (i / lines.length) * 50);
+    onProgress(40 + (i / paragraphs.length) * 50);
+    await pauseEvery(i, 200);
   }
   const pdfBytes = await doc.save();
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob: pdfBlob(pdfBytes), filename: 'converti.pdf' }],
-    message: 'Conversion HTML → PDF effectuée localement.'
-  };
-};
-
-const pdfToWord: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Extraction du texte…');
-  const pdfjsLib = await loadPdfJs();
-  const bytes = await files[0].arrayBuffer();
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-  let fullText = '';
-  for (let i = 0; i < doc.numPages; i++) {
-    const page = await doc.getPage(i + 1);
-    const content = await page.getTextContent();
-    const pageText = (content.items as TextItemLike[]).map((item) => item.str).join(' ');
-    fullText += pageText + '\n\n';
-    onProgress(10 + (i / doc.numPages) * 60);
-  }
-  onProgress(80, 'Génération du document Word…');
-  // Generate a simple .doc HTML format (compatible with Word)
-  const htmlContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8"><title>Document</title>
-<style>body { font-family: Calibri, sans-serif; font-size: 11pt; line-height: 1.5; margin: 2.5cm; }</style></head>
-<body>${fullText.split('\n').map(p => `<p>${p}</p>`).join('')}</body></html>`;
-  const blob = new Blob([htmlContent], { type: 'application/msword' });
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob, filename: files[0].name.replace(/\.pdf$/i, '') + '.doc' }],
-    message: 'Extraction du texte et conversion en format Word — traitement 100% local.'
+    files: [{ blob: pdfBlob(pdfBytes), filename: outputName(files[0]) }],
+    message: 'Texte de la page converti en PDF. Les styles, les images et la mise en page ne sont pas reproduits.',
   };
 };
 
 const pdfToExcel: ProcessorFn = async (files, onProgress) => {
   onProgress(10, 'Extraction du texte…');
-  const pdfjsLib = await loadPdfJs();
   const XLSX = await import('xlsx');
-  const bytes = await files[0].arrayBuffer();
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-  const allRows: string[][] = [];
-  for (let i = 0; i < doc.numPages; i++) {
-    const page = await doc.getPage(i + 1);
-    const content = await page.getTextContent();
-    // Group items by Y position to detect rows
-    const itemsByY: Record<number, TextItemLike[]> = {};
-    (content.items as TextItemLike[]).forEach((item) => {
-      const y = Math.round(item.transform[5]);
-      if (!itemsByY[y]) itemsByY[y] = [];
-      itemsByY[y].push(item);
-    });
-    const sortedYs = Object.keys(itemsByY).map(Number).sort((a, b) => b - a);
-    for (const y of sortedYs) {
-      const items = itemsByY[y].sort((a, b) => a.transform[4] - b.transform[4]);
-      allRows.push(items.map((item) => item.str));
+  const allRows = await withPdfJsDoc(files[0], async (doc) => {
+    const rows: string[][] = [];
+    for (let i = 0; i < doc.numPages; i++) {
+      const page = await doc.getPage(i + 1);
+      const content = await page.getTextContent();
+      // Les fragments de même hauteur forment une ligne ; chaque fragment une cellule.
+      const itemsByY: Record<number, TextItemLike[]> = {};
+      (content.items as TextItemLike[]).forEach((item) => {
+        if (!item.str || !item.str.trim()) return;
+        const y = Math.round(item.transform[5]);
+        (itemsByY[y] ||= []).push(item);
+      });
+      for (const y of Object.keys(itemsByY).map(Number).sort((a, b) => b - a)) {
+        rows.push(itemsByY[y].sort((a, b) => a.transform[4] - b.transform[4]).map((item) => item.str.trim()));
+      }
+      page.cleanup();
+      onProgress(10 + (i / doc.numPages) * 60);
+      await pauseEvery(i);
     }
-    onProgress(10 + (i / doc.numPages) * 60);
+    return rows;
+  });
+  if (allRows.length === 0) {
+    throw new Error("Aucun texte trouvé : ce PDF est probablement numérisé. Passez-le d'abord par l'outil OCR.");
   }
-  onProgress(80, 'Création du fichier Excel…');
+  onProgress(80, 'Création du classeur…');
+  // Les cellules sont écrites comme du texte : « =… » n'est jamais une formule.
   const ws = XLSX.utils.aoa_to_sheet(allRows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Extraction');
@@ -679,108 +597,28 @@ const pdfToExcel: ProcessorFn = async (files, onProgress) => {
   const blob = new Blob([xlsxData], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob, filename: files[0].name.replace(/\.pdf$/i, '') + '.xlsx' }],
-    message: 'Données extraites et converties en Excel — traitement 100% local.'
+    files: [{ blob, filename: outputName(files[0], '', 'xlsx') }],
+    message: `${allRows.length} ligne(s) de texte placée(s) en cellules d'après leur position. Les tableaux ne sont pas reconnus en tant que tels : une retouche peut être nécessaire.`,
   };
 };
 
-const pdfToPpt: ProcessorFn = async (files, onProgress) => {
-  onProgress(5, 'Rendu des pages…');
-  const pdfjsLib = await loadPdfJs();
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  const pdfJsDoc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-  // Convert each page to image, then package as a PDF "slides" format
-  const doc = await PDFDocument.create();
-  for (let i = 0; i < pdfJsDoc.numPages; i++) {
-    const page = await pdfJsDoc.getPage(i + 1);
-    const viewport = page.getViewport({ scale: 2 });
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d')!;
-    await page.render({ canvasContext: ctx, viewport, intent: 'print' }).promise;
-    const imgData = canvas.toDataURL('image/jpeg', 0.9);
-    const imgResp = await fetch(imgData);
-    const imgBytes = await imgResp.arrayBuffer();
-    const img = await doc.embedJpg(imgBytes);
-    const slidePage = doc.addPage([960, 540]);
-    const scale = Math.min(960 / img.width, 540 / img.height);
-    slidePage.drawImage(img, {
-      x: (960 - img.width * scale) / 2,
-      y: (540 - img.height * scale) / 2,
-      width: img.width * scale,
-      height: img.height * scale
-    });
-    onProgress(5 + ((i + 1) / pdfJsDoc.numPages) * 90);
-  }
-  const pdfBytes = await doc.save();
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob: pdfBlob(pdfBytes), filename: files[0].name.replace(/\.pdf$/i, '') + '_slides.pdf' }],
-    message: 'Pages converties en format diapositives — traitement 100% local.'
-  };
-};
-
-// ==================== ADVANCED ====================
-
-const ocrPdf: ProcessorFn = async (files, onProgress) => {
-  onProgress(5, 'Chargement du moteur OCR (Tesseract.js)…');
-  const Tesseract = await import('tesseract.js');
-  const file = files[0];
-  let imageData: string;
-  if (file.type === 'application/pdf') {
-    onProgress(10, 'Rendu du PDF en image…');
-    const pdfjsLib = await loadPdfJs();
-    const bytes = await file.arrayBuffer();
-    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-    const page = await doc.getPage(1);
-    const viewport = page.getViewport({ scale: 2 });
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext('2d')!;
-    await page.render({ canvasContext: ctx, viewport, intent: 'print' }).promise;
-    imageData = canvas.toDataURL('image/png');
-  } else {
-    imageData = URL.createObjectURL(file);
-  }
-  onProgress(20, 'Reconnaissance de texte en cours (peut prendre du temps)…');
-  const result = await Tesseract.recognize(imageData, 'fra+eng', {
-    logger: (m: { status?: string; progress?: number }) => {
-      if (m.status === 'recognizing text') {
-        onProgress(20 + m.progress * 70, `Reconnaissance : ${Math.round(m.progress * 100)}%`);
-      }
-    }
-  });
-  onProgress(95, 'Génération du fichier texte…');
-  const textBlob = new Blob([result.data.text], { type: 'text/plain;charset=utf-8' });
-  onProgress(100, 'Terminé !');
-  return {
-    files: [{ blob: textBlob, filename: 'texte_ocr.txt' }],
-    message: `${result.data.text.length} caractères extraits. Langues : Français + Anglais.`
-  };
-};
+// ==================== AVANCÉ ====================
 
 const comparePdfs: ProcessorFn = async (files, onProgress) => {
   onProgress(5, 'Chargement…');
-  const pdfjsLib = await loadPdfJs();
   // Vraies lignes de texte, page par page (voir groupTextLines).
-  const extractLines = async (file: File): Promise<string[]> => {
-    const bytes = await file.arrayBuffer();
-    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-    const lines: string[] = [];
-    try {
+  const extractLines = (file: File): Promise<string[]> =>
+    withPdfJsDoc(file, async (doc) => {
+      const lines: string[] = [];
       for (let i = 0; i < doc.numPages; i++) {
         const page = await doc.getPage(i + 1);
         const content = await page.getTextContent();
         lines.push(...groupTextLines(content.items as TextItemLike[]));
+        page.cleanup();
+        await pauseEvery(i);
       }
-    } finally {
-      await doc.destroy();
-    }
-    return lines;
-  };
+      return lines;
+    });
   onProgress(20, 'Extraction du texte (fichier 1)…');
   const lines1 = await extractLines(files[0]);
   onProgress(50, 'Extraction du texte (fichier 2)…');
@@ -802,6 +640,7 @@ const comparePdfs: ProcessorFn = async (files, onProgress) => {
     '',
     `${removed} ligne(s) supprimée(s), ${added} ligne(s) ajoutée(s).`,
     'Légende : « - » ligne présente seulement dans le premier fichier, « + » seulement dans le second.',
+    'Seul le texte est comparé : les images et la mise en page ne le sont pas.',
     '',
   ];
   if (identical) {
@@ -820,23 +659,21 @@ const comparePdfs: ProcessorFn = async (files, onProgress) => {
   const blob = new Blob([report.join('\n')], { type: 'text/plain;charset=utf-8' });
   onProgress(100, 'Terminé !');
   return {
-    files: [{ blob, filename: 'comparaison.txt' }],
+    files: [{ blob, filename: outputName(files[0], 'comparaison', 'txt') }],
     message: identical
       ? 'Les deux documents ont le même texte.'
       : `${removed} ligne(s) supprimée(s) et ${added} ligne(s) ajoutée(s) entre les deux documents.`,
   };
 };
 
-// ==================== ANALYSIS ====================
+// ==================== ANALYSE ====================
+
+interface Section { title: string; page: number; level: number; wordCount: number; }
 
 const analyzeStructure: ProcessorFn = async (files, onProgress) => {
   onProgress(5, 'Chargement de la bibliothèque…');
-  const pdfjsLib = await loadPdfJs();
-  const { PDFDocument } = await loadPdfLib();
-  const bytes = await files[0].arrayBuffer();
-  
   onProgress(15, 'Extraction des métadonnées…');
-  const pdfLibDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const pdfLibDoc = await loadPdfDoc(files[0], { ignoreEncryption: true });
   const metadata: Record<string, string> = {};
   const title = pdfLibDoc.getTitle();
   const author = pdfLibDoc.getAuthor();
@@ -857,35 +694,36 @@ const analyzeStructure: ProcessorFn = async (files, onProgress) => {
   metadata['Nombre de pages'] = String(pdfLibDoc.getPageCount());
 
   onProgress(30, 'Analyse de la structure…');
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes) }).promise;
-  
-  interface Section { title: string; page: number; level: number; wordCount: number; }
-  const sections: Section[] = [];
-  let totalWords = 0;
-  let totalChars = 0;
-
-  for (let i = 0; i < doc.numPages; i++) {
-    onProgress(30 + (i / doc.numPages) * 60, `Scan page ${i + 1}/${doc.numPages}…`);
-    const page = await doc.getPage(i + 1);
-    const textContent = await page.getTextContent();
-    let pageText = '';
-    let prevFontSize = 0;
-    for (const item of textContent.items as TextItemLike[]) {
-      if (!item.str || !item.str.trim()) continue;
-      pageText += item.str + ' ';
-      const fontSize = Math.abs(item.transform?.[0] || 12);
-      if (fontSize > 14 && fontSize !== prevFontSize && item.str.trim().length > 2) {
-        sections.push({ title: item.str.trim(), page: i + 1, level: 1, wordCount: 0 });
-      } else if (fontSize > 12 && fontSize !== prevFontSize && item.str.trim().length > 3) {
-        sections.push({ title: item.str.trim(), page: i + 1, level: 2, wordCount: 0 });
+  const { sections, totalWords, totalChars } = await withPdfJsDoc(files[0], async (doc) => {
+    const found: Section[] = [];
+    let words = 0;
+    let chars = 0;
+    for (let i = 0; i < doc.numPages; i++) {
+      onProgress(30 + (i / doc.numPages) * 60, `Scan page ${i + 1}/${doc.numPages}…`);
+      const page = await doc.getPage(i + 1);
+      const textContent = await page.getTextContent();
+      let pageText = '';
+      let prevFontSize = 0;
+      for (const item of textContent.items as TextItemLike[]) {
+        if (!item.str || !item.str.trim()) continue;
+        pageText += item.str + ' ';
+        const fontSize = Math.abs(item.transform?.[0] || 12);
+        if (fontSize > 14 && fontSize !== prevFontSize && item.str.trim().length > 2) {
+          found.push({ title: item.str.trim(), page: i + 1, level: 1, wordCount: 0 });
+        } else if (fontSize > 12 && fontSize !== prevFontSize && item.str.trim().length > 3) {
+          found.push({ title: item.str.trim(), page: i + 1, level: 2, wordCount: 0 });
+        }
+        prevFontSize = fontSize;
       }
-      prevFontSize = fontSize;
+      const pageWords = pageText.trim().split(/\s+/).filter(Boolean).length;
+      words += pageWords;
+      chars += pageText.length;
+      if (found.length > 0) found[found.length - 1].wordCount += pageWords;
+      page.cleanup();
+      await pauseEvery(i);
     }
-    const words = pageText.trim().split(/\s+/).filter(Boolean).length;
-    totalWords += words;
-    totalChars += pageText.length;
-    if (sections.length > 0) sections[sections.length - 1].wordCount += words;
-  }
+    return { sections: found, totalWords: words, totalChars: chars };
+  });
 
   if (sections.length === 0) {
     sections.push({ title: 'Document complet', page: 1, level: 1, wordCount: totalWords });
@@ -894,8 +732,7 @@ const analyzeStructure: ProcessorFn = async (files, onProgress) => {
   metadata['Nombre de mots'] = totalWords.toLocaleString('fr-FR');
   metadata['Nombre de caractères'] = totalChars.toLocaleString('fr-FR');
   metadata['Sections détectées'] = String(sections.length);
-  const firstPage = pdfLibDoc.getPage(0);
-  const { width, height } = firstPage.getSize();
+  const { width, height } = pdfLibDoc.getPage(0).getSize();
   metadata['Dimensions'] = `${Math.round(width)} × ${Math.round(height)} pt`;
 
   onProgress(95, 'Génération du rapport…');
@@ -903,18 +740,12 @@ const analyzeStructure: ProcessorFn = async (files, onProgress) => {
   const jsonBlob = new Blob([JSON.stringify(analysisResult, null, 2)], { type: 'application/json' });
   onProgress(100, 'Analyse terminée !');
   return {
-    files: [{ blob: jsonBlob, filename: 'analyse-structure.json' }],
+    files: [{ blob: jsonBlob, filename: outputName(files[0], 'analyse', 'json') }],
     message: `__ANALYSIS_JSON__${JSON.stringify(analysisResult)}`
   };
 };
 
-// ==================== REGISTRY ====================
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return bytes + ' o';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' Ko';
-  return (bytes / (1024 * 1024)).toFixed(1) + ' Mo';
-}
+// ==================== REGISTRE ====================
 
 // Processeurs adossés aux moteurs WASM (chargés paresseusement).
 // Enveloppés pour ne charger le gros code qu'à l'usage de l'outil concerné.
@@ -933,6 +764,10 @@ const lazyNew2 = (name: string): ProcessorFn => async (files, onProgress, option
 const lazyNew3 = (name: string): ProcessorFn => async (files, onProgress, options) => {
   const mod = await import('./new-tools-3');
   return mod.wave3[name](files, onProgress, options);
+};
+const lazyNew4 = (name: string): ProcessorFn => async (files, onProgress, options) => {
+  const mod = await import('./new-tools-4');
+  return mod.wave4[name](files, onProgress, options);
 };
 
 export const processors: Record<string, ProcessorFn> = {
@@ -954,11 +789,11 @@ export const processors: Record<string, ProcessorFn> = {
   'excel-pdf': excelToPdf,
   'ppt-pdf': pptToPdf,
   'html-pdf': htmlToPdf,
-  numeriser: scanToPdf,
+  numeriser: jpgToPdf,
   comparer: comparePdfs,
   'analyse-structure': analyzeStructure,
 
-  // ---- P0 : versions moteur (remplacent les anciennes trompeuses) ----
+  // ---- Versions moteur (MuPDF, qpdf, Tesseract) ----
   compresser: lazyEngine('compressPdfReal'),
   censurer: lazyEngine('redactPdfReal'),
   proteger: lazyEngine('protectPdfReal'),
@@ -1013,4 +848,12 @@ export const processors: Record<string, ProcessorFn> = {
   'image-pivoter': lazyNew3('rotateImage'),
   'diviser-taille': lazyNew3('splitBySize'),
   'pages-paires-impaires': lazyNew3('extractEvenOdd'),
+
+  // ---- Vague 4 ----
+  'pages-blanches': lazyNew4('removeBlankPages'),
+  metadonnees: lazyNew4('editMetadata'),
+  'supprimer-annotations': lazyNew4('removeAnnotations'),
+  'couper-pages': lazyNew4('splitPagesInHalf'),
+  'filigrane-image': lazyNew4('imageWatermark'),
+  'ajouter-marges': lazyNew4('addMargins'),
 };

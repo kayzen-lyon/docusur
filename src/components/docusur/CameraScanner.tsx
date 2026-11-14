@@ -1,203 +1,418 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { motion } from "framer-motion";
-import { Camera, Check, X, Download, RotateCcw, Upload, Loader2 } from "lucide-react";
-import { downloadBlob } from "@/lib/pdf/download";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Camera, Check, Download, Loader2, RotateCcw, Upload, X } from "lucide-react";
+import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
+import { processors } from "@/lib/pdf/processors";
+import { moveItem } from "@/lib/ux/file-intake";
 
 interface Shot {
   url: string;
   blob: Blob;
 }
 
-// Applique un filtre "document" : niveaux de gris + augmentation de contraste,
-// pour des scans nets et légers, sans dépendance lourde (OpenCV).
+type CameraState = "starting" | "ready" | "denied" | "missing" | "unsupported" | "error";
+
+interface CameraScannerProps {
+  /** Appelé quand un PDF a été produit (suivi des outils récemment utilisés). */
+  onUsed?: () => void;
+}
+
+const CAMERA_MESSAGES: Record<Exclude<CameraState, "starting" | "ready">, { title: string; help: string }> = {
+  denied: {
+    title: "Accès à la caméra refusé",
+    help: "Autorisez la caméra pour ce site : cliquez sur l'icône à gauche de l'adresse (cadenas ou caméra), choisissez « Autoriser », puis « Réessayer ». Sur téléphone, vérifiez aussi les réglages du navigateur. Vous pouvez sinon importer des photos.",
+  },
+  missing: {
+    title: "Aucune caméra détectée",
+    help: "Branchez une caméra, ou importez des photos de votre document.",
+  },
+  unsupported: {
+    title: "Caméra indisponible dans ce navigateur",
+    help: "La caméra n'est accessible que sur une page sécurisée (https) et dans un navigateur récent. Importez plutôt des photos de votre document.",
+  },
+  error: {
+    title: "La caméra n'a pas pu démarrer",
+    help: "Elle est peut-être utilisée par une autre application. Fermez-la puis réessayez, ou importez des photos.",
+  },
+};
+
+function cameraStateFromError(error: unknown): CameraState {
+  const name = error instanceof DOMException || error instanceof Error ? error.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "missing";
+  return "error";
+}
+
+// Filtre « document » : niveaux de gris et contraste renforcé, pour des
+// scans nets et légers, sans dépendance lourde.
 function enhance(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const im = ctx.getImageData(0, 0, w, h);
   const d = im.data;
   for (let i = 0; i < d.length; i += 4) {
     let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    g = (g - 128) * 1.35 + 138; // contraste + léger éclaircissement
+    g = (g - 128) * 1.35 + 138;
     g = Math.max(0, Math.min(255, g));
     d[i] = d[i + 1] = d[i + 2] = g;
   }
   ctx.putImageData(im, 0, 0);
 }
 
-export function CameraScanner() {
+const canvasToJpeg = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+
+const THUMB_BUTTON =
+  "flex h-11 w-11 items-center justify-center rounded-full bg-card/95 text-foreground shadow-e2 transition-colors hover:bg-card disabled:pointer-events-none disabled:opacity-40";
+
+export function CameraScanner({ onUsed }: CameraScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const shotsRef = useRef<Shot[]>([]);
+  const mounted = useRef(true);
   const [shots, setShots] = useState<Shot[]>([]);
-  const [cameraError, setCameraError] = useState(false);
+  const [camera, setCamera] = useState<CameraState>("starting");
+  const [attempt, setAttempt] = useState(0);
   const [enhanceOn, setEnhanceOn] = useState(true);
   const [building, setBuilding] = useState(false);
   const [done, setDone] = useState<Blob | null>(null);
+  const [error, setError] = useState("");
+  const [announcement, setAnnouncement] = useState("");
+
+  shotsRef.current = shots;
 
   const stopCamera = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
   }, []);
 
-  const startCamera = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => {});
-      }
-      setCameraError(false);
-    } catch {
-      setCameraError(true);
-    }
-  }, []);
-
+  // La caméra ne tourne que pendant la prise de vue. L'effet s'exécute une
+  // fois la <video> montée (donc aussi après « Nouveau scan »), et son
+  // nettoyage coupe le flux : en quittant la page, en passant à l'écran de
+  // résultat, ou si l'autorisation arrive après le départ de l'utilisateur.
+  const capturing = done === null;
   useEffect(() => {
-    startCamera();
-    return stopCamera;
-  }, [startCamera, stopCamera]);
+    if (!capturing) return;
+    let cancelled = false;
+    stopCamera();
+    setCamera("starting");
 
-  const capture = () => {
+    const start = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCamera("unsupported");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false,
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        const video = videoRef.current;
+        if (video) {
+          video.srcObject = stream;
+          await video.play().catch(() => undefined);
+        }
+        if (!cancelled) setCamera("ready");
+      } catch (reason) {
+        if (!cancelled) setCamera(cameraStateFromError(reason));
+      }
+    };
+    void start();
+
+    return () => {
+      cancelled = true;
+      stopCamera();
+    };
+  }, [capturing, attempt, stopCamera]);
+
+  // Au démontage : libère toutes les vignettes encore en mémoire.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      shotsRef.current.forEach((shot) => URL.revokeObjectURL(shot.url));
+    };
+  }, []);
+
+  const addShots = (blobs: Blob[]) => {
+    if (blobs.length === 0) return;
+    if (!mounted.current) return;
+    const added = blobs.map((blob) => ({ url: URL.createObjectURL(blob), blob }));
+    setShots((current) => [...current, ...added]);
+    const total = shotsRef.current.length + added.length;
+    setAnnouncement(added.length === 1 ? `Page ${total} ajoutée.` : `${added.length} pages ajoutées, ${total} au total.`);
+  };
+
+  const capture = async () => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d")!;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     ctx.drawImage(video, 0, 0);
     if (enhanceOn) enhance(ctx, canvas.width, canvas.height);
-    canvas.toBlob((blob) => {
-      if (blob) setShots((s) => [...s, { url: URL.createObjectURL(blob), blob }]);
-    }, "image/jpeg", 0.85);
+    const blob = await canvasToJpeg(canvas);
+    if (blob) addShots([blob]);
+    else setError("La capture a échoué. Réessayez.");
   };
 
-  const onFilePick = async (files: FileList | null) => {
-    if (!files) return;
-    const newShots: Shot[] = [];
-    for (const f of Array.from(files)) {
-      const img = new Image();
-      const url = URL.createObjectURL(f);
-      await new Promise<void>((res) => { img.onload = () => res(); img.onerror = () => res(); img.src = url; });
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth || 1000;
-      canvas.height = img.naturalHeight || 1400;
-      const ctx = canvas.getContext("2d")!;
-      ctx.drawImage(img, 0, 0);
-      if (enhanceOn) enhance(ctx, canvas.width, canvas.height);
-      const blob: Blob = await new Promise((r) => canvas.toBlob((b) => r(b!), "image/jpeg", 0.85));
-      newShots.push({ url: URL.createObjectURL(blob), blob });
-      URL.revokeObjectURL(url);
+  const onFilePick = async (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    setError("");
+    const blobs: Blob[] = [];
+    const unreadable: string[] = [];
+    for (const file of Array.from(list)) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        await new Promise<void>((resolve) => {
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = url;
+        });
+        // Image illisible (HEIC sur certains navigateurs, fichier corrompu) : on la saute.
+        if (!img.naturalWidth || !img.naturalHeight) {
+          unreadable.push(file.name);
+          continue;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          unreadable.push(file.name);
+          continue;
+        }
+        ctx.drawImage(img, 0, 0);
+        if (enhanceOn) enhance(ctx, canvas.width, canvas.height);
+        const blob = await canvasToJpeg(canvas);
+        if (blob) blobs.push(blob);
+        else unreadable.push(file.name);
+      } catch {
+        unreadable.push(file.name);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
-    setShots((s) => [...s, ...newShots]);
+    if (!mounted.current) return;
+    addShots(blobs);
+    if (unreadable.length > 0) {
+      setError(
+        `${unreadable.length > 1 ? "Images illisibles, ignorées" : "Image illisible, ignorée"} : ${unreadable.join(", ")}. Utilisez des fichiers JPG ou PNG.`,
+      );
+    }
   };
 
-  const removeShot = (i: number) => setShots((s) => s.filter((_, idx) => idx !== i));
+  const removeShot = (index: number) => {
+    const shot = shots[index];
+    if (!shot) return;
+    URL.revokeObjectURL(shot.url);
+    setShots((current) => current.filter((item) => item !== shot));
+    setAnnouncement(`Page ${index + 1} supprimée. ${shots.length - 1} page${shots.length - 1 > 1 ? "s" : ""} restante${shots.length - 1 > 1 ? "s" : ""}.`);
+  };
+
+  const moveShot = (from: number, to: number) => {
+    if (to < 0 || to >= shots.length) return;
+    setShots((current) => moveItem(current, from, to));
+    setAnnouncement(`Page déplacée en position ${to + 1} sur ${shots.length}.`);
+  };
 
   const buildPdf = async () => {
-    if (!shots.length) return;
+    if (!shots.length || building) return;
     setBuilding(true);
+    setError("");
     try {
-      const { wave2 } = await import("@/lib/pdf/new-tools-2");
-      const files = shots.map((s, i) => new File([s.blob], `page_${i + 1}.jpg`, { type: "image/jpeg" }));
-      const res = await wave2.imagesToPdf(files, () => {}, {});
-      setDone(res.files[0].blob);
-      stopCamera();
+      const files = shots.map((shot, index) => new File([shot.blob], `page_${index + 1}.jpg`, { type: "image/jpeg" }));
+      const result = await processors["scanner-camera"](files, () => {}, {});
+      const pdf = result.files[0]?.blob;
+      if (!pdf) throw new Error("Aucun PDF n'a été produit.");
+      if (!mounted.current) return;
+      setDone(pdf);
+      onUsed?.();
+    } catch (reason) {
+      if (!mounted.current) return;
+      const detail = reason instanceof Error && reason.message ? ` (${reason.message})` : "";
+      setError(`Le PDF n'a pas pu être généré${detail}. Retirez la dernière page ajoutée ou réessayez.`);
     } finally {
-      setBuilding(false);
+      if (mounted.current) setBuilding(false);
     }
   };
 
   const reset = () => {
-    shots.forEach((s) => URL.revokeObjectURL(s.url));
+    shots.forEach((shot) => URL.revokeObjectURL(shot.url));
     setShots([]);
+    setError("");
+    setAnnouncement("");
+    // Repasser en mode capture relance la caméra par l'effet ci-dessus,
+    // une fois la <video> de nouveau affichée.
     setDone(null);
-    startCamera();
   };
 
   if (done) {
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="bg-card p-8 rounded-2xl border border-emerald/30 text-center space-y-5">
-        <div className="w-16 h-16 rounded-full bg-emerald/10 flex items-center justify-center mx-auto">
-          <Check className="w-8 h-8 text-emerald" />
+      <div className="fade-up space-y-5 rounded-2xl border border-emerald/30 bg-card p-6 text-center sm:p-8">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald/10">
+          <Check className="h-8 w-8 text-emerald" aria-hidden="true" />
         </div>
-        <p className="text-lg font-bold text-foreground">Document numérisé ({shots.length} page{shots.length > 1 ? "s" : ""})</p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button onClick={() => downloadBlob(done, "document_scanné.pdf")} className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display px-6 py-3 rounded-full font-semibold hover:shadow-e3 transition text-sm">
-            <Download className="w-4 h-4" /> Télécharger le PDF
+        <div role="status">
+          <h2 className="text-xl">Document numérisé</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {shots.length} page{shots.length > 1 ? "s" : ""} · {formatFileSize(done.size)}
+          </p>
+        </div>
+        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <button type="button" onClick={() => downloadBlob(done, "document_scanné.pdf")} className="btn btn-md btn-primary">
+            <Download className="h-4 w-4" aria-hidden="true" /> Télécharger le PDF
           </button>
-          <button onClick={reset} className="inline-flex items-center justify-center gap-2 border border-border text-muted-foreground hover:text-foreground px-6 py-3 rounded-xl text-sm transition">
-            <RotateCcw className="w-4 h-4" /> Nouveau scan
+          <button type="button" onClick={reset} className="btn btn-md btn-outline">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" /> Nouveau scan
           </button>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
+  const problem = camera !== "starting" && camera !== "ready" ? CAMERA_MESSAGES[camera] : null;
+
   return (
     <div className="space-y-5">
-      <div className="relative rounded-2xl overflow-hidden border border-border bg-black aspect-[3/4] max-h-[60vh] mx-auto">
-        {!cameraError ? (
-          <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center p-6 bg-card">
-            <Camera className="w-10 h-10 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground max-w-xs">
-              Caméra indisponible. Importez plutôt des photos de votre document.
-            </p>
-            <label className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-display px-5 py-2.5 rounded-full font-semibold text-sm cursor-pointer hover:shadow-e3 transition">
-              <Upload className="w-4 h-4" /> Choisir des photos
-              <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFilePick(e.target.files)} />
-            </label>
+      <div className="relative mx-auto aspect-[3/4] max-h-[60vh] overflow-hidden rounded-2xl border border-border bg-navy-deep">
+        {/* La <video> reste montée même en cas d'erreur : « Réessayer » la retrouve. */}
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          aria-label="Aperçu de la caméra"
+          className={`h-full w-full object-cover ${camera === "ready" ? "" : "invisible"}`}
+        />
+        {camera === "starting" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white" role="status">
+            <Loader2 className="h-8 w-8 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <p className="text-sm">Démarrage de la caméra… Autorisez l'accès si le navigateur le demande.</p>
           </div>
         )}
-        {!cameraError && (
+        {problem && (
+          <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-card p-6 text-center">
+            <Camera className="h-10 w-10 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <p className="font-display text-base font-bold text-navy">{problem.title}</p>
+            <p className="max-w-xs text-sm text-muted-foreground">{problem.help}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {camera !== "unsupported" && (
+                <button type="button" onClick={() => setAttempt((value) => value + 1)} className="btn btn-outline h-11 px-5 text-sm">
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" /> Réessayer
+                </button>
+              )}
+              <button type="button" onClick={() => fileInputRef.current?.click()} className="btn btn-primary h-11 px-5 text-sm">
+                <Upload className="h-4 w-4" aria-hidden="true" /> Choisir des photos
+              </button>
+            </div>
+          </div>
+        )}
+        {camera === "ready" && (
           <button
+            type="button"
             onClick={capture}
-            aria-label="Capturer une page"
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-white border-4 border-white/60 shadow-lg active:scale-95 transition flex items-center justify-center"
+            aria-label={`Capturer la page ${shots.length + 1}`}
+            className="absolute bottom-4 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white/60 bg-white shadow-e4"
           >
-            <span className="w-12 h-12 rounded-full bg-white ring-2 ring-primary" />
+            <span className="h-12 w-12 rounded-full bg-white ring-2 ring-primary" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
-          <input type="checkbox" checked={enhanceOn} onChange={(e) => setEnhanceOn(e.target.checked)} className="accent-trust-blue w-4 h-4" />
-          Améliorer (contraste document)
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
+          <input type="checkbox" checked={enhanceOn} onChange={(event) => setEnhanceOn(event.target.checked)} className="h-5 w-5" />
+          Améliorer le contraste (noir et blanc)
         </label>
-        <label className="inline-flex items-center gap-1.5 text-sm text-trust-blue font-semibold cursor-pointer hover:underline">
-          <Upload className="w-4 h-4" /> Importer des photos
-          <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFilePick(e.target.files)} />
-        </label>
+        <button type="button" onClick={() => fileInputRef.current?.click()} className="btn btn-soft h-11 px-5 text-sm">
+          <Upload className="h-4 w-4" aria-hidden="true" /> Importer des photos
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            void onFilePick(event.target.files);
+            event.target.value = "";
+          }}
+        />
       </div>
+
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+      {error && (
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       {shots.length > 0 && (
         <div className="space-y-3">
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-            {shots.map((s, i) => (
-              <div key={i} className="relative group aspect-[3/4] rounded-lg overflow-hidden border border-border">
-                <img src={s.url} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
-                <span className="absolute top-1 left-1 text-[10px] font-bold bg-primary text-primary-foreground font-display rounded px-1.5">{i + 1}</span>
-                <button onClick={() => removeShot(i)} className="absolute top-1 right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="Supprimer">
-                  <X className="w-3 h-3" />
+          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Pages capturées, dans l'ordre du PDF">
+            {shots.map((shot, index) => (
+              <li key={shot.url} className="relative aspect-[3/4] overflow-hidden rounded-lg border border-border">
+                <img src={shot.url} alt={`Page ${index + 1}`} draggable={false} className="h-full w-full object-cover" />
+                <span className="absolute left-1.5 top-1.5 rounded-full bg-primary px-2 py-0.5 font-display text-xs font-bold text-primary-foreground">
+                  {index + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeShot(index)}
+                  aria-label={`Supprimer la page ${index + 1}`}
+                  className={`${THUMB_BUTTON} absolute right-1 top-1 hover:text-destructive`}
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-              </div>
+                {shots.length > 1 && (
+                  <span className="absolute inset-x-1 bottom-1 flex justify-between">
+                    <button
+                      type="button"
+                      onClick={() => moveShot(index, index - 1)}
+                      disabled={index === 0}
+                      aria-label={`Avancer la page ${index + 1} d'un rang`}
+                      className={THUMB_BUTTON}
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveShot(index, index + 1)}
+                      disabled={index === shots.length - 1}
+                      aria-label={`Reculer la page ${index + 1} d'un rang`}
+                      className={THUMB_BUTTON}
+                    >
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+              </li>
             ))}
-          </div>
-          <button
-            onClick={buildPdf}
-            disabled={building}
-            className="w-full bg-primary text-primary-foreground font-display py-3.5 rounded-full font-bold hover:shadow-e3 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
-          >
-            {building ? <><Loader2 className="w-4 h-4 animate-spin" /> Génération…</> : <>Générer le PDF ({shots.length} page{shots.length > 1 ? "s" : ""})</>}
+          </ol>
+          <button type="button" onClick={buildPdf} disabled={building} className="btn btn-lg btn-primary w-full">
+            {building ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Génération…
+              </>
+            ) : (
+              <>Générer le PDF ({shots.length} page{shots.length > 1 ? "s" : ""})</>
+            )}
           </button>
         </div>
       )}
 
-      <p className="text-xs text-muted-foreground text-center flex items-center justify-center gap-1.5">
-        <Check className="w-3.5 h-3.5 text-emerald" /> Traitement 100% local — aucune image n'est envoyée sur un serveur.
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+        <Check className="h-3.5 w-3.5 shrink-0 text-emerald" aria-hidden="true" />
+        Les images restent dans votre navigateur : aucune n'est envoyée sur un serveur.
       </p>
     </div>
   );

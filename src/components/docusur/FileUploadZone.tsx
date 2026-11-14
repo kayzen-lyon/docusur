@@ -1,8 +1,10 @@
-import { useState, useRef, useCallback } from 'react';
-import { Upload, X, FileText, Image } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { formatFileSize } from '@/lib/pdf/download';
+import { useCallback, useId, useRef, useState } from 'react';
+import { Upload } from 'lucide-react';
 import type { ToolConfig } from '@/lib/pdf/types';
+import { formatAcceptList, intakeFiles, maxFilesOf } from '@/lib/ux/file-intake';
+import { describeFileCount, limitsSentence } from '@/lib/ux/tool-help';
+import { usePageFileDrop } from '@/hooks/use-page-file-drop';
+import { FileList } from './tool/FileList';
 
 interface FileUploadZoneProps {
   config: ToolConfig;
@@ -10,143 +12,149 @@ interface FileUploadZoneProps {
   onFilesChange: (files: File[]) => void;
 }
 
-/** Extensions autorisées par l'outil, en minuscules (« .pdf,.PNG » → [".pdf", ".png"]). */
-function allowedExtensions(accept: string): string[] {
-  return accept
-    .split(',')
-    .map((ext) => ext.trim().toLowerCase())
-    .filter((ext) => ext.startsWith('.'));
+interface Notice {
+  rejected: string[];
+  overflow: number;
 }
 
-function isAccepted(file: File, extensions: string[]): boolean {
-  if (extensions.length === 0) return true;
-  const name = file.name.toLowerCase();
-  return extensions.some((ext) => name.endsWith(ext));
+function plural(count: number, singular: string, pluralForm: string): string {
+  return count > 1 ? pluralForm : singular;
 }
 
 export const FileUploadZone = ({ config, files, onFilesChange }: FileUploadZoneProps) => {
-  const [isDragging, setIsDragging] = useState(false);
-  const [rejected, setRejected] = useState<string[]>([]);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [announcement, setAnnouncement] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const formats = config.accept.replace(/\./g, '').toUpperCase();
+  const helpId = useId();
+  const formats = formatAcceptList(config.accept);
+  const max = maxFilesOf(config);
+  const full = config.multiple && files.length >= max;
 
-  // Le glisser-déposer contourne l'attribut `accept` de l'input : le type est
-  // donc revérifié ici, pour le dépôt comme pour la sélection.
-  const handleFiles = useCallback((newFiles: FileList | null) => {
-    if (!newFiles) return;
-    const extensions = allowedExtensions(config.accept);
-    const incoming = Array.from(newFiles);
-    const accepted = incoming.filter((f) => isAccepted(f, extensions));
-    setRejected(incoming.filter((f) => !isAccepted(f, extensions)).map((f) => f.name));
-    if (accepted.length === 0) return;
-    const max = config.maxFiles || 50;
-    const merged = config.multiple ? [...files, ...accepted].slice(0, max) : accepted.slice(0, 1);
-    onFilesChange(merged);
-  }, [files, config, onFilesChange]);
+  // Point d'entrée unique : sélection, dépôt sur la page et collage passent
+  // tous par le même contrôle de type et de nombre.
+  const addFiles = useCallback((incoming: File[], source: 'picker' | 'drop' | 'paste') => {
+    if (incoming.length === 0) return;
+    const result = intakeFiles(config, files, incoming);
+    setNotice(result.rejected.length > 0 || result.overflow > 0 ? { rejected: result.rejected, overflow: result.overflow } : null);
 
-  const removeFile = (index: number) => {
-    onFilesChange(files.filter((_, i) => i !== index));
+    const parts: string[] = [];
+    if (result.added.length === 1) {
+      parts.push(
+        `« ${result.added[0].name} » ${result.replaced ? 'remplace le fichier précédent' : source === 'paste' ? 'collé' : 'ajouté'}.`,
+      );
+    } else if (result.added.length > 1) {
+      parts.push(`${result.added.length} fichiers ajoutés.`);
+    }
+    if (result.added.length > 0 && config.multiple) {
+      parts.push(`${result.files.length} ${plural(result.files.length, 'fichier', 'fichiers')} dans la liste.`);
+    }
+    if (result.rejected.length > 0) {
+      parts.push(`${result.rejected.length} ${plural(result.rejected.length, 'fichier refusé', 'fichiers refusés')} : type non accepté.`);
+    }
+    if (result.overflow > 0) {
+      parts.push(`${result.overflow} ${plural(result.overflow, 'fichier laissé', 'fichiers laissés')} de côté : limite de ${max} atteinte.`);
+    }
+    setAnnouncement(parts.join(' '));
+    if (result.added.length > 0) onFilesChange(result.files);
+  }, [config, files, max, onFilesChange]);
+
+  const isDragging = usePageFileDrop((dropped, source) => addFiles(dropped, source));
+
+  const handleListChange = (next: File[]) => {
+    setNotice(null);
+    onFilesChange(next);
   };
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    handleFiles(e.dataTransfer.files);
-  }, [handleFiles]);
-
-  const openPicker = () => inputRef.current?.click();
-
-  const isImage = (f: File) => f.type.startsWith('image/');
+  const title = isDragging
+    ? 'Lâchez pour ajouter'
+    : full
+      ? `Limite de ${max} fichiers atteinte`
+      : files.length > 0
+        ? config.multiple ? 'Ajouter d’autres fichiers' : 'Remplacer le fichier'
+        : config.multiple ? 'Déposez vos fichiers ici' : 'Déposez votre fichier ici';
 
   return (
     <div className="space-y-4">
+      {/* Voile pleine page pendant un survol : on peut lâcher n'importe où. */}
+      {isDragging && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center bg-background/85 p-6 backdrop-blur-sm"
+        >
+          <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-primary bg-card p-10 text-center shadow-e4">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+              <Upload className="h-7 w-7 text-primary" />
+            </span>
+            <span className="font-display text-xl font-bold text-navy">Lâchez n'importe où sur la page</span>
+            <span className="text-sm text-muted-foreground">Formats acceptés : {formats}</span>
+          </div>
+        </div>
+      )}
+
       {/* Vrai bouton : focalisable et activable au clavier (Entrée, Espace).
           L'input fichier reste hors de l'ordre de tabulation. */}
       <button
         type="button"
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-        onClick={openPicker}
-        aria-describedby="depot-aide"
-        className={`relative w-full cursor-pointer bg-card p-10 rounded-2xl border-2 border-dashed transition-colors duration-300 flex flex-col items-center justify-center text-center gap-5 ${
-          isDragging ? 'border-primary bg-primary/5' : 'border-border-strong/60 hover:border-primary'
-        }`}
+        onClick={() => inputRef.current?.click()}
+        disabled={full}
+        aria-describedby={helpId}
+        className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed bg-card text-center transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-60 ${
+          files.length > 0 ? 'p-6' : 'p-8 sm:p-10'
+        } ${isDragging ? 'border-primary bg-primary/5' : 'border-border-strong/60 hover:border-primary'}`}
       >
-        <motion.span
-          animate={{ y: isDragging ? -12 : [0, -6, 0] }}
-          transition={isDragging ? { duration: 0.2 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center"
-        >
-          <Upload className="w-8 h-8 text-primary" aria-hidden="true" />
-        </motion.span>
+        <span className={`flex items-center justify-center rounded-full bg-secondary ${files.length > 0 ? 'h-12 w-12' : 'h-16 w-16 sm:h-20 sm:w-20'}`}>
+          <Upload className={files.length > 0 ? 'h-5 w-5 text-primary' : 'h-7 w-7 text-primary'} aria-hidden="true" />
+        </span>
         <span className="block">
-          <span className="block font-display text-xl font-bold text-navy mb-1">
-            {isDragging ? 'Lâchez vos fichiers ici' : 'Déposez vos fichiers ici'}
-          </span>
-          <span id="depot-aide" className="block text-muted-foreground text-sm">
-            ou cliquez pour parcourir • {formats}
-            {config.multiple && config.minFiles && ` • Min. ${config.minFiles} fichiers`}
+          <span className={`mb-1 block font-display font-bold text-navy ${files.length > 0 ? 'text-base' : 'text-xl'}`}>{title}</span>
+          <span id={helpId} className="block text-sm text-muted-foreground">
+            Cliquez pour parcourir, glissez sur la page ou collez (Ctrl/⌘ + V)
+            <span className="mt-1 block">
+              {formats === 'tous les types de fichiers' ? 'Tous les types de fichiers' : formats}
+              {' · '}
+              {describeFileCount(config)}
+              {' · '}
+              {limitsSentence()}
+            </span>
           </span>
         </span>
       </button>
       <input
         ref={inputRef}
         type="file"
-        accept={config.accept}
+        accept={config.accept || undefined}
         multiple={config.multiple}
-        onChange={(e) => { handleFiles(e.target.files); e.target.value = ''; }}
+        onChange={(event) => {
+          addFiles(Array.from(event.target.files ?? []), 'picker');
+          event.target.value = '';
+        }}
         className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
       />
 
-      {rejected.length > 0 && (
-        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {rejected.length === 1 ? 'Fichier ignoré' : 'Fichiers ignorés'} ({rejected.join(', ')}) : cet outil accepte
-          uniquement {formats}.
-        </p>
+      {/* Annonce discrète des ajouts, retraits et déplacements. */}
+      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+
+      {notice && (
+        <div role="alert" className="space-y-1 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {notice.rejected.length > 0 && (
+            <p>
+              {plural(notice.rejected.length, 'Fichier refusé', 'Fichiers refusés')} ({notice.rejected.slice(0, 5).join(', ')}
+              {notice.rejected.length > 5 ? `, et ${notice.rejected.length - 5} de plus` : ''}) : cet outil accepte uniquement {formats}.
+            </p>
+          )}
+          {notice.overflow > 0 && (
+            <p>
+              {config.multiple
+                ? `${notice.overflow} ${plural(notice.overflow, 'fichier n’a pas été ajouté', 'fichiers n’ont pas été ajoutés')} : cet outil accepte ${max} fichiers au maximum.`
+                : `Cet outil traite un seul fichier : seul le premier a été gardé (${notice.overflow} ${plural(notice.overflow, 'ignoré', 'ignorés')}).`}
+            </p>
+          )}
+        </div>
       )}
 
-      <AnimatePresence>
-        {files.length > 0 && (
-          <motion.ul
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="space-y-2"
-            aria-label="Fichiers sélectionnés"
-          >
-            {files.map((file, i) => (
-              <motion.li
-                key={`${file.name}-${i}`}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                className="flex items-center gap-3 bg-card p-3 rounded-xl border border-border"
-              >
-                <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center shrink-0">
-                  {isImage(file)
-                    ? <Image className="w-5 h-5 text-trust-blue" aria-hidden="true" />
-                    : <FileText className="w-5 h-5 text-trust-blue" aria-hidden="true" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeFile(i)}
-                  aria-label={`Retirer ${file.name}`}
-                  className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition"
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </motion.li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      <FileList files={files} onChange={handleListChange} reorderable={config.multiple} onAnnounce={setAnnouncement} />
     </div>
   );
 };

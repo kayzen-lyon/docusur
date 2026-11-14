@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
   Clock,
+  Crown,
   Download,
   Info,
   LayoutGrid,
@@ -17,7 +18,15 @@ import {
 } from "lucide-react";
 import { tools } from "@/constants/tools";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
+import { isPremiumEnabled } from "@/lib/premium/plans";
+
+// Pastille « Premium » : chargée à part, et seulement si l'offre est ouverte,
+// pour que la vérification de licence ne pèse pas sur la première visite.
+const PREMIUM_ENABLED = isPremiumEnabled();
+const PremiumHeaderLink = lazy(() => import("./premium/PremiumHeaderLink"));
 import { SessionHistory } from "./SessionHistory";
+import { ContactCardButton } from "./contact/ContactCardButton";
+import { BrandEmblem } from "./ui/BrandEmblem";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
 
@@ -27,9 +36,11 @@ const NAV_LINKS = [
   { to: "/a-propos", label: "À propos" },
 ];
 
+// « Espace Premium » : seulement si l'offre est ouverte (VITE_PREMIUM_ENABLED).
 const MOBILE_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/outils", label: "Tous les outils", icon: LayoutGrid },
   { to: "/tarifs", label: "Tarifs", icon: Tag },
+  ...(PREMIUM_ENABLED ? [{ to: "/premium", label: "Espace Premium", icon: Crown }] : []),
   { to: "/securite", label: "Sécurité", icon: ShieldCheck },
   { to: "/a-propos", label: "À propos", icon: Info },
 ];
@@ -37,7 +48,7 @@ const MOBILE_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
 const LEGAL_LINKS = [
   { to: "/mentions-legales", label: "Mentions légales" },
   { to: "/politique-de-confidentialite", label: "Confidentialité" },
-  { to: "/cgv", label: "CGU" },
+  { to: "/cgv", label: PREMIUM_ENABLED ? "CGU et CGV" : "CGU" },
   { to: "/licences", label: "Licences" },
 ];
 
@@ -172,7 +183,7 @@ export function Header() {
         >
           <Link to="/" className="flex items-center gap-2.5 shrink-0 rounded-xl" aria-label="DocuSûr — accueil">
             <span className="w-10 h-10 bg-white border border-border rounded-xl flex items-center justify-center">
-              <img src="/brand/embleme-96.webp" alt="" width={30} height={30} decoding="async" />
+              <BrandEmblem size={30} priority />
             </span>
             <span className="font-display text-xl font-extrabold text-navy tracking-tight">
               Docu<span className="text-primary">Sûr</span>
@@ -246,7 +257,13 @@ export function Header() {
             >
               <Clock className="w-4 h-4" aria-hidden="true" />
             </button>
+            <ContactCardButton />
             <ThemeToggle />
+            {PREMIUM_ENABLED && (
+              <Suspense fallback={null}>
+                <PremiumHeaderLink />
+              </Suspense>
+            )}
             <Link to="/outils" className="btn btn-md btn-primary hidden md:inline-flex">
               Ouvrir les outils
             </Link>

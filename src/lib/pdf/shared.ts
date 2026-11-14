@@ -6,6 +6,7 @@
 
 import type { PDFDocument, PDFFont, PDFPage, PDFPageDrawTextOptions } from 'pdf-lib';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { TECHNICAL_LIMITS, type PlanLimits } from '@/lib/premium/plans';
 
 // ───────────────────────── Fichiers ─────────────────────────
 
@@ -39,19 +40,27 @@ export function sniffImageType(bytes: Uint8Array): 'png' | 'jpeg' | 'other' {
   return 'other';
 }
 
-/** Au-delà, le traitement dans l'onglet sature la mémoire du navigateur. */
-export const MAX_FILE_BYTES = 300 * 1024 * 1024;
-export const MAX_TOTAL_BYTES = 600 * 1024 * 1024;
+/**
+ * Au-delà, le traitement dans l'onglet sature la mémoire du navigateur.
+ * Ces limites techniques ont une source unique : `TECHNICAL_LIMITS`
+ * (lib/premium/plans.ts). Les plafonds de l'offre gratuite, plus bas, sont
+ * contrôlés à part (lib/premium/limits.ts).
+ */
+export const MAX_FILE_BYTES = TECHNICAL_LIMITS.maxFileBytes;
+export const MAX_TOTAL_BYTES = TECHNICAL_LIMITS.maxTotalBytes;
 
-/** Message d'erreur si les fichiers dépassent les plafonds, sinon `null`. */
-export function checkFileSizes(files: { name: string; size: number }[]): string | null {
-  const tooBig = files.find((f) => f.size > MAX_FILE_BYTES);
+/** Message d'erreur si les fichiers dépassent les limites techniques, sinon `null`. */
+export function checkFileSizes(
+  files: { name: string; size: number }[],
+  limits: Pick<PlanLimits, 'maxFileBytes' | 'maxTotalBytes'> = TECHNICAL_LIMITS,
+): string | null {
+  const tooBig = files.find((f) => f.size > limits.maxFileBytes);
   if (tooBig) {
-    return `« ${tooBig.name} » pèse ${formatBytes(tooBig.size)}. La limite est de ${formatBytes(MAX_FILE_BYTES)} par fichier : au-delà, le navigateur manque de mémoire. Divisez le document avant de le traiter.`;
+    return `« ${tooBig.name} » pèse ${formatBytes(tooBig.size)}. La limite est de ${formatBytes(limits.maxFileBytes)} par fichier : au-delà, le navigateur manque de mémoire. Divisez le document avant de le traiter.`;
   }
   const total = files.reduce((sum, f) => sum + f.size, 0);
-  if (total > MAX_TOTAL_BYTES) {
-    return `Les fichiers sélectionnés pèsent ${formatBytes(total)} au total. La limite est de ${formatBytes(MAX_TOTAL_BYTES)} : traitez-les en plusieurs fois.`;
+  if (total > limits.maxTotalBytes) {
+    return `Les fichiers sélectionnés pèsent ${formatBytes(total)} au total. La limite est de ${formatBytes(limits.maxTotalBytes)} : traitez-les en plusieurs fois.`;
   }
   return null;
 }

@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/docusur/ErrorBoundary";
 import { Layout } from "@/components/docusur/Layout";
+import { isPremiumEnabled } from "@/lib/premium/plans";
 import Index from "./pages/Index";
 
 // L'accueil est chargé d'emblée ; les autres pages le sont à la demande,
@@ -15,7 +16,12 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const CgvPage = lazy(() => import("./pages/CgvPage"));
 const MentionsLegalesPage = lazy(() => import("./pages/MentionsLegalesPage"));
 const PolitiqueConfidentialitePage = lazy(() => import("./pages/PolitiqueConfidentialitePage"));
-const TarifsPage = lazy(() => import("./pages/TarifsPage"));
+// Offre Premium (VITE_PREMIUM_ENABLED) : drapeau absent, la page Tarifs est
+// celle d'origine et les routes /premium n'existent pas (page 404 habituelle).
+const PREMIUM_ENABLED = isPremiumEnabled();
+const TarifsPage = lazy(() => (PREMIUM_ENABLED ? import("./pages/TarifsPremiumPage") : import("./pages/TarifsPage")));
+const PremiumPage = lazy(() => import("./pages/PremiumPage"));
+const PremiumActivationPage = lazy(() => import("./pages/PremiumActivationPage"));
 const LicencesPage = lazy(() => import("./pages/LicencesPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -33,6 +39,8 @@ const App = () => (
                 <Route path="outils" element={<ToolsPage />} />
                 <Route path="outils/:id" element={<ToolPage />} />
                 <Route path="tarifs" element={<TarifsPage />} />
+                {PREMIUM_ENABLED && <Route path="premium" element={<PremiumPage />} />}
+                {PREMIUM_ENABLED && <Route path="premium/activation" element={<PremiumActivationPage />} />}
                 <Route path="securite" element={<SecurityPage />} />
                 <Route path="a-propos" element={<AboutPage />} />
                 <Route path="cgv" element={<CgvPage />} />

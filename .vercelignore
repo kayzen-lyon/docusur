@@ -3,6 +3,7 @@ dist
 playwright.config.ts
 playwright-fixture.ts
 e2e
+api/_tests
 test-results
 playwright-report
 .claude

@@ -1,0 +1,140 @@
+/*
+ * Finitions visuelles : traits des icônes, profondeur des SVG, apparition des
+ * images, micro-interactions et carte de contact.
+ * Chargé après index.css (src/main.tsx). Toute animation s'arrête sous
+ * « réduire les animations ».
+ */
+
+/* ── Icônes vectorielles : un seul poids de trait sur tout le site ──
+   Les icônes Lucide arrivent en trait 2 et quelques coches en 3 : mêlées,
+   elles donnaient trois épaisseurs visibles. Règle optique : 1,75 aux tailles
+   courantes, plus épais aux petites tailles pour garder la même densité. */
+.lucide {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lucide.h-4,
+.lucide.w-4 {
+  stroke-width: 2;
+}
+.lucide.h-3,
+.lucide.w-3,
+.lucide.h-3\.5,
+.lucide.w-3\.5 {
+  stroke-width: 2.5;
+}
+
+/* ── Profondeur des visuels de marque : ombre portée douce, teintée ── */
+.svg-depth {
+  filter: drop-shadow(0 1px 1px hsl(213 45% 18% / 0.08)) drop-shadow(0 6px 12px hsl(213 45% 18% / 0.1));
+}
+
+/* ── Apparition « blur-up » des images ── */
+.img-reveal {
+  transition:
+    filter 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.img-reveal[data-state="loading"] {
+  filter: blur(14px) saturate(0.7);
+  opacity: 0.4;
+  transform: scale(1.03);
+}
+.img-reveal[data-state="loaded"] {
+  /* Léger relèvement de la saturation et du contraste : vignettes plus nettes. */
+  filter: saturate(1.04) contrast(1.02);
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Zoom progressif au survol dans un cadre qui ne bouge pas ── */
+.media-zoom {
+  overflow: hidden;
+  isolation: isolate;
+}
+.media-zoom > img,
+.media-zoom > picture > img,
+.media-zoom > canvas {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.media-zoom:hover > img,
+.media-zoom:hover > picture > img,
+.media-zoom:hover > canvas {
+  transform: scale(1.04);
+}
+
+/* ── Nombre d'or pour les cadres d'aperçu ── */
+.aspect-golden {
+  aspect-ratio: 1.618 / 1;
+}
+.aspect-golden-portrait {
+  aspect-ratio: 1 / 1.618;
+}
+
+/* ── Carte de contact numérique ── */
+.contact-card-enter {
+  animation: contact-card-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.qr-frame {
+  background-image: linear-gradient(145deg, #ffffff 0%, hsl(210 40% 98%) 100%);
+}
+.qr-frame img {
+  image-rendering: pixelated;
+}
+.qr-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: hsl(var(--primary));
+  border-style: solid;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.qr-corner--tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+.qr-corner--tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+.qr-corner--bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+.qr-corner--br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+@keyframes contact-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img-reveal,
+  .media-zoom > img,
+  .media-zoom > picture > img,
+  .media-zoom > canvas {
+    transition: none;
+  }
+  .img-reveal[data-state="loading"] {
+    filter: none;
+    transform: none;
+  }
+  .media-zoom:hover > img,
+  .media-zoom:hover > picture > img,
+  .media-zoom:hover > canvas {
+    transform: none;
+  }
+  .contact-card-enter {
+    animation: none;
+  }
+}
+
+/* Impression : pas de flou ni d'ombre sur papier. */
+@media print {
+  .img-reveal,
+  .svg-depth {
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

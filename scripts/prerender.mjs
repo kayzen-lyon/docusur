@@ -16,7 +16,9 @@
 // risque sur un dist/ existant.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DIST, NOT_FOUND_FILE, SHELL_FILE, allRoutes, notFoundRoute, renderPage, routeFile, tools } from './lib/seo-data.mjs';
+import {
+  DIST, NOT_FOUND_FILE, SHELL_FILE, allRoutes, notFoundRoute, privateRoutes, renderPage, routeFile, tools,
+} from './lib/seo-data.mjs';
 
 const shellPath = join(DIST, SHELL_FILE);
 if (!existsSync(shellPath)) {
@@ -37,4 +39,11 @@ const routes = allRoutes(tools);
 for (const route of routes) write(routeFile(route.path), renderPage(shell, route, tools));
 write(NOT_FOUND_FILE, renderPage(shell, notFoundRoute('/404'), tools));
 
-console.log(`Prérendu : ${routes.length} pages (${tools.length} outils) + ${NOT_FOUND_FILE}.`);
+// Espace Premium (offre activée seulement) : pages servies avec le statut 200
+// mais marquées `noindex`, absentes du sitemap. Sans ces fichiers, le retour
+// de paiement arriverait sur la page 404 du serveur.
+const privatePages = privateRoutes();
+for (const route of privatePages) write(routeFile(route.path), renderPage(shell, route, tools));
+
+const privateNote = privatePages.length ? ` + ${privatePages.length} pages Premium non indexées` : '';
+console.log(`Prérendu : ${routes.length} pages (${tools.length} outils) + ${NOT_FOUND_FILE}${privateNote}.`);

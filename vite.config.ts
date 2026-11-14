@@ -195,7 +195,7 @@ export default defineConfig({
         // chemin terminé par une extension (sitemap.xml, robots.txt, llms.txt…) ;
         // aucune route de l'application n'en porte.
         navigateFallbackDenylist: [
-          /^\/assets\//, /^\/tess/, /^\/fonts\//, /^\/\.well-known\//, /\/[^/]+\.[a-z0-9]+$/i,
+          /^\/api\//, /^\/assets\//, /^\/tess/, /^\/fonts\//, /^\/\.well-known\//, /\/[^/]+\.[a-z0-9]+$/i,
         ],
         runtimeCaching: [
           {

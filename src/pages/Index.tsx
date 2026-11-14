@@ -2,6 +2,7 @@ import { ArrowRight, Check, ChevronRight, Gauge, Heart, Mail, Search, Shield, Fi
 import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
 import { COMPANY, CONTACT_MAILTO } from "@/lib/site";
+import { PREMIUM_ONLY_TOOLS, isPremiumEnabled } from "@/lib/premium/plans";
 import { ToolCard } from "@/components/docusur/ToolCard";
 import { Faq } from "@/components/docusur/ui/Faq";
 import { Reveal } from "@/components/docusur/ui/Reveal";
@@ -17,6 +18,14 @@ import { POPULAR_TOOLS } from "@/components/docusur/sections/categories";
 import { HOME_FAQ } from "@/components/docusur/sections/faq-content";
 
 const HERO_PROOFS = ["Sans compte", "Sans téléversement", "Sans publicité"];
+
+// Offre Premium ouverte (VITE_PREMIUM_ENABLED) : « gratuit » reste vrai, mais
+// avec des plafonds, et un outil est réservé. Drapeau absent : textes d'origine.
+const PREMIUM_ENABLED = isPremiumEnabled();
+const HERO_BADGE = PREMIUM_ENABLED ? "Gratuit avec des plafonds, sans compte" : "Gratuit, sans inscription";
+const HERO_TOOLS = PREMIUM_ENABLED
+  ? `${tools.length} outils, dont ${tools.length - PREMIUM_ONLY_TOOLS.length} gratuits avec des plafonds`
+  : `${tools.length} outils gratuits`;
 
 const PILLARS = [
   {
@@ -54,7 +63,7 @@ const Index = () => {
           <div className="fade-up text-center lg:text-left">
             <div className="mb-7 flex flex-wrap justify-center gap-2 lg:justify-start">
               <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-navy shadow-e1">
-                <Zap className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Gratuit, sans inscription
+                <Zap className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {HERO_BADGE}
               </span>
               <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary/10 px-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-primary">
                 <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Conçu à {COMPANY.city} par {COMPANY.name}
@@ -65,7 +74,7 @@ const Index = () => {
             </h1>
             <p className="mx-auto mb-9 max-w-2xl text-lg leading-relaxed text-muted-foreground lg:mx-0">
               PDF, images, Word, Excel, PowerPoint : fusionnez, convertissez, compressez, numérisez et protégez vos
-              fichiers avec {tools.length} outils gratuits. Tout se passe dans votre navigateur, sans compte ni
+              fichiers avec {HERO_TOOLS}. Tout se passe dans votre navigateur, sans compte ni
               téléversement.
             </p>
             <div className="flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">

@@ -17,7 +17,7 @@
 
 ## Pages
 
-- [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : Près de 70 outils gratuits pour vos PDF, images et documents Word, Excel, PowerPoint : fusionner, convertir, compresser, numériser, protéger. Tout se passe dans votre navigateur, sans compte ni téléversement.
+- [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : 75 outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
 - [Tous les outils DocuSûr](https://docusur.kayzen-lyon.com/outils) : Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils de DocuSûr pour PDF, images et documents Office, exécutés dans votre navigateur.
 - [Sécurité : vos fichiers ne quittent pas votre appareil](https://docusur.kayzen-lyon.com/securite) : Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.
 - [Tarifs : gratuit, sans compte](https://docusur.kayzen-lyon.com/tarifs) : DocuSûr est gratuit et sans inscription. Aucun paiement n'est proposé sur le site.

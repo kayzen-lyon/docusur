@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
   ChevronLeft, ChevronRight, Download, FolderOpen, Highlighter, Loader2, Minus, Plus, Redo2, Square, Trash2, Type,
@@ -6,6 +6,9 @@ import {
 } from "lucide-react";
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import { checkFileSizes, loadPdfLib } from "@/lib/pdf/shared";
+import { usePremium } from "@/hooks/use-premium";
+import { planBlockFor, type PlanBlock } from "@/lib/premium/limits";
+import { UpgradeNotice } from "./premium/UpgradeNotice";
 import {
   MAX_TEXT_SIZE, MIN_TEXT_SIZE, commit, createHistory, hexToRgb01, moveItemBy, moveItemTo, redo, replacePresent,
   resizeItemTo, toPdfRect, toPdfTextOrigin, undo, withTextSize,
@@ -76,6 +79,12 @@ export function PdfEditor({ onUsed }: PdfEditorProps) {
   const [exporting, setExporting] = useState(false);
   const [result, setResult] = useState<Blob | null>(null);
   const [error, setError] = useState("");
+  const [planBlock, setPlanBlock] = useState<PlanBlock | null>(null);
+  const premiumState = usePremium();
+  const planState = useMemo(
+    () => ({ enabled: premiumState.enabled, premium: premiumState.premium || premiumState.loading }),
+    [premiumState.enabled, premiumState.premium, premiumState.loading],
+  );
   const [announcement, setAnnouncement] = useState("");
   const [overlayWidth, setOverlayWidth] = useState(0);
   const [dropping, setDropping] = useState(false);
@@ -134,9 +143,17 @@ export function PdfEditor({ onUsed }: PdfEditorProps) {
       setError(`« ${candidate.name} » n'est pas un PDF. Cet éditeur ouvre uniquement les fichiers PDF.`);
       return;
     }
+    setPlanBlock(null);
     const sizeError = checkFileSizes([candidate]);
     if (sizeError) {
       setError(sizeError);
+      return;
+    }
+    // Plafond de l'offre gratuite (toujours `null` si l'offre est désactivée).
+    const block = planBlockFor("editeur-pdf", [candidate], planState);
+    if (block) {
+      setError("");
+      setPlanBlock(block);
       return;
     }
     const token = ++loadToken.current;
@@ -168,7 +185,7 @@ export function PdfEditor({ onUsed }: PdfEditorProps) {
     } finally {
       if (token === loadToken.current) setLoading(false);
     }
-  }, [disposeDocument]);
+  }, [disposeDocument, planState]);
 
   // Dessin de la page courante, à la demande, avec un petit cache.
   useEffect(() => {
@@ -453,7 +470,9 @@ export function PdfEditor({ onUsed }: PdfEditorProps) {
     }
   };
 
-  const errorBox = error && (
+  const errorBox = planBlock ? (
+    <UpgradeNotice block={planBlock} emphasized />
+  ) : error && (
     <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>
   );
 

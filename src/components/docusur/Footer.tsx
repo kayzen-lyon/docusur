@@ -3,14 +3,19 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { ShareButtons } from "./ShareButtons";
 import { tools } from "@/constants/tools";
 import { COMPANY, HOST } from "@/lib/site";
+import { isPremiumEnabled } from "@/lib/premium/plans";
 import { ThemeSwitch } from "./ThemeToggle";
 import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
 import { BackToTop } from "./ui/BackToTop";
+import { BrandEmblem } from "./ui/BrandEmblem";
 
 const FOOTER_LINK =
   "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white md:min-h-0 md:py-1.5";
 const COLUMN_TITLE = "mb-3 font-display text-xs font-bold uppercase tracking-[0.12em] text-white md:mb-4";
 const BADGE_LABEL = "text-[10px] uppercase tracking-[0.12em] font-display font-bold text-gold-bright mb-1";
+
+// Offre Premium ouverte : lien vers l'espace Premium et intitulé « CGU et CGV ».
+const PREMIUM_ENABLED = isPremiumEnabled();
 
 const FACTS = [
   { label: "Traitement", value: "100 % local" },
@@ -29,7 +34,7 @@ export function Footer() {
             <div className="md:col-span-2 lg:col-span-1">
               <Link to="/" className="mb-5 inline-flex items-center gap-2.5 rounded-xl" aria-label="DocuSûr — accueil">
                 <span className="w-10 h-10 bg-white rounded-xl flex items-center justify-center">
-                  <img src="/brand/embleme-96.webp" alt="" width={30} height={30} loading="lazy" decoding="async" />
+                  <BrandEmblem size={30} />
                 </span>
                 <span className="font-display text-xl font-extrabold tracking-tight text-white">DocuSûr</span>
               </Link>
@@ -99,6 +104,7 @@ export function Footer() {
               <ul className="text-sm">
                 <li><Link to="/outils" className={FOOTER_LINK}>Tous les outils</Link></li>
                 <li><Link to="/tarifs" className={FOOTER_LINK}>Tarifs</Link></li>
+                {PREMIUM_ENABLED && <li><Link to="/premium" className={FOOTER_LINK}>Espace Premium</Link></li>}
                 <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>
                 <li><Link to="/a-propos" className={FOOTER_LINK}>À propos</Link></li>
                 <li><a href={`mailto:${COMPANY.email}`} className={FOOTER_LINK}>Nous écrire</a></li>
@@ -109,7 +115,7 @@ export function Footer() {
               <h2 className={COLUMN_TITLE}>Légal</h2>
               <ul className="text-sm">
                 <li><Link to="/mentions-legales" className={FOOTER_LINK}>Mentions légales</Link></li>
-                <li><Link to="/cgv" className={FOOTER_LINK}>CGU</Link></li>
+                <li><Link to="/cgv" className={FOOTER_LINK}>{PREMIUM_ENABLED ? "CGU et CGV" : "CGU"}</Link></li>
                 <li><Link to="/politique-de-confidentialite" className={FOOTER_LINK}>Politique de confidentialité</Link></li>
                 <li><Link to="/licences" className={FOOTER_LINK}>Licences open source</Link></li>
               </ul>

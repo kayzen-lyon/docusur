@@ -3,9 +3,10 @@
 // Chaque phrase découle de la configuration ou des plafonds de shared.ts :
 // rien n'est affirmé qui ne soit vérifiable dans le code.
 
-import { MAX_FILE_BYTES, MAX_TOTAL_BYTES, checkFileSizes } from '@/lib/pdf/shared';
+import { checkFileSizes } from '@/lib/pdf/shared';
 import { formatFileSize } from '@/lib/pdf/download';
 import type { ToolConfig, ToolOption } from '@/lib/pdf/types';
+import { TECHNICAL_LIMITS, type PlanLimits } from '@/lib/premium/plans';
 import { formatAcceptList, maxFilesOf } from './file-intake';
 import { isOptionVisible, isPersistableOption, type OptionValues } from './option-persistence';
 
@@ -49,21 +50,35 @@ export function getDisabledReason(
   return missing ? missingOptionMessage(missing) : null;
 }
 
-/** « 1 fichier », « de 2 à 20 fichiers », « jusqu'à 50 fichiers ». */
-export function describeFileCount(config: ToolConfig): string {
+/**
+ * « 1 fichier », « de 2 à 20 fichiers », « jusqu'à 50 fichiers ».
+ * `planMax` : plafond de l'offre en cours (10 fichiers en gratuit), qui
+ * s'ajoute à celui de l'outil.
+ */
+export function describeFileCount(config: ToolConfig, planMax: number = TECHNICAL_LIMITS.maxFilesPerTask): string {
   if (!config.multiple) return '1 fichier';
   const min = Math.max(1, config.minFiles ?? 1);
-  const max = maxFilesOf(config);
+  const max = Math.max(min, Math.min(maxFilesOf(config), planMax));
   if (min === max) return `${max} fichiers`;
   return min > 1 ? `de ${min} à ${max} fichiers` : `jusqu'à ${max} fichiers`;
 }
 
-export function limitsSentence(): string {
-  return `${formatFileSize(MAX_FILE_BYTES)} par fichier et ${formatFileSize(MAX_TOTAL_BYTES)} au total`;
+/** Plafonds de taille de l'offre en cours ; par défaut, les limites techniques. */
+export function limitsSentence(limits: PlanLimits = TECHNICAL_LIMITS): string {
+  return `${formatFileSize(limits.maxFileBytes)} par fichier et ${formatFileSize(limits.maxTotalBytes)} au total`;
 }
 
+/** Offre en cours pour les textes d'aide. Absent : offre désactivée, limites techniques seules. */
+export interface HelpPlan {
+  limits: PlanLimits;
+  /** Vrai quand ce sont les plafonds de l'offre gratuite qui s'appliquent. */
+  free: boolean;
+}
+
+const TECHNICAL_PLAN: HelpPlan = { limits: TECHNICAL_LIMITS, free: false };
+
 /** Étapes d'utilisation, dans l'ordre. */
-export function buildHowItWorks(config: ToolConfig): string[] {
+export function buildHowItWorks(config: ToolConfig, plan: HelpPlan = TECHNICAL_PLAN): string[] {
   const steps: string[] = [];
   const options = config.options ?? [];
   if (config.noInput) {
@@ -72,7 +87,7 @@ export function buildHowItWorks(config: ToolConfig): string[] {
     const formats = formatAcceptList(config.accept);
     steps.push(
       config.multiple
-        ? `Ajoutez vos fichiers (${describeFileCount(config)} ; ${formats}) : dépôt, sélection ou collage depuis le presse-papiers. Réordonnez-les si besoin.`
+        ? `Ajoutez vos fichiers (${describeFileCount(config, plan.limits.maxFilesPerTask)} ; ${formats}) : dépôt, sélection ou collage depuis le presse-papiers. Réordonnez-les si besoin.`
         : `Ajoutez votre fichier (${formats}) : dépôt, sélection ou collage depuis le presse-papiers.`,
     );
     if (options.length > 0) steps.push(`Réglez les options : ${options.map((option) => option.label).join(', ')}.`);
@@ -87,7 +102,12 @@ export interface FaqEntry {
   answer: string;
 }
 
-export function buildFaq(config: ToolConfig): FaqEntry[] {
+function sizeAnswer(plan: HelpPlan): string {
+  if (!plan.free) return `${limitsSentence(plan.limits)}. Au-delà, le navigateur manque de mémoire.`;
+  return `Avec l'offre gratuite : ${limitsSentence(plan.limits)}. Avec Premium : ${limitsSentence(TECHNICAL_LIMITS)} ; au-delà, le navigateur manque de mémoire.`;
+}
+
+export function buildFaq(config: ToolConfig, plan: HelpPlan = TECHNICAL_PLAN): FaqEntry[] {
   const faq: FaqEntry[] = [];
   if (!config.noInput) {
     const formats = formatAcceptList(config.accept);
@@ -101,12 +121,12 @@ export function buildFaq(config: ToolConfig): FaqEntry[] {
     faq.push({
       question: 'Puis-je traiter plusieurs fichiers à la fois ?',
       answer: config.multiple
-        ? `Oui : ${describeFileCount(config)}. Ils sont transmis à l'outil dans l'ordre de la liste, que vous pouvez modifier.`
+        ? `Oui : ${describeFileCount(config, plan.limits.maxFilesPerTask)}. Ils sont transmis à l'outil dans l'ordre de la liste, que vous pouvez modifier.`
         : 'Non, cet outil traite un fichier à la fois.',
     });
     faq.push({
       question: 'Quelle est la taille maximale ?',
-      answer: `${limitsSentence()}. Au-delà, le navigateur manque de mémoire.`,
+      answer: sizeAnswer(plan),
     });
   }
   faq.push({

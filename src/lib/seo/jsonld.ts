@@ -4,7 +4,8 @@
  * des mentions légales ; aucune note, aucun avis, aucun chiffre d'usage.
  */
 import { COMPANY, SITE_URL, absoluteUrl } from "../site.ts";
-import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, toolMeta, toolPath } from "./routes.ts";
+import { PRICES } from "../premium/plans.ts";
+import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, isPaidTool, toolMeta, toolPath } from "./routes.ts";
 import type { ResolvedRoute, SeoTool } from "./routes.ts";
 
 export type JsonLdNode = Record<string, unknown>;
@@ -18,6 +19,15 @@ export const SEARCH_PARAM = "q";
 const BROWSER_REQUIREMENTS = "Navigateur récent avec JavaScript et WebAssembly activés";
 
 const FREE_OFFER: JsonLdNode = { "@type": "Offer", price: "0", priceCurrency: "EUR" };
+
+/**
+ * Prix déclaré pour un outil : « 0 », sauf pour un outil réservé à Premium
+ * quand l'offre est ouverte — on annonce alors le prix mensuel de plans.ts
+ * plutôt que de le dire gratuit.
+ */
+export function toolOfferPrice(tool: Pick<SeoTool, "id">): string {
+  return isPaidTool(tool) ? String(PRICES.monthly.amount) : "0";
+}
 
 export function organizationNode(): JsonLdNode {
   return {
@@ -92,8 +102,8 @@ export function toolNode(tool: SeoTool): JsonLdNode {
     operatingSystem: "Web",
     browserRequirements: BROWSER_REQUIREMENTS,
     inLanguage: "fr-FR",
-    isAccessibleForFree: true,
-    offers: FREE_OFFER,
+    isAccessibleForFree: !isPaidTool(tool),
+    offers: isPaidTool(tool) ? { "@type": "Offer", price: toolOfferPrice(tool), priceCurrency: "EUR" } : FREE_OFFER,
     isPartOf: { "@id": WEBSITE_ID },
     publisher: { "@id": ORGANIZATION_ID },
   };

@@ -12,7 +12,7 @@
  * fichiers, les tests de ce dossier vérifient le rendu.
  */
 import { serializeJsonLd, structuredDataFor } from "./jsonld.ts";
-import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, groupByCategory, toolPath } from "./routes.ts";
+import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, groupByCategory, toolPath, toolPricingSentence } from "./routes.ts";
 import type { ResolvedRoute, SeoTool } from "./routes.ts";
 
 export const JSONLD_MARKER = 'data-seo="jsonld"';
@@ -92,7 +92,7 @@ function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
       const tool = route.tool;
       if (!tool) return "";
       const related = tools.filter((other) => other.category === tool.category && other.id !== tool.id);
-      const intro = "<p>Le traitement a lieu dans votre navigateur : le fichier n'est pas téléversé. Gratuit, sans compte.</p>";
+      const intro = `<p>Le traitement a lieu dans votre navigateur : le fichier n'est pas téléversé. ${escapeHtml(toolPricingSentence(tool))}</p>`;
       const suggestions = related.length
         ? `<h2>Outils de la même catégorie (${escapeHtml(tool.category)})</h2><ul>${toolItems(related)}</ul>`
         : "";

@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   DIST, FALLBACK_MARKER, JSONLD_MARKER, NOT_FOUND_FILE, SHELL_FILE, SITE_URL,
-  allRoutes, routeFile, tools,
+  allRoutes, privateRoutes, routeFile, seoPremiumEnabled, toolOfferPrice, tools,
 } from './lib/seo-data.mjs';
 
 const errors = [];
@@ -64,7 +64,8 @@ for (const route of routes) {
     fail(`${file} : JSON-LD absent ou vide`);
   } else if (route.kind === 'tool') {
     const app = jsonLd['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
-    if (!app || app.url !== route.url || app.offers?.price !== '0') fail(`${file} : SoftwareApplication incorrect`);
+    // « 0 », sauf pour un outil réservé à Premium quand l'offre est ouverte.
+    if (!app || app.url !== route.url || app.offers?.price !== toolOfferPrice(route.tool)) fail(`${file} : SoftwareApplication incorrect`);
     if (!jsonLd['@graph'].some((node) => node['@type'] === 'BreadcrumbList')) fail(`${file} : fil d'Ariane absent`);
   }
 
@@ -78,6 +79,24 @@ if (notFound !== null) {
   if (!notFound.includes('<meta name="robots" content="noindex, follow" />')) fail(`${NOT_FOUND_FILE} : doit porter noindex`);
   if (notFound.includes('application/ld+json')) fail(`${NOT_FOUND_FILE} : ne doit pas porter de JSON-LD`);
   if (!/<script type="module"[^>]+src="\/assets\//.test(notFound)) fail(`${NOT_FOUND_FILE} : doit démarrer l'application`);
+}
+
+// Espace Premium : pages présentes et non indexables si l'offre est ouverte,
+// absentes sinon (l'adresse doit alors rester une page introuvable).
+const privatePages = privateRoutes();
+for (const route of privatePages) {
+  const file = routeFile(route.path);
+  const html = read(file);
+  if (html === null) continue;
+  if (!html.includes('<meta name="robots" content="noindex, follow" />')) fail(`${file} : doit porter noindex`);
+  if (html.includes('application/ld+json')) fail(`${file} : ne doit pas porter de JSON-LD`);
+  if (!html.includes(`<title>${escapeHtml(route.title)}</title>`)) fail(`${file} : titre attendu absent (${route.title})`);
+  if (!/<script type="module"[^>]+src="\/assets\//.test(html)) fail(`${file} : doit démarrer l'application`);
+}
+if (!seoPremiumEnabled()) {
+  for (const file of ['premium/index.html', 'premium/activation/index.html']) {
+    if (existsSync(join(DIST, file))) fail(`${file} : présent alors que l'offre Premium est désactivée (reconstruisez dist/)`);
+  }
 }
 
 // Coquille du service worker : #root vide, non indexable, et bien précachée.

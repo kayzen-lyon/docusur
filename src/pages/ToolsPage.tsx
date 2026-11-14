@@ -162,7 +162,7 @@ const ToolsPage = () => {
             )}
           </div>
 
-          <div role="group" aria-label="Filtrer par catégorie" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
+          <div role="group" aria-label="Filtrer par catégorie" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
             {[ALL, ...CATEGORIES].map((category) => {
               const active = activeCategory === category;
               const count = category === ALL ? matches.length : counts[category] ?? 0;

@@ -1,5 +1,10 @@
 node_modules
 dist
+
+# Secrets locaux : seul le modèle sans valeur est versionné.
+.env
+.env.*
+!.env.example
 .vercel
 .claude
 scripts/fixtures

@@ -65,3 +65,18 @@ export const REGISTRAR = {
 } as const;
 
 export const CONTACT_MAILTO = `mailto:${COMPANY.email}`;
+
+/** Médiateur de la consommation auquel l'éditeur a adhéré (art. L. 612-1 du code de la consommation). */
+export interface Mediator {
+  name: string;
+  address: string;
+  website: string;
+}
+
+/**
+ * À RENSEIGNER AVANT D'OUVRIR LA VENTE. Tant que cette constante vaut `null`,
+ * le paragraphe « médiation de la consommation » des conditions de vente
+ * n'est pas affiché : aucune coordonnée n'est inventée. Vendre à des
+ * consommateurs sans médiateur désigné expose à une amende administrative.
+ */
+export const MEDIATOR = null as Mediator | null;

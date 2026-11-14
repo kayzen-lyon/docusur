@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { categoryStyle } from "@/lib/ux/category-style";
+import { isPremiumEnabled, isPremiumOnlyTool } from "@/lib/premium/plans";
+import { PremiumBadge } from "./premium/PremiumBadge";
 import { FavoriteButton } from "./tool/FavoriteButton";
 
 interface ToolCardProps {
@@ -17,6 +19,8 @@ interface ToolCardProps {
 
 export function ToolCard({ id, name, description, icon: Icon, color, category, showFavorite = true }: ToolCardProps) {
   const style = category ? categoryStyle(category) : null;
+  // Pastille « Premium » : seulement si l'offre est ouverte et l'outil réservé.
+  const premiumOnly = isPremiumEnabled() && isPremiumOnlyTool(id);
 
   return (
     <div className="group relative h-full">
@@ -35,6 +39,11 @@ export function ToolCard({ id, name, description, icon: Icon, color, category, s
           <span className="block font-display text-sm font-bold leading-snug text-navy transition-colors group-hover:text-primary">
             {name}
           </span>
+          {premiumOnly && (
+            <span className="block">
+              <PremiumBadge srLabel="Outil réservé à l'offre Premium" />
+            </span>
+          )}
           <span className="block text-xs leading-relaxed text-muted-foreground line-clamp-2">{description}</span>
         </span>
         {style && category && (

@@ -176,13 +176,17 @@ async function main() {
   const full = await sharp(cutout.data, raw).extract(boxes.full).png().toBuffer();
 
   // Logos détourés : WebP pour le site, PNG pour les usages hors site.
+  // AVIF en premier choix (≈ 30 % plus léger), WebP en repli : <picture> choisit.
   for (const width of [1200, 600, 300]) {
-    await sharp(full).resize({ width }).webp({ quality: 92, alphaQuality: 100 }).toFile(join(brand, `logo-docusur-${width}.webp`));
+    const resized = sharp(full).resize({ width });
+    await resized.clone().webp({ quality: 92, alphaQuality: 100 }).toFile(join(brand, `logo-docusur-${width}.webp`));
+    await resized.clone().avif({ quality: 70, effort: 6 }).toFile(join(brand, `logo-docusur-${width}.avif`));
   }
   await sharp(full).resize({ width: 1200 }).png().toFile(join(brand, 'logo-docusur.png'));
-  for (const size of [512, 192, 96, 48]) {
+  for (const size of [512, 192, 144, 96, 64, 48]) {
     const square = await onSquare(emblem, size, { fill: 1 });
     await sharp(square).webp({ quality: 92, alphaQuality: 100 }).toFile(join(brand, `embleme-${size}.webp`));
+    await sharp(square).avif({ quality: 72, effort: 6 }).toFile(join(brand, `embleme-${size}.avif`));
   }
   writeFileSync(join(brand, 'embleme.png'), await onSquare(emblem, 512, { fill: 1 }));
   // Logo sur fond blanc, pour les annuaires et profils qui refusent la transparence.

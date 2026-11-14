@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/polish.css";
 import { purgeExpired } from "./lib/session-history";
 
 // L'historique récent est annoncé comme conservé une heure : la purge doit
@@ -8,5 +9,12 @@ import { purgeExpired } from "./lib/session-history";
 // Un navigateur sans IndexedDB (navigation privée stricte) ne doit pas
 // empêcher l'application de démarrer.
 purgeExpired().catch(() => undefined);
+
+// Filet de sécurité : une promesse rejetée hors de React (moteur wasm, canvas,
+// worker) est journalisée au lieu de disparaître en silence. L'interface
+// affiche déjà ses propres messages d'erreur pour chaque traitement.
+window.addEventListener("unhandledrejection", (event) => {
+  console.error("Promesse rejetée non interceptée :", event.reason);
+});
 
 createRoot(document.getElementById("root")!).render(<App />);

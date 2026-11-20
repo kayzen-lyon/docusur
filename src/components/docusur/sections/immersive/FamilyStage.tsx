@@ -9,8 +9,14 @@ import { tools } from "@/constants/tools";
 import { SITE_URL } from "@/lib/site";
 import { SectionHeading } from "@/components/docusur/ui/SectionHeading";
 import { TOOL_CATEGORIES } from "@/components/docusur/sections/categories";
-import { FAMILY_SHOTS } from "./captures";
 import "./immersive.css";
+
+/* Catalogue filtré par famille, dans l'ordre des familles de constants/tools.ts
+   (captures prises sur le site en ligne par `node scripts/capture-site.mjs`). */
+const shots = import.meta.glob("@/assets/captures/familles/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const FAMILY_SHOTS = Object.keys(shots)
+  .sort()
+  .map((file) => shots[file]);
 
 const SHOWN_PER_CATEGORY = 4;
 const HOST = SITE_URL.replace("https://", "");

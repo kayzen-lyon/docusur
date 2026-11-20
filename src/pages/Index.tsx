@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { ArrowRight, Check, ChevronRight, Gauge, Heart, Mail, Search, Shield, FileCheck, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
@@ -15,8 +16,13 @@ import { HowItWorks } from "@/components/docusur/sections/HowItWorks";
 import { StatBand } from "@/components/docusur/sections/StatBand";
 import { POPULAR_TOOLS } from "@/components/docusur/sections/categories";
 import { HOME_FAQ } from "@/components/docusur/sections/faq-content";
-import { FamilyStage } from "@/components/docusur/sections/immersive/FamilyStage";
 import { HeroWall } from "@/components/docusur/sections/immersive/HeroWall";
+
+// Sous la ligne de flottaison : chargée à part pour ne pas alourdir le script
+// de démarrage (budget de scripts/check-bundle.mjs).
+const FamilyStage = lazy(() =>
+  import("@/components/docusur/sections/immersive/FamilyStage").then((module) => ({ default: module.FamilyStage })),
+);
 
 const HERO_PROOFS = ["Sans compte", "Sans téléversement", "Sans publicité"];
 
@@ -136,7 +142,10 @@ const Index = () => {
         </ul>
       </section>
 
-      <FamilyStage />
+      {/* La hauteur réservée évite un saut de page à l'arrivée de la section. */}
+      <Suspense fallback={<div className="ap-apps min-h-[60rem]" aria-hidden="true" />}>
+        <FamilyStage />
+      </Suspense>
 
       <HowItWorks />
 

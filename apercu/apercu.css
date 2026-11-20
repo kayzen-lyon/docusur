@@ -1,0 +1,125 @@
+/* Styles de l'aperçu immersif — préfixe « ap- », repris de kayzen-lyon.com.
+   Couleurs : uniquement les jetons de src/index.css, donc le thème clair par
+   défaut ET le thème sombre de l'interrupteur fonctionnent sans rien
+   redéfinir. Aucun dégradé, aucun halo, aucun effet verre. */
+
+/* ── Règle « aplats seulement », appliquée à l'aperçu ──────────────────
+   Le site actuel contient des dégradés (halo du héros et de l'illustration,
+   reflets des bandeaux navy, fondu des sections alternées), un en-tête
+   translucide flouté et une lueur sous le bouton principal. Ils sont
+   neutralisés ICI seulement, pour montrer le résultat ; le site n'est pas
+   modifié. */
+.dv-apercu .band-navy::before{display:none}
+.dv-apercu .surface-sunken{background-image:none}
+.dv-apercu [class*="radial-gradient"]{background-image:none}
+.dv-apercu .site-header{background-color:hsl(var(--background));-webkit-backdrop-filter:none;backdrop-filter:none}
+.dv-apercu .btn-primary:hover,.dv-apercu .btn-primary:focus-visible{box-shadow:0 0 0 4px hsl(var(--background))}
+.dv-apercu .btn-primary:hover:not(:focus-visible){box-shadow:none}
+
+.ap-hero,.ap-apps,.ap-reel{
+  --ap-bg:hsl(var(--background)); --ap-ink:hsl(var(--navy)); --ap-text:hsl(var(--foreground));
+  --ap-muted:hsl(var(--muted-foreground)); --ap-line:hsl(var(--border)); --ap-card:hsl(var(--card));
+  --ap-sunken:hsl(var(--surface-sunken)); --ap-brick:hsl(var(--primary)); --ap-deep:hsl(var(--navy-deep));
+  --ap-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.ap-wrap{width:min(80rem,100% - 2rem);margin-inline:auto}
+@media (min-width:768px){.ap-wrap{width:min(80rem,100% - 3rem)}}
+.ap-link{justify-self:start;display:inline-flex;align-items:center;min-height:2.75rem;font-family:Outfit,system-ui,sans-serif;font-size:.875rem;font-weight:700;color:var(--ap-brick);text-decoration:underline;text-underline-offset:4px}
+
+/* ── Héros : texte à gauche, mur en perspective à droite, coupé en biais ── */
+.ap-hero{position:relative;min-height:calc(100svh - var(--header-h));display:grid;align-items:center;overflow:hidden;background:var(--ap-bg)}
+.ap-hero-wall{position:absolute;inset:0 0 0 50%;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);background:var(--ap-deep);overflow:hidden}
+.ap-hero-wall-inner{position:absolute;inset:-12% 0;animation:ap-fade .8s ease both}
+@keyframes ap-fade{from{opacity:0}}
+.m3d-stage{position:absolute;left:50%;top:50%;width:2300px;height:2300px;translate:-50% -50%}
+.m3d-grid{display:grid;gap:26px;width:100%;height:100%;transform:rotateX(55deg) rotateZ(-45deg);transform-style:preserve-3d;transform-origin:center}
+.m3d-col{display:flex;flex-direction:column;gap:26px;animation:ap-drift 14s ease-in-out infinite alternate}
+.m3d-col:nth-child(even){animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes ap-drift{from{transform:translateY(-70px)}to{transform:translateY(70px)}}
+.m3d-col img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;border:1px solid rgb(255 255 255 / .14)}
+.ap-hero-copy{position:relative;width:min(80rem,100% - 2rem);margin-inline:auto;padding-block:3rem}
+@media (min-width:1024px){
+  .ap-hero-copy{width:min(80rem,100% - 3rem)}
+  .ap-hero-copy>*{max-width:min(38rem,46%)}
+}
+
+/* ── Illustration du héros, replacée sous « Comment ça marche » ── */
+.ap-illu{width:min(520px,100% - 3rem);margin:0 auto;padding-bottom:var(--section-y)}
+
+/* ── Cadre de navigateur (captures entières) ── */
+.ap-browser{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:var(--ap-sunken);border-bottom:1px solid var(--ap-line)}
+.ap-browser i{width:9px;height:9px;border-radius:50%;background:var(--ap-line)}
+.ap-browser span{margin-left:10px;font:500 .7rem var(--ap-mono);color:var(--ap-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-kind{display:flex;align-items:center;gap:.5rem;font-family:Outfit,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ap-muted);margin:0}
+
+/* ── Familles : scène fixe + liste qui défile ── */
+.ap-apps{background:var(--ap-sunken);border-block:1px solid var(--ap-line);padding-block:var(--section-y)}
+.ap-apps-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(2rem,4vw,4.5rem);align-items:start;margin-top:3rem}
+.ap-stage{position:sticky;top:calc(var(--header-h) + 1.5rem);display:grid;gap:.9rem}
+.ap-stage-frame{border:1px solid var(--ap-line);border-radius:1.25rem;overflow:hidden;background:var(--ap-card)}
+.ap-stage-media{aspect-ratio:16/9;background:var(--ap-card)}
+.ap-stage-media img{display:block;width:100%;height:100%;animation:ap-in .45s ease both}
+@keyframes ap-in{from{opacity:0;transform:scale(1.015)}}
+.ap-stage-foot{margin:0;font:500 .8rem var(--ap-mono);color:var(--ap-muted)}
+.ap-stage-foot b{color:var(--ap-brick);font-size:1rem}
+.ap-apps-list{list-style:none;margin:0;padding:4vh 0 14vh;display:grid;gap:0}
+.ap-app{padding:2rem 0 2rem 1.5rem;border-left:3px solid var(--ap-line);display:grid;gap:.7rem;opacity:.45;transition:opacity .35s ease,border-color .35s ease}
+.ap-app.on,.ap-app:focus-within{opacity:1}
+.ap-app.on{border-left-color:var(--ap-brick)}
+.ap-app h3{font-size:clamp(1.9rem,3.3vw,3rem);letter-spacing:-.04em;line-height:1;margin:0}
+.ap-app-desc{color:var(--ap-muted);margin:0;max-width:44ch}
+.ap-app-tools{list-style:none;margin:0 -.5rem;padding:0}
+.ap-app-thumb{display:none}
+.ap-all{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;overflow:hidden;border-radius:1rem;padding:1.75rem;margin-top:1rem}
+
+/* ── Défilement d'outils : deux rangées en sens opposés ── */
+.ap-reel{overflow:hidden;background:var(--ap-bg);padding-bottom:var(--section-y)}
+.ap-reel-row{overflow:hidden;padding-block:.6rem}
+.ap-reel-track{display:flex;gap:1.25rem;width:max-content;list-style:none;margin:0;padding:0;animation:ap-reel 70s linear infinite}
+.ap-reel-row--back .ap-reel-track{animation-direction:reverse}
+.ap-reel-row:hover .ap-reel-track,.ap-reel-row:focus-within .ap-reel-track{animation-play-state:paused}
+@keyframes ap-reel{to{transform:translateX(calc(-50% - .625rem))}}
+.ap-reel-card{flex:none;width:min(24rem,78vw);border-radius:1.25rem;overflow:hidden;border:1px solid var(--ap-line);background:var(--ap-card);transition:border-color .3s ease,transform .3s ease}
+.ap-reel-card:hover{border-color:var(--ap-brick);transform:translateY(-4px)}
+.ap-reel-card a{display:block;text-decoration:none;color:inherit}
+.ap-reel-card a:focus-visible{outline-offset:-3px;box-shadow:none}
+.ap-reel-shot{aspect-ratio:16/9;border-bottom:1px solid var(--ap-line)}
+.ap-reel-shot img{display:block;width:100%;height:100%}
+.ap-reel-body{padding:.9rem 1.15rem 1.1rem;display:grid;gap:.2rem}
+.ap-reel-kind{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ap-brick)}
+.ap-reel-name{font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:-.02em;color:var(--ap-ink);margin:0}
+
+/* ── Pied de page : contact en très grand, puis le nom en filigrane ── */
+.ap-foot{background:hsl(var(--navy-deep));color:#fff;overflow:hidden}
+.ap-foot-contact{padding-block:3.5rem;border-bottom:1px solid rgb(255 255 255 / .1)}
+@media (min-width:768px){.ap-foot-contact{padding-block:5rem}}
+.ap-foot-eyebrow{margin:0 0 1rem;font-family:Outfit,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--gold-bright))}
+.ap-foot-mail{display:block;overflow-wrap:anywhere;font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:clamp(1.5rem,5.6vw,4.75rem);line-height:1;letter-spacing:-.03em;color:#fff;text-decoration:none;transition:color .25s ease}
+.ap-foot-mail:hover{color:hsl(var(--gold-bright))}
+.ap-foot-mail:focus-visible{outline-color:#fff;box-shadow:none}
+.ap-foot-lead{margin:1.25rem 0 0;max-width:36rem;color:rgb(255 255 255 / .75)}
+.ap-foot-mark{pointer-events:none;user-select:none}
+.ap-foot-mark p{margin:0 0 -4vw;text-align:center;white-space:nowrap;font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:22vw;line-height:.8;letter-spacing:-.05em;color:rgb(255 255 255 / .06)}
+
+/* ── Sous 1024 px : même bascule que la grille du site (lg) ── */
+@media (max-width:1023.98px){
+  /* Le titre d'abord : le mur passe sous le texte. */
+  .ap-hero{min-height:0;display:flex;flex-direction:column;align-items:stretch}
+  .ap-hero-wall{order:2;position:relative;inset:auto;height:36vh;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
+  .ap-hero-copy{padding-block:3rem 2rem}
+  .ap-apps-grid{grid-template-columns:1fr;margin-top:2.5rem}
+  .ap-stage{display:none}
+  .ap-apps-list{padding:0;gap:1rem}
+  .ap-app{opacity:1;border:1px solid var(--ap-line);border-radius:1.25rem;background:var(--ap-card);padding:0 0 1.25rem;overflow:hidden}
+  .ap-app.on{border-left-color:var(--ap-line)}
+  .ap-app>*:not(.ap-app-thumb){margin-inline:1.25rem}
+  .ap-app>.ap-app-tools{margin-inline:.75rem}
+  .ap-app-thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;border-bottom:1px solid var(--ap-line)}
+  .ap-all{align-items:flex-end}
+}
+@media (prefers-reduced-motion:reduce){
+  .ap-hero-wall-inner,.m3d-col,.ap-stage-media img,.ap-reel-track{animation:none}
+  .ap-reel-row{overflow-x:auto}
+  .ap-app,.ap-reel-card,.ap-foot-mail{transition:none}
+  .ap-reel-card:hover{transform:none}
+}

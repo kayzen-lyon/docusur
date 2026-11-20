@@ -157,13 +157,12 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Signature en filigrane. Décorative : le nom est déjà lu plus haut. */}
-        <p
+        {/* Signature en filigrane. Décor pur, donc écrit en CSS : le nom est déjà
+            lu plus haut, et ce n'est pas un texte à lire ni à contraster. */}
+        <div
           aria-hidden="true"
-          className="pointer-events-none -mb-[4vw] select-none whitespace-nowrap text-center font-display text-[22vw] font-extrabold leading-[0.8] tracking-tighter text-white/[0.06]"
-        >
-          DocuSûr
-        </p>
+          className="pointer-events-none -mb-[4vw] select-none whitespace-nowrap text-center font-display text-[22vw] font-extrabold leading-[0.8] tracking-tighter text-white/[0.06] after:content-['DocuSûr']"
+        />
       </footer>
       <BackToTop />
     </>

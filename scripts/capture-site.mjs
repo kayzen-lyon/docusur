@@ -1,7 +1,8 @@
-// Prend les captures de l'aperçu sur le site en ligne (lecture seule) :
-//   node apercu/capturer.mjs
-// - captures/mur/*.webp      : vignettes 480 px pour le mur en perspective
-// - captures/familles/*.webp : catalogue filtré par famille, 16/9 entier
+// Prend les captures de l'accueil sur le site en ligne (lecture seule) :
+//   node scripts/capture-site.mjs
+// - src/assets/captures/mur/*.webp      : vignettes 480 px du mur en perspective
+// - src/assets/captures/familles/*.webp : catalogue filtré par famille, 16/9 entier
+// À relancer après un changement visible des pages, une fois en ligne.
 // Rien n'est retouché : chaque image est la page telle qu'elle s'affiche.
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
@@ -12,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const SITE = "https://docusur.kayzen-lyon.com";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = (dir) => {
-  const full = path.join(here, "captures", dir);
+  const full = path.join(here, "../src/assets/captures", dir);
   mkdirSync(full, { recursive: true });
   return full;
 };

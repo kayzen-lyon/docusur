@@ -1,9 +1,7 @@
-/* « 75 outils, 5 familles » en scène fixe. Même contenu que CategoryGrid
-   (surtitre, titre, chapô, et pour chaque famille : pictogramme, nom, nombre
-   d'outils, phrase, quatre outils, « et N autres », puis la carte « Catalogue
-   complet »). Ce qui change : une capture entière du catalogue filtré sur la
-   famille reste à l'écran pendant que la liste défile à côté.
-   Seul ajout : le lien « Voir les N outils » vers le catalogue filtré. */
+/* Familles d'outils en scène fixe : une capture entière du catalogue filtré
+   sur la famille reste à l'écran pendant que la liste défile à côté.
+   Effectifs et liens tirés de constants/tools.ts. Sous 1024 px, la scène
+   laisse place à une carte par famille, avec sa capture. */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight } from "lucide-react";
@@ -12,13 +10,14 @@ import { SITE_URL } from "@/lib/site";
 import { SectionHeading } from "@/components/docusur/ui/SectionHeading";
 import { TOOL_CATEGORIES } from "@/components/docusur/sections/categories";
 import { FAMILY_SHOTS } from "./captures";
+import "./immersive.css";
 
 const SHOWN_PER_CATEGORY = 4;
 const HOST = SITE_URL.replace("https://", "");
 const two = (n: number) => String(n).padStart(2, "0");
 const catalogue = (name: string) => `/outils?categorie=${encodeURIComponent(name)}`;
 
-export function Familles() {
+export function FamilyStage() {
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLOListElement>(null);
 

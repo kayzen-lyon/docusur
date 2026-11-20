@@ -1,26 +1,11 @@
-/* Styles de l'aperçu immersif — préfixe « ap- », repris de kayzen-lyon.com.
+/* Mises en scène de l'accueil — préfixe « ap- », repris de kayzen-lyon.com.
    Couleurs : uniquement les jetons de src/index.css, donc le thème clair par
-   défaut ET le thème sombre de l'interrupteur fonctionnent sans rien
-   redéfinir. Aucun dégradé, aucun halo, aucun effet verre. */
-
-/* ── Règle « aplats seulement », appliquée à l'aperçu ──────────────────
-   Le site actuel contient des dégradés (halo du héros et de l'illustration,
-   reflets des bandeaux navy, fondu des sections alternées), un en-tête
-   translucide flouté et une lueur sous le bouton principal. Ils sont
-   neutralisés ICI seulement, pour montrer le résultat ; le site n'est pas
-   modifié. */
-.dv-apercu .band-navy::before{display:none}
-.dv-apercu .surface-sunken{background-image:none}
-.dv-apercu [class*="radial-gradient"]{background-image:none}
-.dv-apercu .site-header{background-color:hsl(var(--background));-webkit-backdrop-filter:none;backdrop-filter:none}
-.dv-apercu .btn-primary:hover,.dv-apercu .btn-primary:focus-visible{box-shadow:0 0 0 4px hsl(var(--background))}
-.dv-apercu .btn-primary:hover:not(:focus-visible){box-shadow:none}
-
-.ap-hero,.ap-apps,.ap-reel{
-  --ap-bg:hsl(var(--background)); --ap-ink:hsl(var(--navy)); --ap-text:hsl(var(--foreground));
-  --ap-muted:hsl(var(--muted-foreground)); --ap-line:hsl(var(--border)); --ap-card:hsl(var(--card));
-  --ap-sunken:hsl(var(--surface-sunken)); --ap-brick:hsl(var(--primary)); --ap-deep:hsl(var(--navy-deep));
-  --ap-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+   défaut et le thème sombre fonctionnent sans rien redéfinir.
+   Aucun dégradé, aucun halo, aucun effet verre : aplats et arêtes nettes. */
+.ap-hero,.ap-apps{
+  --ap-bg:hsl(var(--background)); --ap-muted:hsl(var(--muted-foreground)); --ap-line:hsl(var(--border));
+  --ap-card:hsl(var(--card)); --ap-sunken:hsl(var(--surface-sunken)); --ap-brick:hsl(var(--primary));
+  --ap-deep:hsl(var(--navy-deep)); --ap-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
 }
 .ap-wrap{width:min(80rem,100% - 2rem);margin-inline:auto}
 @media (min-width:768px){.ap-wrap{width:min(80rem,100% - 3rem)}}
@@ -42,9 +27,6 @@
   .ap-hero-copy{width:min(80rem,100% - 3rem)}
   .ap-hero-copy>*{max-width:min(38rem,46%)}
 }
-
-/* ── Illustration du héros, replacée sous « Comment ça marche » ── */
-.ap-illu{width:min(520px,100% - 3rem);margin:0 auto;padding-bottom:var(--section-y)}
 
 /* ── Cadre de navigateur (captures entières) ── */
 .ap-browser{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:var(--ap-sunken);border-bottom:1px solid var(--ap-line)}
@@ -72,35 +54,6 @@
 .ap-app-thumb{display:none}
 .ap-all{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;overflow:hidden;border-radius:1rem;padding:1.75rem;margin-top:1rem}
 
-/* ── Défilement d'outils : deux rangées en sens opposés ── */
-.ap-reel{overflow:hidden;background:var(--ap-bg);padding-bottom:var(--section-y)}
-.ap-reel-row{overflow:hidden;padding-block:.6rem}
-.ap-reel-track{display:flex;gap:1.25rem;width:max-content;list-style:none;margin:0;padding:0;animation:ap-reel 70s linear infinite}
-.ap-reel-row--back .ap-reel-track{animation-direction:reverse}
-.ap-reel-row:hover .ap-reel-track,.ap-reel-row:focus-within .ap-reel-track{animation-play-state:paused}
-@keyframes ap-reel{to{transform:translateX(calc(-50% - .625rem))}}
-.ap-reel-card{flex:none;width:min(24rem,78vw);border-radius:1.25rem;overflow:hidden;border:1px solid var(--ap-line);background:var(--ap-card);transition:border-color .3s ease,transform .3s ease}
-.ap-reel-card:hover{border-color:var(--ap-brick);transform:translateY(-4px)}
-.ap-reel-card a{display:block;text-decoration:none;color:inherit}
-.ap-reel-card a:focus-visible{outline-offset:-3px;box-shadow:none}
-.ap-reel-shot{aspect-ratio:16/9;border-bottom:1px solid var(--ap-line)}
-.ap-reel-shot img{display:block;width:100%;height:100%}
-.ap-reel-body{padding:.9rem 1.15rem 1.1rem;display:grid;gap:.2rem}
-.ap-reel-kind{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ap-brick)}
-.ap-reel-name{font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:-.02em;color:var(--ap-ink);margin:0}
-
-/* ── Pied de page : contact en très grand, puis le nom en filigrane ── */
-.ap-foot{background:hsl(var(--navy-deep));color:#fff;overflow:hidden}
-.ap-foot-contact{padding-block:3.5rem;border-bottom:1px solid rgb(255 255 255 / .1)}
-@media (min-width:768px){.ap-foot-contact{padding-block:5rem}}
-.ap-foot-eyebrow{margin:0 0 1rem;font-family:Outfit,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--gold-bright))}
-.ap-foot-mail{display:block;overflow-wrap:anywhere;font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:clamp(1.5rem,5.6vw,4.75rem);line-height:1;letter-spacing:-.03em;color:#fff;text-decoration:none;transition:color .25s ease}
-.ap-foot-mail:hover{color:hsl(var(--gold-bright))}
-.ap-foot-mail:focus-visible{outline-color:#fff;box-shadow:none}
-.ap-foot-lead{margin:1.25rem 0 0;max-width:36rem;color:rgb(255 255 255 / .75)}
-.ap-foot-mark{pointer-events:none;user-select:none}
-.ap-foot-mark p{margin:0 0 -4vw;text-align:center;white-space:nowrap;font-family:Outfit,system-ui,sans-serif;font-weight:800;font-size:22vw;line-height:.8;letter-spacing:-.05em;color:rgb(255 255 255 / .06)}
-
 /* ── Sous 1024 px : même bascule que la grille du site (lg) ── */
 @media (max-width:1023.98px){
   /* Le titre d'abord : le mur passe sous le texte. */
@@ -118,8 +71,11 @@
   .ap-all{align-items:flex-end}
 }
 @media (prefers-reduced-motion:reduce){
-  .ap-hero-wall-inner,.m3d-col,.ap-stage-media img,.ap-reel-track{animation:none}
-  .ap-reel-row{overflow-x:auto}
-  .ap-app,.ap-reel-card,.ap-foot-mail{transition:none}
-  .ap-reel-card:hover{transform:none}
+  .ap-hero-wall-inner,.m3d-col,.ap-stage-media img{animation:none}
+  .ap-app{transition:none}
+}
+@media print{
+  .ap-hero-wall,.ap-stage{display:none}
+  .ap-hero{min-height:0}
+  .ap-app{opacity:1}
 }

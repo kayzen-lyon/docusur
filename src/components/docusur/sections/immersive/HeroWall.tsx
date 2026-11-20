@@ -4,10 +4,11 @@
    CSS pur et s'arrête sous « réduire les animations ». */
 import { useEffect, useState } from "react";
 import { WALL } from "./captures";
+import "./immersive.css";
 
 const COLUMNS = 5;
 
-export function Mur() {
+export function HeroWall() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));

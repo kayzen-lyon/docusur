@@ -172,9 +172,7 @@ export function Header() {
       <header
         ref={headerRef}
         onKeyDown={trapFocus}
-        className={`site-header sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-300 ease-apple ${
-          menuOpen || toolsOpen ? "bg-background" : "bg-background/90 backdrop-blur-md"
-        } ${scrolled ? "border-border shadow-e2" : "border-transparent"}`}
+        className={`site-header sticky top-0 z-50 border-b bg-background transition-[box-shadow,border-color] duration-300 ease-apple ${scrolled ? "border-border shadow-e2" : "border-transparent"}`}
       >
         <div
           className={`max-w-7xl mx-auto px-4 md:px-6 flex items-center justify-between gap-3 transition-[height] duration-300 ease-apple motion-reduce:transition-none ${

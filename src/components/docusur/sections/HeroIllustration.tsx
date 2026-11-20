@@ -38,8 +38,6 @@ export function HeroIllustration() {
       className="relative isolate mx-auto w-full max-w-[520px] select-none"
     >
       <div aria-hidden="true">
-        <div className="pointer-events-none absolute -inset-8 -z-10 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_40%,hsl(var(--primary)/0.14),transparent_70%)]" />
-
         <div className="card-elevated overflow-hidden">
           <div className="flex items-center gap-3 border-b border-border bg-secondary px-4 py-3">
             <span className="flex gap-1.5">

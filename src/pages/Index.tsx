@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { ArrowRight, Check, ChevronRight, Gauge, Heart, Mail, Search, Shield, FileCheck, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
@@ -7,7 +8,6 @@ import { ToolCard } from "@/components/docusur/ToolCard";
 import { Faq } from "@/components/docusur/ui/Faq";
 import { Reveal } from "@/components/docusur/ui/Reveal";
 import { SectionHeading } from "@/components/docusur/ui/SectionHeading";
-import { CategoryGrid } from "@/components/docusur/sections/CategoryGrid";
 import { ComparisonTable } from "@/components/docusur/sections/ComparisonTable";
 import { FinalCta } from "@/components/docusur/sections/FinalCta";
 import { FormatStrip } from "@/components/docusur/sections/FormatStrip";
@@ -16,6 +16,13 @@ import { HowItWorks } from "@/components/docusur/sections/HowItWorks";
 import { StatBand } from "@/components/docusur/sections/StatBand";
 import { POPULAR_TOOLS } from "@/components/docusur/sections/categories";
 import { HOME_FAQ } from "@/components/docusur/sections/faq-content";
+import { HeroWall } from "@/components/docusur/sections/immersive/HeroWall";
+
+// Sous la ligne de flottaison : chargée à part pour ne pas alourdir le script
+// de démarrage (budget de scripts/check-bundle.mjs).
+const FamilyStage = lazy(() =>
+  import("@/components/docusur/sections/immersive/FamilyStage").then((module) => ({ default: module.FamilyStage })),
+);
 
 const HERO_PROOFS = ["Sans compte", "Sans téléversement", "Sans publicité"];
 
@@ -53,13 +60,10 @@ const PILLARS = [
 const Index = () => {
   return (
     <div>
-      {/* Héros */}
-      <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24">
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(60%_60%_at_30%_0%,hsl(var(--primary)/0.10),transparent_70%)]"
-          aria-hidden="true"
-        />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 md:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
+      {/* Héros : le texte à gauche, le mur de captures du site à droite */}
+      <section className="ap-hero">
+        <HeroWall />
+        <div className="ap-hero-copy">
           <div className="fade-up text-center lg:text-left">
             <div className="mb-7 flex flex-wrap justify-center gap-2 lg:justify-start">
               <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-navy shadow-e1">
@@ -95,10 +99,6 @@ const Index = () => {
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="fade-up fade-up-2 px-2 pb-6 pt-4 sm:px-6 lg:px-0">
-            <HeroIllustration />
           </div>
         </div>
       </section>
@@ -142,9 +142,17 @@ const Index = () => {
         </ul>
       </section>
 
-      <CategoryGrid />
+      {/* La hauteur réservée évite un saut de page à l'arrivée de la section. */}
+      <Suspense fallback={<div className="ap-apps min-h-[60rem]" aria-hidden="true" />}>
+        <FamilyStage />
+      </Suspense>
 
       <HowItWorks />
+
+      {/* Le même parcours en image : un fichier traité sans quitter le navigateur */}
+      <div className="mx-auto w-full max-w-[568px] px-6 pb-16 md:pb-24">
+        <HeroIllustration />
+      </div>
 
       {/* Pourquoi DocuSûr */}
       <section className="band-navy section-y" aria-labelledby="pourquoi-docusur">

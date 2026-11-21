@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { ShareButtons } from "./ShareButtons";
 import { tools } from "@/constants/tools";
-import { COMPANY, HOST } from "@/lib/site";
+import { COMPANY, CONTACT_MAILTO, HOST } from "@/lib/site";
 import { isPremiumEnabled } from "@/lib/premium/plans";
 import { ThemeSwitch } from "./ThemeToggle";
 import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
@@ -28,8 +28,24 @@ export function Footer() {
 
   return (
     <>
-      <footer className="site-footer band-navy pt-14 pb-10 md:pt-20">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
+      <footer className="site-footer band-navy overflow-hidden">
+        {/* Ouverture : le contact en très grand, avant le plan du site. */}
+        <div className="border-b border-white/10 py-14 md:py-20">
+          <div className="max-w-7xl mx-auto px-4 md:px-6">
+            <p className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold-bright">Une autre question ?</p>
+            <a
+              href={CONTACT_MAILTO}
+              className="block break-words font-display text-[clamp(1.5rem,5.6vw,4.75rem)] font-extrabold leading-none tracking-tight text-white transition-colors hover:text-gold-bright motion-reduce:transition-none"
+            >
+              {COMPANY.email}
+            </a>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75">
+              Écrivez-nous : nous répondons précisément sur le fonctionnement des outils.
+            </p>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 md:px-6 pt-14 pb-10 md:pt-20">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-8 mb-12">
             <div className="md:col-span-2 lg:col-span-1">
               <Link to="/" className="mb-5 inline-flex items-center gap-2.5 rounded-xl" aria-label="DocuSûr — accueil">
@@ -140,6 +156,13 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        {/* Signature en filigrane. Décor pur, donc écrit en CSS : le nom est déjà
+            lu plus haut, et ce n'est pas un texte à lire ni à contraster. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none -mb-[4vw] select-none whitespace-nowrap text-center font-display text-[22vw] font-extrabold leading-[0.8] tracking-tighter text-white/[0.06] after:content-['DocuSûr']"
+        />
       </footer>
       <BackToTop />
     </>

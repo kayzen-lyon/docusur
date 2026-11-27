@@ -83,6 +83,17 @@ function siteLinks(currentPath: string): string {
   return `<nav aria-label="Pages du site"><ul>${items}</ul></nav>`;
 }
 
+/** Mode d'emploi et FAQ de l'outil : le texte que l'internaute lit avant de déposer un fichier. */
+function toolHelp(tool: SeoTool): string {
+  const help = tool.help;
+  if (!help) return "";
+  const steps = help.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+  const faq = help.faq
+    .map((entry) => `<h3>${escapeHtml(entry.question)}</h3><p>${escapeHtml(entry.answer)}</p>`)
+    .join("");
+  return `<h2>Comment ça marche</h2><ol>${steps}</ol>${faq ? `<h2>Questions fréquentes</h2>${faq}` : ""}`;
+}
+
 function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
   switch (route.kind) {
     case "home":
@@ -96,7 +107,7 @@ function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
       const suggestions = related.length
         ? `<h2>Outils de la même catégorie (${escapeHtml(tool.category)})</h2><ul>${toolItems(related)}</ul>`
         : "";
-      return `${intro}${suggestions}<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;
+      return `${intro}${toolHelp(tool)}${suggestions}<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;
     }
     case "not-found":
       return `<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;

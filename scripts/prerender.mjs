@@ -16,8 +16,10 @@
 // risque sur un dist/ existant.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createServer } from 'vite';
 import {
-  DIST, NOT_FOUND_FILE, SHELL_FILE, allRoutes, notFoundRoute, privateRoutes, renderPage, routeFile, tools,
+  DIST, NOT_FOUND_FILE, ROOT, SHELL_FILE, allRoutes, notFoundRoute, privateRoutes, renderPage, routeFile,
+  tools as baseTools,
 } from './lib/seo-data.mjs';
 
 const shellPath = join(DIST, SHELL_FILE);
@@ -25,6 +27,31 @@ if (!existsSync(shellPath)) {
   console.error(`Prérendu impossible : ${SHELL_FILE} est absent de dist/. Lancez d'abord \`vite build\`.`);
   process.exit(1);
 }
+
+// Mode d'emploi et FAQ de chaque outil : ils se déduisent de tool-config.ts,
+// qui passe par les alias `@/` de l'application. Vite les résout (chargement
+// SSR, sans serveur HTTP) : le texte statique est celui qu'affiche la page.
+async function loadToolHelp() {
+  const vite = await createServer({
+    root: ROOT,
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    resolve: { alias: { '@': join(ROOT, 'src') } },
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { toolHelpContent } = await vite.ssrLoadModule('/src/lib/ux/tool-help-seo.ts');
+    return baseTools.map((tool) => ({ ...tool, help: toolHelpContent(tool.id) }));
+  } finally {
+    await vite.close();
+  }
+}
+
+const tools = await loadToolHelp();
+const missingHelp = tools.filter((tool) => !tool.help).map((tool) => tool.id);
+if (missingHelp.length) console.warn(`Prérendu : pas de mode d'emploi pour ${missingHelp.join(', ')}.`);
 
 // La coquille porte `noindex` ; chaque page reçoit sa propre directive.
 const shell = readFileSync(shellPath, 'utf8');

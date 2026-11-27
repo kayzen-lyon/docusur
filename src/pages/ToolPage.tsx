@@ -373,7 +373,12 @@ const ToolPageInner = () => {
                   )}
                   <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    Traitement dans votre navigateur : vos fichiers ne sont pas téléversés.
+                    <span>
+                      Traitement dans votre navigateur : vos fichiers ne sont pas téléversés.{' '}
+                      <Link to="/securite" className="font-semibold text-primary underline-offset-4 hover:underline">
+                        Comment ça marche
+                      </Link>
+                    </span>
                   </p>
                 </section>
               </div>

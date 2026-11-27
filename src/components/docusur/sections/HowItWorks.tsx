@@ -37,7 +37,7 @@ export function HowItWorks() {
 
         <div className="relative mt-12 md:mt-16">
           <span
-            className="pointer-events-none absolute left-[16.6%] right-[16.6%] top-8 hidden border-t-2 border-dashed border-border md:block"
+            className="beam-track pointer-events-none absolute left-[16.6%] right-[16.6%] top-8 hidden h-0.5 md:block"
             aria-hidden="true"
           />
         <ol className="relative grid gap-6 md:grid-cols-3 md:gap-8">

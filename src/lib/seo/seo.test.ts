@@ -8,6 +8,7 @@ import { organizationNode, serializeJsonLd, structuredDataFor, websiteNode } fro
 import { STATIC_PAGES, allRoutes, groupByCategory, normalizePath, resolveRoute } from "./routes";
 import type { SeoTool } from "./routes";
 import { parseToolsSource } from "./tools-source";
+import { toolHelpContent } from "@/lib/ux/tool-help-seo";
 
 const SHELL = `<!doctype html>
 <html lang="fr">
@@ -181,6 +182,19 @@ describe("rendu HTML statique", () => {
     expect(html).toContain(`<h1>${escapeHtml(route.heading)}</h1>`);
     expect(html).toContain('<a href="/outils">');
     expect(html).not.toContain('<div id="root"></div>');
+  });
+
+  it("écrit le mode d'emploi et la FAQ d'un outil, dans la page et dans le JSON-LD", () => {
+    const withHelp = seoTools.map((tool) => ({ ...tool, help: toolHelpContent(tool.id) }));
+    expect(withHelp.every((tool) => tool.help && tool.help.steps.length > 0)).toBe(true);
+
+    const route = resolveRoute("/outils/fusionner", withHelp);
+    const html = renderPage(SHELL, route, withHelp);
+    expect(html).toContain("<h2>Comment ça marche</h2>");
+    expect(html).toContain("Quels formats sont acceptés ?");
+
+    const faq = structuredDataFor(route, withHelp).find((node) => node["@type"] === "FAQPage");
+    expect(faq?.mainEntity).toHaveLength(route.tool?.help?.faq.length ?? -1);
   });
 
   it("liste tous les outils sur la page /outils", () => {

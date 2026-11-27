@@ -4,13 +4,7 @@ import type { ToolConfig } from "@/lib/pdf/types";
 import { usePremium } from "@/hooks/use-premium";
 import { isFreePlan } from "@/lib/premium/limits";
 import { effectiveLimits, isPremiumOnlyTool } from "@/lib/premium/plans";
-import { buildFaq, buildHowItWorks, type FaqEntry, type HelpPlan } from "@/lib/ux/tool-help";
-
-const PREMIUM_TOOL_FAQ: FaqEntry = {
-  question: "Cet outil est-il gratuit ?",
-  answer:
-    "Non : il fait partie de l'offre Premium. Tous les autres outils restent utilisables gratuitement, dans la limite des plafonds de l'offre gratuite. Dans les deux cas, le traitement a lieu dans votre navigateur.",
-};
+import { PREMIUM_TOOL_FAQ, buildFaq, buildHowItWorks, type HelpPlan } from "@/lib/ux/tool-help";
 
 /**
  * « Comment ça marche » et questions fréquentes, déduits de la configuration

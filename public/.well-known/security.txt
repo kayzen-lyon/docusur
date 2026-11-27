@@ -1,5 +1,5 @@
 # Signaler une faille de sécurité sur DocuSûr (RFC 9116)
 Contact: mailto:contact@kayzen-lyon.fr
-Expires: 2027-09-10T00:00:00Z
+Expires: 2027-09-23T00:00:00Z
 Preferred-Languages: fr, en
 Canonical: https://docusur.kayzen-lyon.com/.well-known/security.txt

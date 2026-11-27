@@ -5,6 +5,7 @@ import type { ProcessedResult } from '@/lib/pdf/types';
 import { uniqueNames } from '@/lib/ux/filename';
 import { summarizeSizeChange } from '@/lib/ux/size-summary';
 import { ContinueWith } from './tool/ContinueWith';
+import { ImageCompare, isComparableImage } from './tool/ImageCompare';
 import { ResultFileRow } from './tool/ResultFileRow';
 
 interface ProcessingViewProps {
@@ -79,7 +80,7 @@ function ProgressPanel({ progress, status, onCancel }: Pick<ProcessingViewProps,
           className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
         >
           <div
-            className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
+            className="progress-shimmer h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -151,6 +152,10 @@ function ResultPanel({ result, onReset, inputFiles, toolId }: Pick<ProcessingVie
   };
 
   const count = result.files.length;
+  // Une image en entrée, une image en sortie : comparaison avant / après.
+  const source = inputFiles?.length === 1 && inputFiles[0] instanceof Blob ? inputFiles[0] : undefined;
+  const output = count === 1 ? result.files[0].blob : undefined;
+  const compare = isComparableImage(source) && isComparableImage(output) ? { before: source, after: output } : null;
   const message = result.message && !result.message.startsWith('__') ? result.message : null;
 
   return (
@@ -174,6 +179,8 @@ function ResultPanel({ result, onReset, inputFiles, toolId }: Pick<ProcessingVie
         )}
         {count === 0 && !message && <p className="text-sm text-muted-foreground">L'outil n'a produit aucun fichier.</p>}
       </div>
+
+      {compare && <ImageCompare before={compare.before} after={compare.after} />}
 
       {count > 0 && (
         <ul className="space-y-2" aria-label={count > 1 ? `${count} fichiers obtenus` : 'Fichier obtenu'}>

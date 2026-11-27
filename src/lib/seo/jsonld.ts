@@ -109,6 +109,21 @@ export function toolNode(tool: SeoTool): JsonLdNode {
   };
 }
 
+/** Questions fréquentes d'un outil : les mêmes que celles affichées sur sa page. */
+export function faqNode(tool: SeoTool): JsonLdNode | null {
+  const faq = tool.help?.faq ?? [];
+  if (faq.length === 0) return null;
+  return {
+    "@type": "FAQPage",
+    "@id": `${absoluteUrl(toolPath(tool.id))}#faq`,
+    mainEntity: faq.map((entry) => ({
+      "@type": "Question",
+      name: entry.question,
+      acceptedAnswer: { "@type": "Answer", text: entry.answer },
+    })),
+  };
+}
+
 export function breadcrumbNode(trail: readonly { name: string; path: string }[]): JsonLdNode {
   return {
     "@type": "BreadcrumbList",
@@ -145,10 +160,16 @@ export function structuredDataFor(route: ResolvedRoute, tools: readonly SeoTool[
       return [organizationNode(), websiteNode(), webApplicationNode(tools)];
     case "tools":
       return [breadcrumbNode([HOME_STEP, TOOLS_STEP]), toolListNode(tools)];
-    case "tool":
-      return route.tool
-        ? [toolNode(route.tool), breadcrumbNode([HOME_STEP, TOOLS_STEP, { name: route.tool.name, path: route.path }])]
-        : [];
+    case "tool": {
+      const tool = route.tool;
+      if (!tool) return [];
+      const faq = faqNode(tool);
+      return [
+        toolNode(tool),
+        breadcrumbNode([HOME_STEP, TOOLS_STEP, { name: tool.name, path: route.path }]),
+        ...(faq ? [faq] : []),
+      ];
+    }
     case "page":
       return [breadcrumbNode([HOME_STEP, { name: route.heading, path: route.path }])];
     default:

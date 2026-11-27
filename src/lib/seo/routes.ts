@@ -30,12 +30,20 @@ export function seoPremiumEnabled(): boolean {
 
 const PREMIUM = seoPremiumEnabled();
 
+/** Mode d'emploi et questions fréquentes d'un outil, déduits de sa configuration. */
+export interface ToolHelpContent {
+  steps: string[];
+  faq: { question: string; answer: string }[];
+}
+
 /** Ce dont le référencement a besoin d'un outil — sans icône ni couleur. */
 export interface SeoTool {
   id: string;
   name: string;
   description: string;
   category: string;
+  /** Présent au prérendu, et dans le navigateur une fois la configuration chargée. */
+  help?: ToolHelpContent;
 }
 
 export type ChangeFreq = "daily" | "weekly" | "monthly" | "yearly";
@@ -258,8 +266,10 @@ function toolDescriptionSuffix(tool: SeoTool): string {
 
 /** Titre et description d'une page d'outil. */
 export function toolMeta(tool: SeoTool): { title: string; description: string } {
+  // Les mots des recherches réelles : « gratuit » (s'il est vrai) et « sans téléversement ».
+  const qualifier = isPaidTool(tool) ? "sans téléversement" : "gratuit, sans téléversement";
   return {
-    title: `${tool.name} — 100 % local | ${SITE_NAME}`,
+    title: `${tool.name} — ${qualifier} | ${SITE_NAME}`,
     description: `${tool.name} : ${tool.description} ${toolDescriptionSuffix(tool)}`,
   };
 }

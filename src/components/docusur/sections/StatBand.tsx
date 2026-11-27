@@ -1,6 +1,7 @@
 import { tools } from "@/constants/tools";
 import { formatFileSize } from "@/lib/pdf/download";
 import { PLAN_LIMITS, PREMIUM_ONLY_TOOLS, isPremiumEnabled } from "@/lib/premium/plans";
+import { NumberTicker } from "../ui/NumberTicker";
 import { TOOL_CATEGORIES } from "./categories";
 
 // Offre Premium ouverte : tous les outils ne sont plus gratuits, et le
@@ -33,7 +34,9 @@ export function StatBand() {
             <dt className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground md:text-xs">
               {stat.label}
             </dt>
-            <dd className="font-display text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{stat.value}</dd>
+            <dd className="font-display text-3xl font-extrabold tracking-tight text-navy md:text-4xl">
+              <NumberTicker value={stat.value} />
+            </dd>
           </div>
         ))}
       </dl>

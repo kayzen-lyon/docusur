@@ -107,6 +107,12 @@ function sizeAnswer(plan: HelpPlan): string {
   return `Avec l'offre gratuite : ${limitsSentence(plan.limits)}. Avec Premium : ${limitsSentence(TECHNICAL_LIMITS)} ; au-delà, le navigateur manque de mémoire.`;
 }
 
+export const PREMIUM_TOOL_FAQ: FaqEntry = {
+  question: 'Cet outil est-il gratuit ?',
+  answer:
+    "Non : il fait partie de l'offre Premium. Tous les autres outils restent utilisables gratuitement, dans la limite des plafonds de l'offre gratuite. Dans les deux cas, le traitement a lieu dans votre navigateur.",
+};
+
 export function buildFaq(config: ToolConfig, plan: HelpPlan = TECHNICAL_PLAN): FaqEntry[] {
   const faq: FaqEntry[] = [];
   if (!config.noInput) {

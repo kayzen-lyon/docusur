@@ -491,6 +491,91 @@
 }
 .illu-check { animation: illu-check 3.2s ease-out infinite; }
 
+/* ── Effets inspirés de Magic UI, réécrits en CSS aux couleurs de la charte ── */
+
+/* Faisceau (« Animated Beam ») : un éclat parcourt le filet qui relie les étapes. */
+.beam-track {
+  overflow: hidden;
+  background-image: linear-gradient(90deg, hsl(var(--border-strong) / 0.55) 50%, transparent 50%);
+  background-size: 10px 2px;
+  background-repeat: repeat-x;
+}
+.beam-track::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent);
+  animation: beam-travel 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes beam-travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(460%); }
+}
+
+/* Bordure lumineuse (« Border Beam ») : signale la zone de dépôt au survol, au focus et pendant un glisser. */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0 72%,
+    hsl(var(--primary)) 88%,
+    hsl(var(--gold-bright)) 95%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  animation: beam-spin 3s linear infinite;
+}
+.border-beam:not(:disabled):hover::before,
+.border-beam:focus-visible::before,
+.border-beam[data-active="true"]::before {
+  opacity: 1;
+}
+@keyframes beam-spin {
+  to { --beam-angle: 360deg; }
+}
+
+/* Reflet sur une barre de progression : le calcul avance même quand le pourcentage marque une pause. */
+.progress-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.progress-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.45), transparent);
+  transform: translateX(-100%);
+  animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+@keyframes shimmer-sweep {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-track::after,
+  .progress-shimmer::after {
+    display: none;
+  }
+  .border-beam::before {
+    animation: none;
+  }
+}
+
 /* ── Pages légales : la section visée par une ancre se signale ── */
 .legal-section:target > h2 {
   color: hsl(var(--primary));

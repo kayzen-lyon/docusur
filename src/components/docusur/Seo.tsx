@@ -66,6 +66,21 @@ export function Seo() {
     setMeta("name", "twitter:title", route.title);
     setMeta("name", "twitter:description", route.description);
     setJsonLd(serializeJsonLd(structuredDataFor(route, tools)));
+
+    // Page d'outil : la FAQ du JSON-LD dépend de la configuration de l'outil,
+    // chargée à part (même morceau que la page d'outil) pour ne pas alourdir l'accueil.
+    const tool = route.tool;
+    if (route.kind !== "tool" || !tool) return;
+    let current = true;
+    import("@/lib/ux/tool-help-seo").then(({ toolHelpContent }) => {
+      const help = toolHelpContent(tool.id);
+      if (current && help) setJsonLd(serializeJsonLd(structuredDataFor({ ...route, tool: { ...tool, help } }, tools)));
+    }).catch(() => {
+      /* Sans FAQ, les données structurées de base restent en place. */
+    });
+    return () => {
+      current = false;
+    };
   }, [pathname]);
 
   return null;

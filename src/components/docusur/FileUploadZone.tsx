@@ -107,7 +107,8 @@ export const FileUploadZone = ({ config, files, onFilesChange }: FileUploadZoneP
         onClick={() => inputRef.current?.click()}
         disabled={full}
         aria-describedby={helpId}
-        className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed bg-card text-center transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-60 ${
+        data-active={isDragging}
+        className={`border-beam relative flex w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed bg-card text-center transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-60 ${
           files.length > 0 ? 'p-6' : 'p-8 sm:p-10'
         } ${isDragging ? 'border-primary bg-primary/5' : 'border-border-strong/60 hover:border-primary'}`}
       >

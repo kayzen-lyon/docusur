@@ -466,7 +466,7 @@
 }
 .illu-check { animation: illu-check 3.2s ease-out infinite; }
 
-/* ── Effets inspirés de Magic UI, réécrits en CSS aux couleurs de la charte ── */
+/* ── Effets inspirés de Magic UI, réécrits en CSS, en aplats aux couleurs de la charte ── */
 
 /* Faisceau (« Animated Beam ») : un éclat parcourt le filet qui relie les étapes. */
 .beam-track {
@@ -480,7 +480,8 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 22%;
-  background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent);
+  background: hsl(var(--primary));
+  border-radius: 9999px;
   animation: beam-travel 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 @keyframes beam-travel {
@@ -500,13 +501,8 @@
   inset: -2px;
   padding: 2px;
   border-radius: inherit;
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 0 72%,
-    hsl(var(--primary)) 88%,
-    hsl(var(--gold-bright)) 95%,
-    transparent 100%
-  );
+  /* Arrêts francs : un arc en aplat qui tourne, pas un dégradé. */
+  background: conic-gradient(from var(--beam-angle), transparent 0 78%, hsl(var(--primary)) 78% 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -524,26 +520,8 @@
   to { --beam-angle: 360deg; }
 }
 
-/* Reflet sur une barre de progression : le calcul avance même quand le pourcentage marque une pause. */
-.progress-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-.progress-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.45), transparent);
-  transform: translateX(-100%);
-  animation: shimmer-sweep 1.6s ease-in-out infinite;
-}
-@keyframes shimmer-sweep {
-  to { transform: translateX(100%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .beam-track::after,
-  .progress-shimmer::after {
+  .beam-track::after {
     display: none;
   }
   .border-beam::before {

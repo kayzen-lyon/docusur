@@ -80,7 +80,7 @@ function ProgressPanel({ progress, status, onCancel }: Pick<ProcessingViewProps,
           className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
         >
           <div
-            className="progress-shimmer h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
+            className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
             style={{ width: `${percent}%` }}
           />
         </div>

@@ -116,13 +116,20 @@ function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
   }
 }
 
+/** Lien d'évitement du contenu statique : mêmes classes que celui de `Layout.tsx`. */
+const SKIP_LINK =
+  '<a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:font-display focus:text-sm focus:font-semibold focus:text-primary-foreground">Aller au contenu</a>';
+
 /** Contenu statique de `#root`, remplacé au démarrage de l'application. */
 export function renderFallback(route: ResolvedRoute, tools: readonly SeoTool[]): string {
   return [
     `<div ${FALLBACK_MARKER} style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem">`,
+    SKIP_LINK,
+    `<main id="contenu" tabindex="-1">`,
     `<h1>${escapeHtml(route.heading)}</h1>`,
     `<p>${escapeHtml(route.description)}</p>`,
     body(route, tools),
+    "</main>",
     siteLinks(route.path),
     "</div>",
   ].join("");

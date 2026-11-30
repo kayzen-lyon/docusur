@@ -57,6 +57,9 @@ for (const route of routes) {
   if (!html.includes(FALLBACK_MARKER) || !html.includes(`<h1>${escapeHtml(route.heading)}</h1>`)) {
     fail(`${file} : contenu statique (h1) absent de #root`);
   }
+  if (count(html, '<main') !== 1 || !html.includes('<a href="#contenu"') || !html.includes('<main id="contenu"')) {
+    fail(`${file} : repère <main> unique ou lien d'évitement absent du contenu statique`);
+  }
   if (!/<script type="module"[^>]+src="\/assets\//.test(html)) fail(`${file} : le script de l'application n'est plus référencé`);
 
   const jsonLd = readJsonLd(file, html);

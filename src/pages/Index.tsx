@@ -231,7 +231,7 @@ const Index = () => {
       <FinalCta
         title="Votre prochain document reste chez vous."
         text="Essayez sans compte ni installation : choisissez un outil, déposez votre fichier, récupérez le résultat."
-        secondary={{ to: "/securite", label: "En savoir plus" }}
+        secondary={{ to: "/securite", label: "En savoir plus sur la sécurité" }}
       />
     </div>
   );

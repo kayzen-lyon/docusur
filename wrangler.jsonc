@@ -1,0 +1,17 @@
+// Worker Cloudflare « docusur » : site statique produit par `npm run build` (dossier dist).
+// Aucun code serveur : le Worker ne sert que des fichiers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "docusur",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Chaque route est prérendue (dist/<route>/index.html). Une URL inconnue
+    // doit recevoir dist/404.html avec le statut 404, pas l'accueil en 200
+    // (sinon Google indexe des pages fantômes).
+    "not_found_handling": "404-page",
+    // Les URL canoniques et le sitemap sont sans barre finale : on sert
+    // /outils/compresser directement au lieu de rediriger vers /outils/compresser/.
+    "html_handling": "drop-trailing-slash"
+  }
+}

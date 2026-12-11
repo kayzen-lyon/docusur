@@ -17,3 +17,6 @@ dev-dist
 test-results
 playwright-report
 blob-report
+
+# Cache local de Wrangler (Cloudflare)
+.wrangler/

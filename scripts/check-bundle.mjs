@@ -11,6 +11,10 @@
 // Mesure du 14 novembre 2026 : entrée 50,7 ko, JavaScript initial 166,4 ko,
 // CSS 12,3 ko. Les budgets valent cette mesure plus une marge de 15 à 20 %.
 // Les relever est une décision à prendre en connaissance de cause.
+// 13 décembre 2026 : entrée relevée de 60 à 62 ko. main mesurait déjà 59,8 ko ;
+// la page Automatisations ajoute 0,4 ko au démarrage (fiche SEO, lien du menu,
+// marqueurs de champs sensibles) ; sa table d'extensions et son code sont chargés
+// à la demande.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -20,7 +24,7 @@ import { dirname } from 'node:path';
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
 const BUDGETS_KB = {
-  entry: Number(process.env.BUDGET_ENTRY_KB ?? 60),
+  entry: Number(process.env.BUDGET_ENTRY_KB ?? 62),
   initialJs: Number(process.env.BUDGET_INITIAL_JS_KB ?? 195),
   css: Number(process.env.BUDGET_CSS_KB ?? 15),
 };

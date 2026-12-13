@@ -135,7 +135,7 @@ export async function verifyEntitlement(token: string, options: VerifyOptions = 
   const key = await importPublicKey(options.publicKey ?? configuredPublicKey());
   if (!key) return fail('no_key');
 
-  let genuine = false;
+  let genuine: boolean;
   try {
     // La signature porte sur les octets UTF-8 du segment base64url, pas sur le JSON décodé.
     genuine = await globalThis.crypto.subtle.verify(

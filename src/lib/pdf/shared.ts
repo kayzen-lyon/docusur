@@ -711,7 +711,7 @@ export async function loadPdfDoc(file: File, options: { ignoreEncryption?: boole
   try {
     doc = await PDFDocument.load(await file.arrayBuffer(), options);
   } catch (error) {
-    throw new Error(pdfErrorMessage(error, file.name, true));
+    throw new Error(pdfErrorMessage(error, file.name, true), { cause: error });
   }
   if (doc.getPageCount() === 0) throw new Error(`« ${file.name} » ne contient aucune page.`);
   return doc;
@@ -739,7 +739,7 @@ export async function withPdfJsDoc<T>(file: File, task: (doc: PDFDocumentProxy) 
   try {
     doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   } catch (error) {
-    throw new Error(pdfErrorMessage(error, file.name));
+    throw new Error(pdfErrorMessage(error, file.name), { cause: error });
   }
   try {
     if (doc.numPages === 0) throw new Error(`« ${file.name} » ne contient aucune page.`);

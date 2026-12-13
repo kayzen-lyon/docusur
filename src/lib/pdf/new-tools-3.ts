@@ -14,7 +14,7 @@ export const jsonToPdf: ProcessorFn = async (files, onProgress) => {
   try { text = JSON.stringify(JSON.parse(await files[0].text()), null, 2); }
   catch (error) {
     const detail = error instanceof SyntaxError ? ` (${error.message})` : '';
-    throw new Error(`Ce fichier n'est pas un JSON valide${detail}.`);
+    throw new Error(`Ce fichier n'est pas un JSON valide${detail}.`, { cause: error });
   }
   const out = await PDFDocument.create();
   // Police Unicode : les chaînes non latines ne deviennent plus des « ? ».

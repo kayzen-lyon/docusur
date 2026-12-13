@@ -21,7 +21,7 @@ async function textOf(bytes: Uint8Array): Promise<string> {
     let text = "";
     for (let i = 0; i < doc.countPages(); i++) {
       const page = doc.loadPage(i);
-      const structured = page.toStructuredText();
+      const structured = page.toStructuredText("");
       text += structured.asText();
       structured.destroy();
       page.destroy();

@@ -87,7 +87,7 @@ export async function postApi(route: string, body: unknown, fetcher: Fetcher = f
   } catch {
     throw new PremiumApiError('network');
   }
-  let data: unknown = null;
+  let data: unknown;
   try {
     data = await response.json();
   } catch {

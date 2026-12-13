@@ -227,12 +227,12 @@ export function BookmarkEditor({ onUsed }: BookmarkEditorProps) {
           return (
             <li key={row.key} className="flex flex-wrap items-center gap-1 sm:flex-nowrap" style={{ paddingInlineStart: `${Math.min(row.level, 6) * 1.25}rem` }}>
               <label htmlFor={`${id}-t`} className="sr-only">Titre du signet {index + 1}, niveau {row.level + 1}</label>
-              <input id={`${id}-t`} value={row.title} onChange={(event) => update(index, { title: event.target.value })} className={`${INPUT} min-w-0 flex-1`} />
+              <input id={`${id}-t`} value={row.title} onChange={(event) => update(index, { title: event.target.value })} className={`${INPUT} min-w-0 basis-full sm:basis-0 sm:flex-1`} />
               <label htmlFor={`${id}-p`} className="sr-only">Page</label>
               <span aria-hidden="true" className="pl-1 text-xs text-muted-foreground">p.</span>
               <input id={`${id}-p`} type="number" min={1} max={pageCount} value={row.pageIndex + 1}
                 onChange={(event) => update(index, { pageIndex: Math.max(0, Math.min(pageCount - 1, Number(event.target.value) - 1 || 0)) })}
-                className={`${INPUT} w-20`} />
+                className={`${INPUT} !w-16 shrink-0 sm:!w-20`} />
               <button type="button" className={ICON_BUTTON} disabled={row.level === 0} onClick={() => update(index, { level: row.level - 1 })}
                 aria-label={`Remonter « ${row.title} » d'un niveau`} title="Niveau supérieur">
                 <IndentDecrease className="h-4 w-4" aria-hidden="true" />

@@ -240,14 +240,14 @@ export function FormFiller({ onUsed }: FormFillerProps) {
           return (
             <li key={field.name}>
               {field.kind === "checkbox" ? (
-                <label htmlFor={id} className="flex min-h-11 items-center gap-3 text-sm font-semibold text-foreground">
+                <label htmlFor={id} className="flex min-h-11 items-center gap-3 text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
                   <input id={id} type="checkbox" checked={value === true} disabled={field.readOnly}
                     onChange={(event) => setValue(field.name, event.target.checked)} className="h-5 w-5 accent-primary" />
                   {field.name}
                 </label>
               ) : (
                 <>
-                  <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-foreground">
+                  <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
                     {field.name}{field.readOnly && <span className="font-normal text-muted-foreground"> (lecture seule)</span>}
                   </label>
                   {field.kind === "text" && field.multiline ? (

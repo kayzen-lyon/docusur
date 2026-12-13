@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- fichier de données (réponses en JSX), sans composant : rien à préserver au rechargement à chaud. */
 import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
 import { COMPANY, HOST } from "@/lib/site";

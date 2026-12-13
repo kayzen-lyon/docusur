@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck,
   type LucideIcon
 } from "lucide-react";
 
@@ -44,6 +44,7 @@ export const tools: Tool[] = [
   { id: "deverrouiller", name: "Déverrouiller PDF", description: "Retire mot de passe et restrictions d'un PDF.", icon: Unlock, color: "text-emerald", category: "Sécurité" },
   { id: "proteger", name: "Protéger PDF", description: "Chiffre un PDF en AES-256 avec un mot de passe.", icon: Lock, color: "text-bright-red", category: "Sécurité" },
   { id: "signer-certificat", name: "Signature par certificat", description: "Signe un PDF avec votre certificat .p12/.pfx ou de test.", icon: FileKey, color: "text-trust-blue", category: "Sécurité" },
+  { id: "verifier-signature", name: "Vérifier une signature", description: "Contrôle les signatures numériques d'un PDF.", icon: BadgeCheck, color: "text-emerald", category: "Sécurité" },
   { id: "organiser", name: "Organiser PDF", description: "Réordonne les pages selon la liste que vous donnez.", icon: FileArchive, color: "text-trust-blue", category: "Gestion" },
   { id: "reparer", name: "Réparer PDF", description: "Reconstruit la structure d'un PDF endommagé.", icon: FileArchive, color: "text-bright-red", category: "Gestion" },
   { id: "numeros", name: "Numéros de pages", description: "Numérote les pages : position, format et départ au choix.", icon: FileText, color: "text-slate-text", category: "Édition" },

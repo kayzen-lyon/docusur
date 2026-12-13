@@ -856,4 +856,6 @@ export const processors: Record<string, ProcessorFn> = {
   'couper-pages': lazyNew4('splitPagesInHalf'),
   'filigrane-image': lazyNew4('imageWatermark'),
   'ajouter-marges': lazyNew4('addMargins'),
+  'signer-certificat': async (files, onProgress, options) =>
+    (await import('./certificate-sign')).signWithCertificate(files, onProgress, options),
 };

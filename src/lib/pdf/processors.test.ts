@@ -91,7 +91,8 @@ describe("registre des outils", () => {
 
   it("aucune description ne promet ce que le code ne fait pas", () => {
     const text = tools.map((tool) => `${tool.name} ${tool.description}`).join(" ").toLowerCase();
-    for (const claim of ["signature électronique", "pdf/a", "aucune trace", "intelligent", "certificat"]) {
+    // « certificat » est permis depuis l'outil « Signature par certificat », qui signe réellement (PKCS#7).
+    for (const claim of ["signature électronique", "pdf/a", "aucune trace", "intelligent"]) {
       expect(text).not.toContain(claim);
     }
   });
@@ -114,7 +115,7 @@ describe("registre des outils", () => {
         }
         if (option.showIf) {
           const controller = config.options?.find((candidate) => candidate.key === option.showIf?.key);
-          const values = controller?.choices?.map((choice) => choice.value) ?? [];
+          const values = controller?.type === "checkbox" ? ["oui", "non"] : controller?.choices?.map((choice) => choice.value) ?? [];
           if (!controller || option.showIf.equals.some((value) => !values.includes(value))) {
             problems.push(`${id}.${option.key} : condition d'affichage invalide`);
           }

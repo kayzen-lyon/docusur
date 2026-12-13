@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree,
   type LucideIcon
 } from "lucide-react";
 
@@ -67,6 +67,7 @@ export const tools: Tool[] = [
   { id: "texte-pdf", name: "Texte en PDF", description: "Met en page un fichier .txt dans un PDF.", icon: FileText, color: "text-slate-text", category: "Conversion" },
   { id: "markdown-pdf", name: "Markdown en PDF", description: "Met en page titres, paragraphes et listes Markdown.", icon: FileCode, color: "text-trust-blue", category: "Conversion" },
   { id: "csv-pdf", name: "CSV en PDF", description: "Présente un fichier CSV en tableau dans un PDF paysage.", icon: Table2, color: "text-emerald", category: "Conversion" },
+  { id: "signets", name: "Signets", description: "Crée et modifie le plan (signets) d'un PDF.", icon: ListTree, color: "text-trust-blue", category: "Édition" },
   { id: "remplir-formulaire", name: "Remplir un formulaire", description: "Remplit les champs d'un formulaire PDF, import FDF/XFDF.", icon: FormInput, color: "text-trust-blue", category: "Édition" },
   { id: "publipostage", name: "Publipostage", description: "Un formulaire PDF rempli par ligne d'un tableau CSV.", icon: Mails, color: "text-emerald", category: "Édition" },
   { id: "aplatir-formulaire", name: "Aplatir un formulaire", description: "Fige les champs remplis : ils ne sont plus modifiables.", icon: ListChecks, color: "text-trust-blue", category: "Édition" },

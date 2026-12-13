@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Upload, Plus, Copy, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
+import { RecipeEditor } from "@/components/docusur/automations/RecipeEditor";
 import { RecipeList, StepPills } from "@/components/docusur/automations/RecipeList";
 import { usePremium } from "@/hooks/use-premium";
 import { READ_ONLY_MESSAGE, useRecipes } from "@/hooks/use-recipes";
@@ -26,6 +27,7 @@ export default function AutomationsPage() {
   const [resetOpen, setResetOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const locked = lockedRecipeIds(recipes, premium);
@@ -36,9 +38,20 @@ export default function AutomationsPage() {
   const create = () => {
     if (readOnly) return setNotice({ tone: "error", text: READ_ONLY_MESSAGE });
     if (block) return showBlock();
+    openEditor(createRecipe("Nouvelle automatisation", ".pdf"));
+  };
+
+  const openEditor = (recipe: Recipe) => {
     setNotice(null);
-    // Pas encore enregistrée : l'éditeur (tâche 7) l'enregistrera.
-    setView({ kind: "edit", recipe: createRecipe("Nouvelle automatisation", ".pdf") });
+    setEditError(null);
+    setView({ kind: "edit", recipe });
+  };
+
+  const saveEdited = (recipe: Recipe) => {
+    const error = save(recipe);
+    if (error) return setEditError(error);
+    setNotice({ tone: "info", text: `« ${recipe.name} » a été enregistrée.` });
+    setView({ kind: "list" });
   };
 
   const duplicate = (recipe: Recipe) => {
@@ -66,8 +79,20 @@ export default function AutomationsPage() {
     if (fileInput.current) fileInput.current.value = "";
   };
 
+  if (view.kind === "edit") {
+    return (
+      <RecipeEditor
+        key={view.recipe.id}
+        recipe={view.recipe}
+        error={editError}
+        onSave={saveEdited}
+        onCancel={() => setView({ kind: "list" })}
+      />
+    );
+  }
+
   if (view.kind !== "list") {
-    // Provisoire : les tâches 7 (RecipeEditor) et 8 (RecipeRunner) remplacent cette section.
+    // Provisoire : la tâche 8 (RecipeRunner) remplace cette section.
     return (
       <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">
         <section aria-labelledby="automation-view-title">
@@ -178,7 +203,7 @@ export default function AutomationsPage() {
             recipes={recipes}
             locked={locked}
             onRun={(recipe) => setView({ kind: "run", recipe })}
-            onEdit={(recipe) => setView({ kind: "edit", recipe })}
+            onEdit={openEditor}
             onDuplicate={duplicate}
             onExport={exportOne}
             onDelete={(recipe) => {

@@ -132,8 +132,34 @@ describe('AutomationsPage', () => {
   it('« Nouvelle automatisation » ouvre l\'éditeur sans enregistrer', () => {
     renderPage();
     click(button('Nouvelle automatisation'));
-    expect(container.querySelector('h1')?.textContent).toBe('Nouvelle automatisation');
+    expect(container.querySelector('h1')?.textContent).toBe("Modifier l'automatisation");
+    expect(container.querySelector<HTMLInputElement>('#recipe-name')!.value).toBe('Nouvelle automatisation');
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    click(button('Annuler'));
+    expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("« Modifier » puis « Enregistrer » enregistre et revient à la liste avec une confirmation", () => {
+    seed([recipe('À modifier', 1000)]);
+    renderPage();
+    click(button(/Modifier/, item('À modifier')));
+    click(button('Enregistrer'));
+    expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
+    expect(text(container)).toContain('a été enregistrée');
+  });
+
+  it("enregistrement refusé : l'erreur reste dans l'éditeur", () => {
+    seed([recipe('À modifier', 1000)]);
+    renderPage();
+    click(button(/Modifier/, item('À modifier')));
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    });
+    click(button('Enregistrer'));
+    spy.mockRestore();
+    expect(container.querySelector('h1')?.textContent).toBe("Modifier l'automatisation");
+    expect(text(container)).toContain("Impossible d'enregistrer");
   });
 
   it('échec d\'enregistrement : l\'erreur est affichée, pas de confirmation', () => {

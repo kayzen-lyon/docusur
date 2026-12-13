@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed,
   type LucideIcon
 } from "lucide-react";
 
@@ -77,6 +77,7 @@ export const tools: Tool[] = [
   { id: "extraire-liens", name: "Extraire les liens", description: "Liste les liens cliquables du PDF, page par page.", icon: Link2, color: "text-trust-blue", category: "Avancé" },
   { id: "infos-pdf", name: "Infos du document", description: "Affiche pages, formats, auteur, dates et protection.", icon: Info, color: "text-slate-text", category: "Avancé" },
   { id: "empreinte", name: "Empreinte SHA-256", description: "Calcule l'empreinte d'un fichier pour le vérifier.", icon: ShieldCheck, color: "text-emerald", category: "Sécurité" },
+  { id: "censurer-zones", name: "Censurer des zones", description: "Efface ce que couvrent les zones tracées sur les pages.", icon: SquareDashed, color: "text-bright-red", category: "Sécurité" },
   { id: "anonymiser-rgpd", name: "Masquer les données personnelles", description: "Caviarde courriels, téléphones, IBAN et n° de sécu.", icon: UserX, color: "text-bright-red", category: "Sécurité" },
   { id: "detecter-langue", name: "Détecter la langue", description: "Estime la langue principale du texte d'un PDF.", icon: Languages, color: "text-trust-blue", category: "Avancé" },
   { id: "qr-code", name: "Générateur de QR code", description: "Crée un QR code en PNG ou SVG, couleurs au choix.", icon: QrCode, color: "text-trust-blue", category: "Avancé" },

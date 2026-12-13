@@ -76,6 +76,8 @@ export const PRODUCES: Record<string, string | ((options: OptionValues) => strin
   'image-convertir': (o) => (o.format === 'png' ? '.png' : o.format === 'jpg' ? '.jpg' : '.webp'),
   'heic-jpg': '.jpg',
   'pdf-markdown': '.md',
+  'pdf-html': (o) => (o.format === 'epub' ? '.epub' : o.format === 'json' ? '.json' : '.html'),
+  'epub-pdf': '.pdf',
   'extraire-tableaux': '.csv',
   livret: '.pdf',
   bates: '.pdf',

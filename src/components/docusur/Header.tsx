@@ -13,6 +13,7 @@ import {
   Search,
   ShieldCheck,
   Tag,
+  Workflow,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
 
 const NAV_LINKS = [
+  { to: "/automatisations", label: "Automatisations" },
   { to: "/tarifs", label: "Tarifs" },
   { to: "/securite", label: "Sécurité" },
   { to: "/a-propos", label: "À propos" },
@@ -39,6 +41,7 @@ const NAV_LINKS = [
 // « Espace Premium » : seulement si l'offre est ouverte (VITE_PREMIUM_ENABLED).
 const MOBILE_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/outils", label: "Tous les outils", icon: LayoutGrid },
+  { to: "/automatisations", label: "Automatisations", icon: Workflow },
   { to: "/tarifs", label: "Tarifs", icon: Tag },
   ...(PREMIUM_ENABLED ? [{ to: "/premium", label: "Espace Premium", icon: Crown }] : []),
   { to: "/securite", label: "Sécurité", icon: ShieldCheck },

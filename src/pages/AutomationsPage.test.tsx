@@ -1,0 +1,122 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRecipe } from '@/lib/automations/recipe';
+import { STORAGE_KEY } from '@/lib/automations/storage';
+import type { Recipe } from '@/lib/automations/types';
+
+const premium = vi.hoisted(() => ({ state: { enabled: true, premium: false } }));
+vi.mock('@/hooks/use-premium', () => ({ usePremium: () => premium.state }));
+
+import AutomationsPage from './AutomationsPage';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let container: HTMLDivElement;
+let root: Root;
+
+function recipe(name: string, lastUsedAt: number): Recipe {
+  return { ...createRecipe(name, '.pdf', lastUsedAt), steps: [{ toolId: 'compresser', options: {} }] };
+}
+
+function seed(recipes: Recipe[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, recipes }));
+}
+
+function renderPage() {
+  act(() => {
+    root.render(
+      <MemoryRouter>
+        <AutomationsPage />
+      </MemoryRouter>,
+    );
+  });
+}
+
+const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ');
+const buttons = (scope: ParentNode = document.body) => Array.from(scope.querySelectorAll('button'));
+function button(name: string | RegExp, scope: ParentNode = document.body): HTMLButtonElement {
+  const found = buttons(scope).find((b) => {
+    const label = b.getAttribute('aria-label') ?? text(b);
+    return typeof name === 'string' ? label === name : name.test(label);
+  });
+  if (!found) throw new Error(`Bouton introuvable : ${String(name)}`);
+  return found;
+}
+const click = (el: HTMLElement) => act(() => el.click());
+function item(name: string): HTMLElement {
+  const found = Array.from(document.querySelectorAll<HTMLElement>('li[aria-label]')).find((li) => li.getAttribute('aria-label') === name);
+  if (!found) throw new Error(`Recette introuvable : ${name}`);
+  return found;
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  premium.state = { enabled: true, premium: false };
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('AutomationsPage', () => {
+  it('sans recette : titre, trois modèles et bouton de création', () => {
+    renderPage();
+    expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
+    const page = text(container);
+    expect(page).toContain('Préparer pour envoi');
+    expect(page).toContain('Dossier numéroté');
+    expect(page).toContain('Anonymiser un document');
+    expect(button('Nouvelle automatisation')).toBeTruthy();
+  });
+
+  it('offre gratuite, 2 recettes : la plus ancienne est réservée à Premium, Lancer désactivé, Exporter actif', () => {
+    seed([recipe('Récente', 2000), recipe('Ancienne', 1000)]);
+    renderPage();
+    const old = item('Ancienne');
+    expect(text(old)).toContain('Réservé à Premium');
+    expect(button(/Lancer/, old).disabled).toBe(true);
+    expect(button(/Modifier/, old).disabled).toBe(true);
+    expect(button(/Exporter/, old).disabled).toBe(false);
+
+    const recent = item('Récente');
+    expect(text(recent)).not.toContain('Réservé à Premium');
+    expect(button(/Lancer/, recent).disabled).toBe(false);
+  });
+
+  it("stockage corrompu : affiche l'avertissement", () => {
+    localStorage.setItem(STORAGE_KEY, '{pas du json');
+    renderPage();
+    expect(text(container.querySelector('[role="alert"]')!)).toContain('illisibles');
+  });
+
+  it("offre gratuite pleine : « Nouvelle automatisation » montre le plafond au lieu d'ouvrir l'éditeur", () => {
+    seed([recipe('Unique', 1000)]);
+    renderPage();
+    click(button('Nouvelle automatisation'));
+    expect(text(container.querySelector('[role="alert"]')!)).toContain("Plafond de l'offre gratuite");
+    expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
+  });
+
+  it('« Copier dans mes automatisations » enregistre le modèle', () => {
+    renderPage();
+    click(button(/Copier dans mes automatisations/));
+    expect(item('Préparer pour envoi')).toBeTruthy();
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('Préparer pour envoi');
+  });
+
+  it('suppression avec confirmation', () => {
+    seed([recipe('À supprimer', 1000)]);
+    renderPage();
+    click(button(/Supprimer/, item('À supprimer')));
+    expect(item('À supprimer')).toBeTruthy();
+    click(button('Supprimer définitivement'));
+    expect(document.querySelector('li[aria-label="À supprimer"]')).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain('À supprimer');
+  });
+});

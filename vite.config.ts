@@ -109,6 +109,37 @@ const refuseHtmlResponses = {
   },
 };
 
+/**
+ * `vite preview` ne sert `dist/<route>/index.html` que si l'adresse finit par
+ * `/` : sans barre finale, chaque route prérendue recevait l'accueil. En
+ * production, Cloudflare sert la page prérendue à l'adresse sans barre finale
+ * (`html_handling: "drop-trailing-slash"` dans wrangler.jsonc) : l'aperçu fait
+ * de même.
+ */
+function previewPrerenderedRoutes(): Plugin {
+  return {
+    name: "docusur-preview-prerendered-routes",
+    configurePreviewServer(server) {
+      const outDir = path.resolve(server.config.root, server.config.build.outDir);
+      server.middlewares.use((req, _res, next) => {
+        const [pathname, query] = (req.url ?? "").split("?");
+        if (pathname && pathname !== "/" && !pathname.endsWith("/") && !path.extname(pathname)) {
+          let decoded: string;
+          try {
+            decoded = decodeURIComponent(pathname);
+          } catch {
+            return next();
+          }
+          if (existsSync(path.join(outDir, decoded, "index.html"))) {
+            req.url = `${pathname}/index.html${query === undefined ? "" : `?${query}`}`;
+          }
+        }
+        next();
+      });
+    },
+  };
+}
+
 const NINETY_DAYS = 60 * 60 * 24 * 90;
 
 // https://vitejs.dev/config/
@@ -128,6 +159,7 @@ export default defineConfig({
   plugins: [
     react(),
     docusurBuildFiles(),
+    previewPrerenderedRoutes(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,

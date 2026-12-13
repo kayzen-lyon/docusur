@@ -373,6 +373,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ], defaultValue: 'impaires' }] },
   // Flux personnalisé (composant PdfEditor)
   'editeur-pdf': { accept: '.pdf', multiple: false, available: true, noInput: true },
+  'remplir-formulaire': { accept: '.pdf', multiple: false, available: true, noInput: true },
 
   // ===== Vague 4 =====
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },

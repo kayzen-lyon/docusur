@@ -10,7 +10,13 @@ export interface PlanState {
   premium: boolean;
 }
 
-export type PlanBlockKind = 'premium-tool' | 'file-count' | 'file-size' | 'total-size';
+export type PlanBlockKind =
+  | 'premium-tool'
+  | 'file-count'
+  | 'file-size'
+  | 'total-size'
+  | 'automation-locked'
+  | 'automation-limit';
 
 export interface PlanBlock {
   kind: PlanBlockKind;

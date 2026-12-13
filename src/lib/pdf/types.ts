@@ -40,6 +40,12 @@ export interface ToolOption {
   showIf?: { key: string; equals: string[] };
   /** Champ mot de passe : afficher une indication de robustesse. */
   strength?: boolean;
+  /**
+   * Donnée personnelle ou secret possible : jamais écrite dans une recette
+   * d'automatisation ni dans un export, toujours demandée au lancement.
+   * Les champs `password` et `signature` le sont d'office.
+   */
+  sensitive?: boolean;
 }
 
 export interface ToolConfig {

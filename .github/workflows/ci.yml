@@ -67,7 +67,7 @@ jobs:
   e2e:
     # Tests de bout en bout sur le build de production servi par `vite preview`.
     name: Tests de bout en bout
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright ne prend pas encore en charge Ubuntu 26.04 (ubuntu-latest)
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

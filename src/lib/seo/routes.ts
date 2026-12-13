@@ -117,6 +117,15 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     priority: 0.6,
     sources: ["src/pages/SecurityPage.tsx"],
   },
+  {
+    path: "/automatisations",
+    title: "Automatisations PDF : enchaînez vos outils | DocuSûr",
+    description: "Enregistrez un enchaînement d'outils PDF et rejouez-le en un clic : tout s'exécute dans votre navigateur, vos fichiers ne le quittent pas.",
+    heading: "Automatisations : enchaînez vos outils",
+    changefreq: "monthly",
+    priority: 0.6,
+    sources: ["src/pages/AutomationsPage.tsx", "src/lib/automations/templates.ts"],
+  },
   PREMIUM
     ? {
         path: "/tarifs",

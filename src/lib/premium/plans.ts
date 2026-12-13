@@ -37,6 +37,12 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
   premium: TECHNICAL_LIMITS,
 };
 
+/** Plafonds des automatisations (recettes enregistrées, fichiers par lancement). */
+export const AUTOMATION_LIMITS: Record<PlanId, { maxRecipes: number; maxFilesPerRun: number }> = {
+  free: { maxRecipes: 1, maxFilesPerRun: 3 },
+  premium: { maxRecipes: Infinity, maxFilesPerRun: TECHNICAL_LIMITS.maxFilesPerTask },
+};
+
 /**
  * Outils réservés à Premium (identifiants de src/constants/tools.ts).
  * Comme chez iLovePDF, seule la reconnaissance de texte (OCR) est réservée.

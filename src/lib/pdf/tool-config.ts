@@ -111,7 +111,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   modifier: {
     accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'text', label: 'Texte à ajouter', placeholder: 'Votre texte ici', required: true },
+      { type: 'text', key: 'text', label: 'Texte à ajouter', placeholder: 'Votre texte ici', required: true, sensitive: true },
       { type: 'number', key: 'page', label: 'Page (1 = première)', min: 1, max: 9999, defaultValue: 1 },
       { type: 'number', key: 'x', label: 'Distance depuis le bord gauche (pt)', min: 0, max: 5000, defaultValue: 50 },
       { type: 'number', key: 'y', label: 'Distance depuis le haut (pt)', min: 0, max: 5000, defaultValue: 50,
@@ -123,7 +123,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   signer: {
     accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'name', label: 'Nom du signataire', placeholder: 'Jean Dupont', required: true },
+      { type: 'text', key: 'name', label: 'Nom du signataire', placeholder: 'Jean Dupont', required: true, sensitive: true },
       { type: 'number', key: 'page', label: 'Page', min: 1, max: 9999, defaultValue: 1 }
     ]
   },
@@ -138,7 +138,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   censurer: {
     accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'searchText', label: 'Texte(s) à censurer', placeholder: 'Séparez plusieurs termes par des virgules', required: true,
+      { type: 'text', key: 'searchText', label: 'Texte(s) à censurer', placeholder: 'Séparez plusieurs termes par des virgules', required: true, sensitive: true,
         hint: 'Chaque occurrence est supprimée du texte et remplacée par un bloc noir. Ne fonctionne pas sur un PDF numérisé.' }
     ]
   },
@@ -262,13 +262,13 @@ export const toolConfigs: Record<string, ToolConfig> = {
   'extraire-liens': { accept: '.pdf', multiple: false, available: true },
   'infos-pdf': { accept: '.pdf', multiple: false, available: true },
   empreinte: { accept: '', multiple: false, available: true,
-    options: [{ type: 'text', key: 'expected', label: 'Empreinte attendue (facultatif)', placeholder: '64 caractères hexadécimaux',
+    options: [{ type: 'text', key: 'expected', label: 'Empreinte attendue (facultatif)', placeholder: '64 caractères hexadécimaux', sensitive: true,
       hint: 'Si vous la renseignez, l\'outil indique si le fichier lui correspond.' }] },
   'anonymiser-rgpd': { accept: '.pdf', multiple: false, available: true },
   'detecter-langue': { accept: '.pdf', multiple: false, available: true },
   'qr-code': { accept: '', multiple: false, available: true, noInput: true,
     options: [
-      { type: 'text', key: 'text', label: 'Texte ou adresse à encoder', placeholder: 'https://…', required: true },
+      { type: 'text', key: 'text', label: 'Texte ou adresse à encoder', placeholder: 'https://…', required: true, sensitive: true },
       { type: 'select', key: 'format', label: 'Format', choices: [
         { value: 'png', label: 'PNG (image)' }, { value: 'svg', label: 'SVG (vectoriel, pour l\'impression)' },
       ], defaultValue: 'png' },
@@ -312,7 +312,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   livret: { accept: '.pdf', multiple: false, available: true },
   bates: { accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'prefix', label: 'Préfixe', placeholder: 'Ex. : DOC-' },
+      { type: 'text', key: 'prefix', label: 'Préfixe', placeholder: 'Ex. : DOC-', sensitive: true },
       { type: 'number', key: 'start', label: 'Numéro de départ', min: 0, max: 999999, defaultValue: 1 },
       { type: 'number', key: 'pad', label: 'Nombre de chiffres', min: 1, max: 10, defaultValue: 6 },
       { type: 'select', key: 'position', label: 'Position', choices: CORNERS, defaultValue: 'bottom-right' },
@@ -359,10 +359,10 @@ export const toolConfigs: Record<string, ToolConfig> = {
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },
   metadonnees: { accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'title', label: 'Titre', placeholder: 'Inchangé si vide' },
-      { type: 'text', key: 'author', label: 'Auteur', placeholder: 'Inchangé si vide' },
-      { type: 'text', key: 'subject', label: 'Sujet', placeholder: 'Inchangé si vide' },
-      { type: 'text', key: 'keywords', label: 'Mots-clés', placeholder: 'Séparés par des virgules',
+      { type: 'text', key: 'title', label: 'Titre', placeholder: 'Inchangé si vide', sensitive: true },
+      { type: 'text', key: 'author', label: 'Auteur', placeholder: 'Inchangé si vide', sensitive: true },
+      { type: 'text', key: 'subject', label: 'Sujet', placeholder: 'Inchangé si vide', sensitive: true },
+      { type: 'text', key: 'keywords', label: 'Mots-clés', placeholder: 'Séparés par des virgules', sensitive: true,
         hint: 'Seuls les champs renseignés sont modifiés. Pour tout effacer, utilisez l\'outil « Purge des métadonnées ».' },
     ] },
   'supprimer-annotations': { accept: '.pdf', multiple: false, available: true,

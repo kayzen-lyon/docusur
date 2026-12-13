@@ -5,7 +5,8 @@ import type { ProcessedResult } from '@/lib/pdf/types';
 import { uniqueNames } from '@/lib/ux/filename';
 import { summarizeSizeChange } from '@/lib/ux/size-summary';
 import { ContinueWith } from './tool/ContinueWith';
-import { ImageCompare, isComparableImage } from './tool/ImageCompare';
+import { ImageCompare } from './tool/ImageCompare';
+import { isComparableImage } from './tool/comparable-image';
 import { ResultFileRow } from './tool/ResultFileRow';
 
 interface ProcessingViewProps {

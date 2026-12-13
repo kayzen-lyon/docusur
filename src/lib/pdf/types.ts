@@ -40,6 +40,12 @@ export interface ToolOption {
   showIf?: { key: string; equals: string[] };
   /** Champ mot de passe : afficher une indication de robustesse. */
   strength?: boolean;
+  /**
+   * Donnée personnelle ou secret possible : jamais écrite dans une recette
+   * d'automatisation ni dans un export, toujours demandée au lancement.
+   * Les champs `password` et `signature` le sont d'office.
+   */
+  sensitive?: boolean;
 }
 
 export interface ToolConfig {
@@ -52,4 +58,10 @@ export interface ToolConfig {
   options?: ToolOption[];
   /** Outil générateur : aucun fichier d'entrée requis (ex. QR code, PDF de test). */
   noInput?: boolean;
+  /**
+   * Extension (avec le point) des fichiers produits, ex. `'.pdf'`. Une fonction
+   * quand elle dépend des réglages. Absent : sortie non réutilisable (archive,
+   * rapport) ou variable, l'outil ne peut être que la dernière étape d'une recette.
+   */
+  produces?: string | ((options: Record<string, string | number>) => string);
 }

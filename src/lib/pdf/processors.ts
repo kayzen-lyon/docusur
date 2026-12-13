@@ -834,6 +834,7 @@ export const processors: Record<string, ProcessorFn> = {
   bates: lazyNew2('batesNumbering'),
   'inverser-couleurs': lazyNew2('invertColors'),
   'pdf-markdown': lazyNew2('pdfToMarkdown'),
+  redresser: async (files, onProgress, options) => (await import('./deskew')).deskewPdf(files, onProgress, options),
   accessibilite: async (files, onProgress, options) => (await import('./accessibility-check')).accessibilityReport(files, onProgress, options),
   'pdf-html': async (files, onProgress, options) => (await import('./reflow')).pdfToReflow(files, onProgress, options),
   'epub-pdf': async (files, onProgress, options) => (await import('./reflow')).epubToPdf(files, onProgress, options),

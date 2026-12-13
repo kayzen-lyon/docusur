@@ -78,6 +78,7 @@ export const PRODUCES: Record<string, string | ((options: OptionValues) => strin
   'pdf-markdown': '.md',
   'pdf-html': (o) => (o.format === 'epub' ? '.epub' : o.format === 'json' ? '.json' : '.html'),
   'epub-pdf': '.pdf',
+  redresser: '.pdf',
   'extraire-tableaux': '.csv',
   livret: '.pdf',
   bates: '.pdf',

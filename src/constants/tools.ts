@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe, Accessibility,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe, Accessibility, RotateCcwSquare,
   type LucideIcon
 } from "lucide-react";
 
@@ -93,6 +93,7 @@ export const tools: Tool[] = [
   { id: "extraire-images", name: "Extraire les images", description: "Récupère les images du PDF en PNG, dans une archive ZIP.", icon: Images, color: "text-trust-blue", category: "Avancé" },
   { id: "pieces-jointes", name: "Extraire les pièces jointes", description: "Récupère les fichiers joints au PDF dans un ZIP.", icon: Paperclip, color: "text-slate-text", category: "Avancé" },
   { id: "lire-qr", name: "Lire un QR code", description: "Décode le QR code d'une image ou des pages d'un PDF.", icon: ScanLine, color: "text-trust-blue", category: "Avancé" },
+  { id: "redresser", name: "Redresser les scans", description: "Corrige l'inclinaison des pages numérisées de travers.", icon: RotateCcwSquare, color: "text-trust-blue", category: "Gestion" },
   { id: "livret", name: "Imposition livret", description: "Ordonne les pages pour imprimer, plier et agrafer.", icon: BookOpen, color: "text-trust-blue", category: "Gestion" },
   { id: "bates", name: "Numérotation Bates", description: "Numérote chaque page avec préfixe et zéros de tête.", icon: Hash, color: "text-bright-red", category: "Édition" },
   { id: "inverser-couleurs", name: "Mode nuit (inverser)", description: "Inverse les couleurs ; les pages deviennent des images.", icon: Moon, color: "text-slate-text", category: "Édition" },

@@ -24,6 +24,8 @@ export const COMPANY = {
   name: "KAYZEN",
   /** Nom commercial suivi de « EI », pour le pied de page et les documents. */
   legalName: "KAYZEN EI",
+  /** Code source public (AGPL-3.0, imposée par MuPDF). */
+  sourceCode: "https://github.com/kayzen-lyon/docusur",
   legalForm: "Entreprise individuelle (micro-entreprise)",
   /**
    * Personne physique exploitante. Affichée uniquement là où la loi l'impose

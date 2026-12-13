@@ -322,6 +322,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   'heic-jpg': { accept: '.heic,.heif', multiple: false, available: true,
     options: [{ type: 'range', key: 'quality', label: 'Qualité JPG', min: 10, max: 100, step: 2, unit: '%', defaultValue: 92 }] },
   'pdf-markdown': { accept: '.pdf', multiple: false, available: true },
+  accessibilite: { accept: '.pdf', multiple: false, available: true },
   'pdf-html': {
     accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'format', label: 'Format', defaultValue: 'html', choices: [

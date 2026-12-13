@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { ToolOptions } from "@/components/docusur/ToolOptions";
 import { tools } from "@/constants/tools";
 import { isSensitiveOption, startingExtensions } from "@/lib/automations/catalog";
 import { stepCandidates, storableOptions, validateRecipe } from "@/lib/automations/recipe";
-import type { Recipe } from "@/lib/automations/types";
+import type { Recipe, RecipeStep } from "@/lib/automations/types";
 import { toolConfigs } from "@/lib/pdf/tool-config";
 import { defaultOptionValues, isOptionVisible } from "@/lib/ux/option-persistence";
 
@@ -22,6 +22,9 @@ const FIELD =
 const ICON_BUTTON =
   "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 font-display text-sm font-semibold text-navy transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50";
 
+/** Étape du brouillon avec un identifiant propre à l'éditeur (jamais enregistré). */
+type EditorStep = RecipeStep & { id: string };
+
 const toolName = (toolId: string) => tools.find((tool) => tool.id === toolId)?.name ?? toolId;
 
 function extensionLabel(extension: string): string {
@@ -29,26 +32,71 @@ function extensionLabel(extension: string): string {
 }
 
 export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorProps) {
-  const [draft, setDraft] = useState<Recipe>(recipe);
+  const [meta, setMeta] = useState<Omit<Recipe, "steps">>(() => {
+    const { steps: _steps, ...rest } = recipe;
+    return rest;
+  });
+  const [items, setItems] = useState<EditorStep[]>(() => recipe.steps.map((step) => ({ ...step, id: crypto.randomUUID() })));
   const [picking, setPicking] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const pendingFocus = useRef<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  const draft: Recipe = useMemo(
+    () => ({ ...meta, steps: items.map(({ id: _id, ...step }) => step) }),
+    [meta, items],
+  );
+  const setDraft = (next: Recipe) => {
+    const { steps: _steps, ...rest } = next;
+    setMeta(rest);
+  };
+
+  // Après chaque rendu, place le focus là où l'action vient de le demander.
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    const target = root.current?.querySelector<HTMLElement>(pendingFocus.current);
+    pendingFocus.current = null;
+    target?.focus();
+  });
 
   const issues = useMemo(() => validateRecipe(draft), [draft]);
   const recipeIssues = issues.filter((issue) => issue.stepIndex === -1);
   const canSave = draft.name.trim() !== "" && issues.length === 0;
   const candidates = stepCandidates(draft, draft.steps.length);
 
-  const setSteps = (steps: Recipe["steps"]) => setDraft((current) => ({ ...current, steps }));
+  const stepSelector = (id: string, part: string) => `[data-step-id="${id}"] [data-part="${part}"]`;
 
   const addStep = (toolId: string) => {
     const options = storableOptions(toolId, defaultOptionValues(toolConfigs[toolId]?.options));
-    setSteps([...draft.steps, { toolId, options }]);
+    const id = crypto.randomUUID();
+    setItems([...items, { id, toolId, options }]);
     setPicking(false);
+    pendingFocus.current = stepSelector(id, "heading");
+    setAnnouncement(`Étape ajoutée en position ${items.length + 1}.`);
+  };
+
+  const closePicker = () => {
+    setPicking(false);
+    pendingFocus.current = "[data-add-step]";
   };
 
   const move = (index: number, delta: number) => {
-    const steps = [...draft.steps];
-    [steps[index], steps[index + delta]] = [steps[index + delta], steps[index]];
-    setSteps(steps);
+    const next = [...items];
+    const target = index + delta;
+    [next[index], next[target]] = [next[target], next[index]];
+    const id = next[target].id;
+    const stillCanMove = delta < 0 ? target > 0 : target < next.length - 1;
+    setItems(next);
+    pendingFocus.current = stepSelector(id, stillCanMove ? (delta < 0 ? "up" : "down") : "heading");
+    setAnnouncement(`Étape déplacée en position ${target + 1}.`);
+  };
+
+  const removeStep = (index: number) => {
+    const next = items.filter((_, i) => i !== index);
+    const neighbour = next[index] ?? next[index - 1];
+    setItems(next);
+    pendingFocus.current = neighbour ? stepSelector(neighbour.id, "heading") : "[data-add-step]";
+    setAnnouncement("Étape retirée.");
   };
 
   const submit = () => {
@@ -60,7 +108,10 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">
+    <div ref={root} className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">
+      <p role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <section aria-labelledby="editor-title" className="space-y-6">
         <h1 id="editor-title" className="!text-[length:clamp(1.5rem,1.2rem_+_1.4vw,2.25rem)]">
           Modifier l'automatisation
@@ -109,27 +160,28 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
         ))}
 
         <ol className="space-y-4" aria-label="Étapes de l'automatisation">
-          {draft.steps.map((step, index) => {
+          {items.map((step, index) => {
             const number = index + 1;
             const definitions = toolConfigs[step.toolId]?.options ?? [];
             const sensitive = definitions.filter((option) => isSensitiveOption(option) && isOptionVisible(option, definitions, step.options));
             const visibleDefinitions = definitions.filter((option) => !isSensitiveOption(option));
             const stepIssues = issues.filter((issue) => issue.stepIndex === index);
             return (
-              <li key={index} className="rounded-2xl border border-border bg-card p-5 shadow-e1">
+              <li key={step.id} data-step-id={step.id} className="rounded-2xl border border-border bg-card p-5 shadow-e1">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-navy">
+                  <h2 data-part="heading" tabIndex={-1} className="font-display text-lg font-bold text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                     Étape {number} · {toolName(step.toolId)}
                   </h2>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" className={ICON_BUTTON} disabled={index === 0} aria-label={`Monter l'étape ${number}`} onClick={() => move(index, -1)}>
+                    <button type="button" data-part="up" className={ICON_BUTTON} disabled={index === 0} aria-label={`Monter l'étape ${number}`} onClick={() => move(index, -1)}>
                       <ArrowUp className="h-4 w-4" aria-hidden="true" />
                       Monter
                     </button>
                     <button
                       type="button"
+                      data-part="down"
                       className={ICON_BUTTON}
-                      disabled={index === draft.steps.length - 1}
+                      disabled={index === items.length - 1}
                       aria-label={`Descendre l'étape ${number}`}
                       onClick={() => move(index, 1)}
                     >
@@ -140,7 +192,7 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
                       type="button"
                       className={ICON_BUTTON}
                       aria-label={`Retirer l'étape ${number}`}
-                      onClick={() => setSteps(draft.steps.filter((_, i) => i !== index))}
+                      onClick={() => removeStep(index)}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                       Retirer
@@ -158,7 +210,7 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
                   <ToolOptions
                     options={visibleDefinitions}
                     values={step.options}
-                    onChange={(values) => setSteps(draft.steps.map((s, i) => (i === index ? { ...s, options: values } : s)))}
+                    onChange={(values) => setItems(items.map((s, i) => (i === index ? { ...s, options: values } : s)))}
                   />
                 )}
                 {sensitive.length > 0 && (
@@ -175,9 +227,17 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
 
         <div>
           {picking ? (
-            <div className="rounded-2xl border border-border bg-card p-2 shadow-e1">
+            <div
+              className="rounded-2xl border border-border bg-card p-2 shadow-e1"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  closePicker();
+                }
+              }}
+            >
               <Command>
-                <CommandInput placeholder="Rechercher un outil…" aria-label="Rechercher un outil" />
+                <CommandInput autoFocus placeholder="Rechercher un outil…" aria-label="Rechercher un outil" />
                 <CommandList>
                   <CommandEmpty>Aucun outil ne correspond.</CommandEmpty>
                   <CommandGroup heading="Outils disponibles pour cette étape">
@@ -192,12 +252,12 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
                   </CommandGroup>
                 </CommandList>
               </Command>
-              <button type="button" className="btn btn-sm btn-outline m-2" onClick={() => setPicking(false)}>
+              <button type="button" className="btn btn-sm btn-outline m-2" onClick={closePicker}>
                 Annuler
               </button>
             </div>
           ) : (
-            <button type="button" className="btn btn-md btn-outline" onClick={() => setPicking(true)}>
+            <button type="button" data-add-step className="btn btn-md btn-outline" onClick={() => setPicking(true)}>
               <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
               Ajouter une étape
             </button>

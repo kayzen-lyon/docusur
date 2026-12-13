@@ -108,4 +108,74 @@ describe('RecipeEditor', () => {
     renderEditor({ ...withSteps('.pdf', { toolId: 'compresser', options: {} }), name: '   ' });
     expect(button('Enregistrer').disabled).toBe(true);
   });
+
+  describe('focus et annonces', () => {
+    const three = () =>
+      withSteps('.pdf', { toolId: 'compresser', options: {} }, { toolId: 'pivoter', options: {} }, { toolId: 'proteger', options: {} });
+    const live = () => text(container.querySelector('[role="status"]')!);
+    const headingText = (el: Element | null) => text(el!.closest('li')!.querySelector('h2')!);
+
+    it('Monter : le focus suit l\'étape déplacée et la position est annoncée', () => {
+      renderEditor(three());
+      click(button("Monter l'étape 3"));
+      expect(document.activeElement).toBe(button("Monter l'étape 2"));
+      expect(headingText(document.activeElement)).toContain('Protéger');
+      expect(live()).toContain('position 2');
+    });
+
+    it('Monter en tête de liste : le focus passe au titre de l\'étape', () => {
+      renderEditor(three());
+      click(button("Monter l'étape 2"));
+      expect(document.activeElement?.tagName).toBe('H2');
+      expect(text(document.activeElement!)).toContain('Étape 1');
+      expect(live()).toContain('position 1');
+    });
+
+    it('Descendre : le focus suit, puis passe au titre en fin de liste', () => {
+      renderEditor(three());
+      click(button("Descendre l'étape 1"));
+      expect(document.activeElement).toBe(button("Descendre l'étape 2"));
+      click(button("Descendre l'étape 2"));
+      expect(document.activeElement?.tagName).toBe('H2');
+      expect(text(document.activeElement!)).toContain('Étape 3');
+      expect(live()).toContain('position 3');
+    });
+
+    it('Retirer : le focus va au titre de l\'étape suivante, puis à « Ajouter une étape »', () => {
+      renderEditor(withSteps('.pdf', { toolId: 'compresser', options: {} }, { toolId: 'pivoter', options: {} }));
+      click(button("Retirer l'étape 1"));
+      expect(document.activeElement?.tagName).toBe('H2');
+      expect(text(document.activeElement!)).toContain('Étape 1 · Faire pivoter');
+      expect(live()).toContain('retirée');
+      click(button("Retirer l'étape 1"));
+      expect(document.activeElement).toBe(button('Ajouter une étape'));
+    });
+
+    it('le sélecteur : champ focalisé, Échap le ferme et rend le focus au bouton', () => {
+      renderEditor(withSteps('.pdf', { toolId: 'compresser', options: {} }));
+      click(button('Ajouter une étape'));
+      const input = document.querySelector('[cmdk-input]')!;
+      expect(document.activeElement).toBe(input);
+      act(() => {
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+      expect(document.querySelector('[cmdk-input]')).toBeNull();
+      expect(document.activeElement).toBe(button('Ajouter une étape'));
+    });
+
+    it('choisir un outil place le focus sur le titre de la nouvelle étape', () => {
+      renderEditor(withSteps('.pdf', { toolId: 'compresser', options: {} }));
+      click(button('Ajouter une étape'));
+      click(document.querySelector<HTMLElement>('[cmdk-item]')!);
+      expect(document.activeElement?.tagName).toBe('H2');
+      expect(text(document.activeElement!)).toContain('Étape 2');
+    });
+
+    it('l\'identifiant d\'éditeur n\'est jamais enregistré', () => {
+      const { onSave } = renderEditor(three());
+      click(button('Enregistrer'));
+      const saved = onSave.mock.calls[0][0] as Recipe;
+      expect(saved.steps.every((step) => Object.keys(step).sort().join() === 'options,toolId')).toBe(true);
+    });
+  });
 });

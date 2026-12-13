@@ -15,6 +15,9 @@
 // la page Automatisations ajoute 0,4 ko au démarrage (fiche SEO, lien du menu,
 // marqueurs de champs sensibles) ; sa table d'extensions et son code sont chargés
 // à la demande.
+// 13 décembre 2026 (2) : la palette de commandes (Ctrl+K), qui embarquait la
+// configuration complète des outils, est chargée à sa première ouverture :
+// entrée ramenée de 62,0 à 47,8 ko, JavaScript initial de 180,4 à 166,2 ko.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';

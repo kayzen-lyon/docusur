@@ -322,6 +322,23 @@ export const toolConfigs: Record<string, ToolConfig> = {
   'heic-jpg': { accept: '.heic,.heif', multiple: false, available: true,
     options: [{ type: 'range', key: 'quality', label: 'Qualité JPG', min: 10, max: 100, step: 2, unit: '%', defaultValue: 92 }] },
   'pdf-markdown': { accept: '.pdf', multiple: false, available: true },
+  'pdf-html': {
+    accept: '.pdf', multiple: false, available: true,
+    options: [{ type: 'select', key: 'format', label: 'Format', defaultValue: 'html', choices: [
+      { value: 'html', label: 'Page web HTML (lisible sur mobile)' }, { value: 'epub', label: 'Livre EPUB (liseuse)' },
+      { value: 'json', label: 'JSON (titres et paragraphes, pour un programme)' },
+    ], hint: 'Le texte est réagencé : titres devinés d\'après la taille, paragraphes recollés. Les images et tableaux ne sont pas repris.' }],
+  },
+  'epub-pdf': {
+    accept: '.epub', multiple: false, available: true,
+    options: [
+      { type: 'select', key: 'pageSize', label: 'Format de page', defaultValue: 'a5', choices: [
+        { value: 'a5', label: 'A5 (148 × 210 mm)' }, { value: 'a4', label: 'A4 (210 × 297 mm)' },
+        { value: 'lettre', label: 'Lettre US' }, { value: 'poche', label: 'Poche (110 × 176 mm)' },
+      ] },
+      { type: 'range', key: 'fontSize', label: 'Taille du texte', min: 7, max: 24, step: 1, unit: ' pt', defaultValue: 11 },
+    ],
+  },
   'extraire-tableaux': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'separator', label: 'Séparateur de colonnes', choices: [
       { value: ';', label: 'Point-virgule (Excel en français)' }, { value: ',', label: 'Virgule (standard international)' },

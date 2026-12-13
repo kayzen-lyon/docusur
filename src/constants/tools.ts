@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe,
   type LucideIcon
 } from "lucide-react";
 
@@ -99,6 +99,8 @@ export const tools: Tool[] = [
   { id: "scanner-camera", name: "Scanner avec la caméra", description: "Photographie des pages et les réunit en PDF.", icon: Camera, color: "text-trust-blue", category: "Gestion" },
 
   // ===== Vague 3 =====
+  { id: "epub-pdf", name: "EPUB en PDF", description: "Met en page un livre EPUB, sommaire repris en signets.", icon: BookText, color: "text-trust-blue", category: "Conversion" },
+  { id: "pdf-html", name: "PDF en HTML ou EPUB", description: "Texte réagençable : page web, livre EPUB ou JSON.", icon: Globe, color: "text-slate-text", category: "Conversion" },
   { id: "json-pdf", name: "JSON en PDF", description: "Met en page un fichier JSON indenté dans un PDF.", icon: Braces, color: "text-slate-text", category: "Conversion" },
   { id: "page-blanche", name: "Ajouter une page blanche", description: "Insère des pages blanches à l'endroit choisi.", icon: FilePlus2, color: "text-trust-blue", category: "Gestion" },
   { id: "dupliquer-pages", name: "Dupliquer des pages", description: "Répète les pages indiquées, une ou plusieurs fois.", icon: Copy, color: "text-trust-blue", category: "Gestion" },

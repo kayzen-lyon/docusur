@@ -139,4 +139,20 @@ describe('runRecipe', () => {
     for (let i = 1; i < pcts.length; i++) expect(pcts[i]).toBeGreaterThanOrEqual(pcts[i - 1]);
     expect(seen.some((p) => p.status === 'Fichier 2/3 · Étape 1/2 · Compresser PDF')).toBe(true);
   });
+
+  it('notes : messages des étapes, préfixés, sans les messages techniques « __ »', async () => {
+    const compress: ProcessorFn = async (files) => ({ files: [out(`c-${files[0].name}`)], message: 'Aucune donnée trouvée.' });
+    const split: ProcessorFn = async () => ({ files: [out('x.pdf')], message: '__interne' });
+    const report = await runRecipe(recipe('compresser', 'diviser'), [pdf('a.pdf')], 'separate', {},
+      { registry: { compresser: compress, diviser: split } });
+    const o = report.outcomes[0];
+    expect('notes' in o && o.notes).toEqual(['Étape 1 (Compresser PDF) : Aucune donnée trouvée.']);
+  });
+
+  it('notes : vide quand aucun message', async () => {
+    const report = await runRecipe(recipe('compresser'), [pdf('a.pdf')], 'separate', {},
+      { registry: { compresser: async () => ({ files: [out('x.pdf')] }) } });
+    const o = report.outcomes[0];
+    expect('notes' in o && o.notes).toEqual([]);
+  });
 });

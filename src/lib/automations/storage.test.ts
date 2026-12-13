@@ -103,4 +103,27 @@ describe('parseRecipeFile', () => {
     expect('error' in parseRecipeFile(JSON.stringify({ version: 2, recipes: [] }))).toBe(true);
     expect('error' in parseRecipeFile(JSON.stringify({ version: 1, recipes: [] }))).toBe(true);
   });
+
+  const importing = (steps: unknown[]) =>
+    parseRecipeFile(JSON.stringify({ version: 1, recipes: [{ ...recipeOf('X', []), steps }] }));
+
+  it("refuse un outil connu mais non automatisable (signature, scanner, éditeur…)", () => {
+    for (const toolId of ['signature-manuscrite', 'scanner-camera', 'editeur-pdf', 'filigrane-image', 'qr-code']) {
+      const result = importing([{ toolId, options: {} }]);
+      expect('error' in result && result.error).toContain(toolId);
+    }
+  });
+
+  it('ne garde que les réglages valides (choix, bornes, types)', () => {
+    const result = importing([
+      { toolId: 'compresser', options: { level: 'inexistant' } },
+      { toolId: 'filigrane', options: { text: 'DRAFT', repeat: 'mosaique', opacity: 500, angle: { x: 1 }, rotation: true } },
+      { toolId: 'filigrane', options: { text: 42, opacity: 40 } },
+    ]);
+    if (!('recipe' in result)) throw new Error(result.error);
+    const [a, b, c] = result.recipe.steps;
+    expect(a.options).toEqual({});
+    expect(b.options).toEqual({ text: 'DRAFT', repeat: 'mosaique' });
+    expect(c.options).toEqual({ opacity: 40 });
+  });
 });

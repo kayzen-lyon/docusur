@@ -25,9 +25,9 @@ function withSteps(input: string, ...steps: Recipe['steps']): Recipe {
   return { ...createRecipe('Test', input), steps };
 }
 
-function renderEditor(recipe: Recipe, onSave = vi.fn(), onCancel = vi.fn()) {
+function renderEditor(recipe: Recipe, onSave = vi.fn(), onCancel = vi.fn(), isNew = false) {
   act(() => {
-    root.render(<RecipeEditor recipe={recipe} onSave={onSave} onCancel={onCancel} />);
+    root.render(<RecipeEditor recipe={recipe} isNew={isNew} onSave={onSave} onCancel={onCancel} />);
   });
   return { onSave, onCancel };
 }
@@ -56,6 +56,17 @@ afterEach(() => {
 });
 
 describe('RecipeEditor', () => {
+  it('recette vide : l\'invite « Ajoutez au moins une étape. » n\'est pas une alerte', () => {
+    renderEditor(withSteps('.pdf'));
+    expect(text(container)).toContain('Ajoutez au moins une étape.');
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('titre « Nouvelle automatisation » pour une recette non enregistrée', () => {
+    renderEditor(withSteps('.pdf'), vi.fn(), vi.fn(), true);
+    expect(container.querySelector('h1')?.textContent).toBe('Nouvelle automatisation');
+  });
+
   it('« Ajouter une étape » après compresser ne propose pas jpg-pdf', () => {
     renderEditor(withSteps('.pdf', { toolId: 'compresser', options: {} }));
     click(button('Ajouter une étape'));

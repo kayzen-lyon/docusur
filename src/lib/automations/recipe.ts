@@ -5,7 +5,7 @@ import type { Tool } from '@/constants/tools';
 import { toolConfigs } from '@/lib/pdf/tool-config';
 import type { ToolOption } from '@/lib/pdf/types';
 import { acceptedExtensions, isAcceptedName } from '@/lib/ux/file-intake';
-import { isOptionVisible, type OptionValues } from '@/lib/ux/option-persistence';
+import { isOptionVisible, sanitizeSavedOptions, type OptionValues } from '@/lib/ux/option-persistence';
 import { isAutomatable, isSensitiveOption, outputExtension, toolsAccepting } from './catalog';
 import type { Recipe, RecipeIssue } from './types';
 
@@ -63,6 +63,22 @@ export function storableOptions(toolId: string, options: OptionValues): OptionVa
     kept[option.key] = options[option.key];
   }
   return kept;
+}
+
+/**
+ * Réglages d'une recette lue depuis un fichier ou le stockage : `storableOptions`
+ * en plus strict. Une valeur hors choix, hors bornes ou de mauvais type est ignorée.
+ */
+export function sanitizeStepOptions(toolId: string, options: unknown): OptionValues {
+  const definitions = (toolConfigs[toolId]?.options ?? []).filter((option) => !isSensitiveOption(option));
+  const clean = sanitizeSavedOptions(definitions, options);
+  if (typeof options !== 'object' || options === null || Array.isArray(options)) return clean;
+  const record = options as Record<string, unknown>;
+  for (const option of definitions) {
+    const value = record[option.key];
+    if ((option.type === 'text') && typeof value === 'string') clean[option.key] = value;
+  }
+  return clean;
 }
 
 /** Champs à demander au lancement, dans l'ordre des étapes, en ne gardant que les visibles. */

@@ -25,7 +25,7 @@ export interface StepFailure {
 }
 
 export type FileOutcome =
-  | { source: string; files: ProcessedFile[] }
+  | { source: string; files: ProcessedFile[]; notes: string[] }
   | { source: string; failure: StepFailure };
 
 export interface RunReport {
@@ -90,6 +90,7 @@ export async function runRecipe(
     const unit = units[u];
     let current = unit.files;
     let outputs: ProcessedFile[] = [];
+    const notes: string[] = [];
     let failure: StepFailure | null = null;
 
     for (let s = 0; s < stepCount && !failure; s++) {
@@ -118,6 +119,7 @@ export async function runRecipe(
         }
 
         const produced: ProcessedFile[] = [];
+        const stepNotes: string[] = [];
         for (let b = 0; b < batches.length; b++) {
           if (signal?.aborted) return cancelled;
           const result = await fn(
@@ -126,12 +128,15 @@ export async function runRecipe(
             stepOptions,
           );
           produced.push(...result.files);
+          const message = result.message?.trim();
+          if (message && !message.startsWith('__') && !stepNotes.includes(message)) stepNotes.push(message);
         }
         if (signal?.aborted) return cancelled;
         if (produced.length === 0) {
           throw new StepError(`L'étape ${s + 1} (${name}) n'a produit aucun fichier.`);
         }
         outputs = produced;
+        notes.push(...stepNotes.map((m) => `Étape ${s + 1} (${name}) : ${m}`));
         current = produced.map(toFile);
       } catch (error) {
         if (signal?.aborted) return cancelled;
@@ -149,7 +154,7 @@ export async function runRecipe(
       emit(u, stepCount - 1, 1);
       outcomes.push({ source: unit.source, failure });
     } else {
-      outcomes.push({ source: unit.source, files: renameUnique(outputs) });
+      outcomes.push({ source: unit.source, files: renameUnique(outputs), notes });
     }
   }
 
@@ -161,7 +166,7 @@ export async function runRecipe(
   let i = 0;
   const final = outcomes.map((o): FileOutcome =>
     'files' in o
-      ? { source: o.source, files: o.files.map((f) => ({ ...f, filename: names[i++] })) }
+      ? { source: o.source, files: o.files.map((f) => ({ ...f, filename: names[i++] })), notes: o.notes }
       : o,
   );
 

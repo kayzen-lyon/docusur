@@ -23,7 +23,9 @@ function fromTemplate(template: RecipeTemplate): Recipe {
 }
 
 export default function AutomationsPage() {
-  const premium = usePremium();
+  const { enabled, premium: licensed, loading } = usePremium();
+  // Pendant le chargement de la licence, on n'applique pas les plafonds gratuits.
+  const premium = { enabled, premium: licensed || loading };
   const { recipes, warning, readOnly, save, remove, markUsed, importText, reset } = useRecipes();
   const [resetOpen, setResetOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
@@ -49,6 +51,10 @@ export default function AutomationsPage() {
   };
 
   const saveEdited = (recipe: Recipe) => {
+    // Un autre onglet a pu enregistrer une recette depuis l'ouverture de l'éditeur.
+    if (!recipes.some((r) => r.id === recipe.id) && block) {
+      return setEditError(`${block.title}. ${block.message}`);
+    }
     const error = save(recipe);
     if (error) return setEditError(error);
     setNotice({ tone: "info", text: `« ${recipe.name} » a été enregistrée.` });
@@ -75,7 +81,13 @@ export default function AutomationsPage() {
 
   const importFile = async (file: File | undefined) => {
     if (!file) return;
-    const error = importText(await file.text());
+    let content: string | null = null;
+    try {
+      content = await file.text();
+    } catch {
+      content = null;
+    }
+    const error = content === null ? "Ce fichier n'a pas pu être lu." : importText(content);
     setNotice(error ? { tone: "error", text: error } : { tone: "info", text: "Automatisation importée." });
     if (fileInput.current) fileInput.current.value = "";
   };
@@ -85,6 +97,7 @@ export default function AutomationsPage() {
       <RecipeEditor
         key={view.recipe.id}
         recipe={view.recipe}
+        isNew={!recipes.some((r) => r.id === view.recipe.id)}
         error={editError}
         onSave={saveEdited}
         onCancel={() => setView({ kind: "list" })}
@@ -225,13 +238,13 @@ export default function AutomationsPage() {
               <div className="mt-auto flex flex-wrap gap-2 pt-4">
                 <button
                   type="button"
-                  className="btn btn-sm btn-primary"
+                  className="btn btn-sm btn-primary min-h-11"
                   onClick={() => setView({ kind: "run", recipe: fromTemplate(template) })}
                 >
                   <Play className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   Utiliser<span className="sr-only"> {template.name}</span>
                 </button>
-                <button type="button" className="btn btn-sm btn-outline" onClick={() => copyTemplate(template)}>
+                <button type="button" className="btn btn-sm btn-outline min-h-11" onClick={() => copyTemplate(template)}>
                   <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   Copier dans mes automatisations<span className="sr-only"> : {template.name}</span>
                 </button>

@@ -2,7 +2,8 @@
 // jamais écrite : chaque étape passe par `storableOptions`.
 
 import { toolConfigs } from '@/lib/pdf/tool-config';
-import { storableOptions } from './recipe';
+import { isAutomatable } from './catalog';
+import { sanitizeStepOptions, storableOptions } from './recipe';
 import type { Recipe, RecipeStep } from './types';
 
 export const STORAGE_KEY = 'docusur:automatisations';
@@ -11,20 +12,22 @@ export const FORMAT_VERSION = 1;
 const WARNING_UNREADABLE = "Vos automatisations enregistrées sont illisibles : elles n'ont pas été chargées.";
 const WARNING_NEWER = 'Vos automatisations ont été créées avec une version plus récente de DocuSûr : elles ne sont pas affichées.';
 
-type Parsed = { recipes: Recipe[] } | { error: 'unreadable' | 'newer' | 'unknown-tool'; toolId?: string };
+type Parsed = { recipes: Recipe[] } | { error: 'unreadable' | 'newer' | 'unknown-tool' | 'not-automatable'; toolId?: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function parseStep(value: unknown): RecipeStep | string | null {
+function parseStep(value: unknown): RecipeStep | { unknownTool: string } | { notAutomatable: string } | null {
   if (!isRecord(value) || typeof value.toolId !== 'string') return null;
-  if (!toolConfigs[value.toolId]) return value.toolId;
-  const options = isRecord(value.options) ? value.options : {};
-  return { toolId: value.toolId, options: storableOptions(value.toolId, options as Recipe['steps'][number]['options']) };
+  if (!toolConfigs[value.toolId]) return { unknownTool: value.toolId };
+  if (!isAutomatable(value.toolId)) return { notAutomatable: value.toolId };
+  return { toolId: value.toolId, options: sanitizeStepOptions(value.toolId, value.options) };
 }
 
-function parseRecipe(value: unknown): Recipe | { unknownTool: string } | null {
+type BadTool = { unknownTool: string } | { notAutomatable: string };
+
+function parseRecipe(value: unknown): Recipe | BadTool | null {
   if (!isRecord(value) || typeof value.name !== 'string' || typeof value.input !== 'string' || !Array.isArray(value.steps)) {
     return null;
   }
@@ -32,7 +35,7 @@ function parseRecipe(value: unknown): Recipe | { unknownTool: string } | null {
   for (const raw of value.steps) {
     const step = parseStep(raw);
     if (step === null) return null;
-    if (typeof step === 'string') return { unknownTool: step };
+    if ('unknownTool' in step || 'notAutomatable' in step) return step;
     steps.push(step);
   }
   const number = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -62,6 +65,7 @@ function parseDocument(text: string): Parsed {
     const recipe = parseRecipe(raw);
     if (recipe === null) return { error: 'unreadable' };
     if ('unknownTool' in recipe) return { error: 'unknown-tool', toolId: recipe.unknownTool };
+    if ('notAutomatable' in recipe) return { error: 'not-automatable', toolId: recipe.notAutomatable };
     recipes.push(recipe);
   }
   return { recipes };
@@ -116,6 +120,7 @@ export function parseRecipeFile(text: string, now: number = Date.now()): { recip
   const parsed = parseDocument(text);
   if ('error' in parsed) {
     if (parsed.error === 'unknown-tool') return { error: `Cette recette utilise un outil inconnu : « ${parsed.toolId} ».` };
+    if (parsed.error === 'not-automatable') return { error: `Cette recette utilise un outil qui ne peut pas être automatisé : « ${parsed.toolId} ».` };
     if (parsed.error === 'newer') return { error: 'Ce fichier a été créé avec une version plus récente de DocuSûr.' };
     return { error: "Ce fichier n'est pas une recette DocuSûr valide." };
   }

@@ -11,6 +11,8 @@ import { defaultOptionValues, isOptionVisible } from "@/lib/ux/option-persistenc
 
 interface RecipeEditorProps {
   recipe: Recipe;
+  /** Recette pas encore enregistrée : titre « Nouvelle automatisation ». */
+  isNew?: boolean;
   onSave: (recipe: Recipe) => void;
   onCancel: () => void;
   /** Erreur d'enregistrement renvoyée par la page (stockage plein ou en lecture seule). */
@@ -31,7 +33,7 @@ function extensionLabel(extension: string): string {
   return `${extension.slice(1).toUpperCase()} (${extension})`;
 }
 
-export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorProps) {
+export function RecipeEditor({ recipe, isNew = false, onSave, onCancel, error }: RecipeEditorProps) {
   const [meta, setMeta] = useState<Omit<Recipe, "steps">>(() => {
     const { steps: _steps, ...rest } = recipe;
     return rest;
@@ -114,7 +116,7 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
       </p>
       <section aria-labelledby="editor-title" className="space-y-6">
         <h1 id="editor-title" className="!text-[length:clamp(1.5rem,1.2rem_+_1.4vw,2.25rem)]">
-          Modifier l'automatisation
+          {isNew ? "Nouvelle automatisation" : "Modifier l'automatisation"}
         </h1>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -154,7 +156,7 @@ export function RecipeEditor({ recipe, onSave, onCancel, error }: RecipeEditorPr
         </div>
 
         {recipeIssues.map((issue) => (
-          <p key={issue.message} role="alert" className="rounded-2xl border border-bright-red/40 bg-bright-red/5 px-4 py-3 text-sm text-navy">
+          <p key={issue.message} className="rounded-2xl border border-border bg-secondary px-4 py-3 text-sm text-navy">
             {issue.message}
           </p>
         ))}

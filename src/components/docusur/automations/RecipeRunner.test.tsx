@@ -34,6 +34,7 @@ const pdf = (name: string) => new File(['x'], name, { type: 'application/pdf' })
 const done = (...names: string[]): RunReport['outcomes'][number] => ({
   source: 'src',
   files: names.map((n) => ({ filename: n, blob: new Blob(['x']) })),
+  notes: [],
 });
 
 function render(recipe: Recipe, run = vi.fn(), locked = false, onDone = vi.fn(), onBack = vi.fn()) {
@@ -91,7 +92,8 @@ describe('RecipeRunner', () => {
     expect(document.body.textContent).toContain('Comment traiter les fichiers ?');
     const radios = document.querySelectorAll<HTMLInputElement>('input[type="radio"]');
     expect(radios).toHaveLength(2);
-    expect(radios[0].checked).toBe(true);
+    expect(radios[1].checked).toBe(true);
+    expect(radios[0].disabled).toBe(true);
     expect(document.body.textContent).toContain('Chaque fichier séparément');
     expect(document.body.textContent).toContain('Tous les fichiers ensemble');
   });
@@ -101,7 +103,6 @@ describe('RecipeRunner', () => {
     const recipe = withSteps('.pdf', { toolId: 'fusionner', options: {} });
     render(recipe, run);
     await addFiles(pdf('a.pdf'), pdf('b.pdf'));
-    click(document.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1]);
     await launch();
     expect(run).toHaveBeenCalledTimes(1);
     expect(run.mock.calls[0][0]).toBe(recipe);
@@ -132,11 +133,11 @@ describe('RecipeRunner', () => {
     expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe('');
   });
 
-  it('affiche un blocage de plafond et désactive « Lancer »', async () => {
+  it('offre gratuite : la zone annonce le plafond de 3 fichiers de l’automatisation', async () => {
     render(withSteps('.pdf', { toolId: 'compresser', options: {} }));
     await addFiles(pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf'), pdf('d.pdf'));
-    expect(document.body.textContent).toContain("Plafond de l'offre gratuite atteint");
-    expect(button('Lancer').disabled).toBe(true);
+    expect(document.body.textContent).toContain('jusqu\'à 3 fichiers');
+    expect(document.body.textContent).not.toContain('jusqu\'à 10 fichiers');
   });
 
   it('une recette verrouillée ne peut pas être lancée', async () => {
@@ -220,5 +221,68 @@ describe('RecipeRunner', () => {
     const { onBack } = render(withSteps('.pdf', { toolId: 'compresser', options: {} }));
     click(button('Retour'));
     expect(onBack).toHaveBeenCalled();
+  });
+
+  it('mode « ensemble » par défaut pour une 1re étape multiple, « séparément » désactivé si minFiles > 1', async () => {
+    const run = vi.fn().mockResolvedValue({ outcomes: [done('a.pdf')], cancelled: false });
+    render(withSteps('.pdf', { toolId: 'fusionner', options: {} }), run);
+    await addFiles(pdf('a.pdf'), pdf('b.pdf'));
+    await launch();
+    expect(run.mock.calls[0][2]).toBe('together');
+  });
+
+  it('mode « séparément » reste possible quand minFiles vaut 1 (jpg-pdf)', () => {
+    render(withSteps('.jpg', { toolId: 'jpg-pdf', options: {} }));
+    const radios = document.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    expect(radios[0].disabled).toBe(false);
+    expect(radios[1].checked).toBe(true);
+  });
+
+  it('affiche les notes des étapes avec le résultat', async () => {
+    const run = vi.fn().mockResolvedValue({
+      outcomes: [{ source: 'a.pdf', files: [{ filename: 'a.pdf', blob: new Blob(['x']) }], notes: ['Étape 1 (Compresser PDF) : Aucune donnée trouvée.'] }],
+      cancelled: false,
+    } satisfies RunReport);
+    render(withSteps('.pdf', { toolId: 'compresser', options: {} }), run);
+    await addFiles(pdf('a.pdf'));
+    await launch();
+    expect(document.body.textContent).toContain('Étape 1 (Compresser PDF) : Aucune donnée trouvée.');
+  });
+
+  it('refuse de lancer une recette invalide, avec le message', async () => {
+    const run = vi.fn();
+    render(withSteps('.pdf', { toolId: 'signature-manuscrite', options: {} }), run);
+    await addFiles(pdf('a.pdf'));
+    expect(button('Lancer').disabled).toBe(true);
+    expect(document.body.textContent).toContain("Cet outil n'est pas utilisable dans une recette.");
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('licence en cours de chargement : « Lancer » désactivé', async () => {
+    premium.state = { enabled: true, premium: false, loading: true };
+    render(withSteps('.pdf', { toolId: 'compresser', options: {} }));
+    await addFiles(pdf('a.pdf'));
+    expect(button('Lancer').disabled).toBe(true);
+    premium.state = { enabled: true, premium: false, loading: false };
+  });
+
+  it('explique pourquoi « Lancer » est désactivé (aria-describedby)', async () => {
+    render(withSteps('.pdf', { toolId: 'proteger', options: {} }));
+    const reason = () => document.getElementById(button('Lancer').getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(reason()).toBe('Ajoutez au moins un fichier.');
+    await addFiles(pdf('a.pdf'));
+    expect(reason()).toBe('Renseignez les informations demandées.');
+  });
+
+  it('onDone n’est pas appelé si le lanceur est démonté pendant le traitement', async () => {
+    let resolve!: (r: RunReport) => void;
+    const run = vi.fn(() => new Promise<RunReport>((res) => { resolve = res; }));
+    const { onDone } = render(withSteps('.pdf', { toolId: 'compresser', options: {} }), run);
+    await addFiles(pdf('a.pdf'));
+    await launch();
+    act(() => root.unmount());
+    root = createRoot(container);
+    await act(async () => resolve({ outcomes: [done('a.pdf')], cancelled: false }));
+    expect(onDone).not.toHaveBeenCalled();
   });
 });

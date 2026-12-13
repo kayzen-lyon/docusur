@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FileUploadZone } from "@/components/docusur/FileUploadZone";
 import { ProcessingView } from "@/components/docusur/ProcessingView";
 import { ToolOptions } from "@/components/docusur/ToolOptions";
 import { tools } from "@/constants/tools";
 import { usePremium } from "@/hooks/use-premium";
 import { recipeRunBlock } from "@/lib/automations/limits";
-import { sensitiveFields } from "@/lib/automations/recipe";
+import { sensitiveFields, validateRecipe } from "@/lib/automations/recipe";
 import { runRecipe, type FileOutcome, type RunProgress } from "@/lib/automations/runner";
 import type { Recipe, RunMode, Secrets } from "@/lib/automations/types";
 import type { ProcessedFile, ProcessedResult, ToolConfig, ToolOption } from "@/lib/pdf/types";
 import { toolConfigs } from "@/lib/pdf/tool-config";
+import { isFreePlan } from "@/lib/premium/limits";
+import { AUTOMATION_LIMITS } from "@/lib/premium/plans";
 
 interface RecipeRunnerProps {
   recipe: Recipe;
@@ -43,10 +45,20 @@ function failureSummary(outcomes: FileOutcome[], mode: RunMode): string | null {
   return `${head} : ${details.join(" ; ")}.`;
 }
 
+/** Notes des étapes (messages des outils), à afficher avec le résultat. */
+function stepNotes(outcomes: FileOutcome[], mode: RunMode): string[] {
+  const labelled = outcomes.length > 1 && mode === "separate";
+  return outcomes.flatMap((outcome) =>
+    "files" in outcome ? outcome.notes.map((note) => (labelled ? `« ${outcome.source} », ${note.charAt(0).toLowerCase()}${note.slice(1)}` : note)) : [],
+  );
+}
+
 export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }: RecipeRunnerProps) {
   const { enabled, premium, loading } = usePremium();
   const [files, setFiles] = useState<File[]>([]);
-  const [mode, setMode] = useState<RunMode>("separate");
+  const [mode, setMode] = useState<RunMode>(() =>
+    toolConfigs[recipe.steps[0]?.toolId ?? ""]?.multiple === true ? "together" : "separate",
+  );
   const [secrets, setSecrets] = useState<Secrets>({});
   const [phase, setPhase] = useState<Phase>("ready");
   const [progress, setProgress] = useState<RunProgress | null>(null);
@@ -56,13 +68,23 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
   const [inputFiles, setInputFiles] = useState<File[]>([]);
   const controller = useRef<AbortController | null>(null);
   const runId = useRef(0);
+  const reasonId = useId();
 
-  // Interrompt un traitement en cours quand le lanceur disparaît.
-  useEffect(() => () => controller.current?.abort(), []);
+  // Interrompt un traitement en cours quand le lanceur disparaît ; son rapport sera ignoré.
+  useEffect(
+    () => () => {
+      runId.current++;
+      controller.current?.abort();
+    },
+    [],
+  );
 
   const firstConfig = toolConfigs[recipe.steps[0]?.toolId ?? ""];
   const canChooseMode = firstConfig?.multiple === true;
-  const effectiveMode: RunMode = canChooseMode ? mode : "separate";
+  const separateImpossible = (firstConfig?.minFiles ?? 1) > 1;
+  const effectiveMode: RunMode = !canChooseMode ? "separate" : separateImpossible ? "together" : mode;
+  const issues = useMemo(() => validateRecipe(recipe), [recipe]);
+  const invalid = issues.length > 0;
   const fields = useMemo(() => sensitiveFields(recipe), [recipe]);
   // Un ToolOptions par étape, chaque champ intitulé « Étape N · outil · libellé ».
   const stepsWithFields = useMemo(() => {
@@ -74,12 +96,19 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
     return Array.from(byStep.entries());
   }, [fields, recipe]);
 
+  const planState = { enabled, premium: premium || loading };
+  // Offre gratuite : la zone annonce le plafond propre aux automatisations.
+  const freeCap = isFreePlan(planState) ? AUTOMATION_LIMITS.free.maxFilesPerRun : undefined;
   const zoneConfig: ToolConfig = useMemo(
-    () => ({ accept: firstConfig?.accept ?? recipe.input, multiple: true, available: true }),
-    [firstConfig, recipe.input],
+    () => ({
+      accept: firstConfig?.accept ?? recipe.input,
+      multiple: true,
+      available: true,
+      ...(freeCap !== undefined ? { maxFiles: freeCap } : {}),
+    }),
+    [firstConfig, recipe.input, freeCap],
   );
 
-  const planState = { enabled, premium: premium || loading };
   const block = files.length > 0 ? recipeRunBlock(recipe, files, planState, new Set(locked ? [recipe.id] : [])) : null;
   // Une recette verrouillée est signalée même avant d'ajouter un fichier.
   const lockBlock = locked ? recipeRunBlock(recipe, [], planState, new Set([recipe.id])) : null;
@@ -90,7 +119,18 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
     const value = secrets[stepIndex]?.[option.key];
     return value === undefined || String(value).trim() === "";
   });
-  const canLaunch = files.length > 0 && !shownBlock && !missingSecret && phase === "ready";
+  const canLaunch = files.length > 0 && !shownBlock && !missingSecret && !invalid && !loading && phase === "ready";
+  const reason = invalid
+    ? issues[0].message
+    : shownBlock
+      ? `${shownBlock.title}. ${shownBlock.message}`
+      : files.length === 0
+        ? "Ajoutez au moins un fichier."
+        : missingSecret
+          ? "Renseignez les informations demandées."
+          : loading
+            ? "Vérification de la licence en cours…"
+            : null;
 
   const resetToReady = useCallback((keepFiles: boolean) => {
     setPhase("ready");
@@ -143,7 +183,8 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
     if (produced.length === 0) {
       setError(summary ?? "Aucun fichier n'a été produit.");
     } else {
-      setResult({ files: produced, message: summary ?? undefined });
+      const message = [...stepNotes(report.outcomes, effectiveMode), ...(summary ? [summary] : [])].join("\n");
+      setResult({ files: produced, message: message || undefined });
       onDone(recipe.id);
     }
     setPhase("finished");
@@ -208,12 +249,13 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
                   ["together", "Tous les fichiers ensemble"],
                 ] as const
               ).map(([value, label]) => (
-                <label key={value} className="flex items-center gap-2 text-sm">
+                <label key={value} className="flex min-h-11 items-center gap-2 text-sm">
                   <input
                     type="radio"
                     name="run-mode"
                     value={value}
-                    checked={mode === value}
+                    disabled={value === "separate" && separateImpossible}
+                    checked={effectiveMode === value}
                     onChange={() => setMode(value)}
                   />
                   {label}
@@ -238,14 +280,32 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
           </fieldset>
         )}
 
+        {invalid && (
+          <p role="alert" className="mt-6 rounded-2xl border border-bright-red/40 bg-bright-red/5 px-4 py-3 text-sm text-navy">
+            Cette automatisation ne peut pas être lancée : {issues.map((issue) => issue.message).join(" ")}
+          </p>
+        )}
+
         {shownBlock && (
           <p role="alert" className="mt-6 rounded-2xl border border-bright-red/40 bg-bright-red/5 px-4 py-3 text-sm text-navy">
             <strong>{shownBlock.title}.</strong> {shownBlock.message}
           </p>
         )}
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" className="btn btn-md btn-primary" disabled={!canLaunch} onClick={() => void launch()}>
+        {reason && !canLaunch && (
+          <p id={reasonId} className="mt-4 text-sm text-muted-foreground">
+            {reason}
+          </p>
+        )}
+
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button
+            type="button"
+            className="btn btn-md btn-primary min-h-11"
+            disabled={!canLaunch}
+            aria-describedby={reason ? reasonId : undefined}
+            onClick={() => void launch()}
+          >
             Lancer
           </button>
           <button type="button" className="btn btn-md btn-outline" onClick={onBack}>

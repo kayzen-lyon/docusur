@@ -6,7 +6,7 @@ import { createRecipe } from '@/lib/automations/recipe';
 import { STORAGE_KEY } from '@/lib/automations/storage';
 import type { Recipe } from '@/lib/automations/types';
 
-const premium = vi.hoisted(() => ({ state: { enabled: true, premium: false } }));
+const premium = vi.hoisted(() => ({ state: { enabled: true, premium: false, loading: false } }));
 vi.mock('@/hooks/use-premium', () => ({ usePremium: () => premium.state }));
 
 import AutomationsPage from './AutomationsPage';
@@ -53,7 +53,7 @@ function item(name: string): HTMLElement {
 
 beforeEach(() => {
   localStorage.clear();
-  premium.state = { enabled: true, premium: false };
+  premium.state = { enabled: true, premium: false, loading: false };
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -132,7 +132,7 @@ describe('AutomationsPage', () => {
   it('« Nouvelle automatisation » ouvre l\'éditeur sans enregistrer', () => {
     renderPage();
     click(button('Nouvelle automatisation'));
-    expect(container.querySelector('h1')?.textContent).toBe("Modifier l'automatisation");
+    expect(container.querySelector('h1')?.textContent).toBe("Nouvelle automatisation");
     expect(container.querySelector<HTMLInputElement>('#recipe-name')!.value).toBe('Nouvelle automatisation');
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     click(button('Annuler'));
@@ -184,7 +184,50 @@ describe('AutomationsPage', () => {
     expect(item("Venue d'ailleurs")).toBeTruthy();
   });
 
+  it('licence en cours de chargement : aucun plafond gratuit ne verrouille les recettes', () => {
+    premium.state = { enabled: true, premium: false, loading: true };
+    seed([recipe('Récente', 2000), recipe('Ancienne', 1000)]);
+    renderPage();
+    expect(button(/Lancer/, item('Ancienne')).disabled).toBe(false);
+  });
+
+  it('recette invalide : Lancer désactivé avec la raison visible', () => {
+    seed([{ ...createRecipe('Vide', '.pdf', 1000), steps: [] }]);
+    renderPage();
+    const launch = button(/Lancer/, item('Vide'));
+    expect(launch.disabled).toBe(true);
+    expect(document.getElementById(launch.getAttribute('aria-describedby') ?? '')?.textContent).toContain('Ajoutez au moins une étape.');
+  });
+
+  it('enregistrer une nouvelle recette revérifie le plafond (autre onglet)', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    Element.prototype.scrollIntoView = () => {};
+    renderPage();
+    click(button('Nouvelle automatisation'));
+    click(button('Ajouter une étape'));
+    click(document.querySelector<HTMLElement>('[cmdk-item]')!);
+    seed([recipe('Venue d\'ailleurs', 1000)]);
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+    });
+    click(button('Enregistrer'));
+    expect(container.querySelector('h1')?.textContent).toBe('Nouvelle automatisation');
+    expect(text(container)).toContain("Plafond de l'offre gratuite");
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain('Nouvelle automatisation');
+    vi.unstubAllGlobals();
+  });
+
   describe('import', () => {
+    it('fichier illisible : message en français, entrée réinitialisée', async () => {
+      renderPage();
+      const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(input, 'files', { value: [{ text: () => Promise.reject(new Error('boom')) }], configurable: true });
+      await act(async () => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(text(container.querySelector('[role="alert"]')!)).toContain("n'a pas pu être lu");
+    });
+
     function pick(content: string) {
       const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
       Object.defineProperty(input, 'files', { value: [{ text: () => Promise.resolve(content) }], configurable: true });

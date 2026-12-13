@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe, Accessibility, RotateCcwSquare,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe, Accessibility, RotateCcwSquare, Diff,
   type LucideIcon
 } from "lucide-react";
 
@@ -50,6 +50,7 @@ export const tools: Tool[] = [
   { id: "numeros", name: "Numéros de pages", description: "Numérote les pages : position, format et départ au choix.", icon: FileText, color: "text-slate-text", category: "Édition" },
   { id: "numeriser", name: "Photos en PDF", description: "Réunit des photos de documents en un seul PDF.", icon: Scan, color: "text-trust-blue", category: "Gestion" },
   { id: "ocr", name: "OCR PDF", description: "Reconnaît le texte d'un scan et le rend cherchable.", icon: ScanText, color: "text-trust-blue", category: "Avancé" },
+  { id: "comparer-visuel", name: "Comparaison visuelle", description: "Surligne les différences de rendu entre deux PDF.", icon: Diff, color: "text-trust-blue", category: "Avancé" },
   { id: "comparer", name: "Comparer PDF", description: "Liste les lignes de texte ajoutées ou supprimées.", icon: GitCompare, color: "text-trust-blue", category: "Avancé" },
   { id: "censurer", name: "Censurer PDF", description: "Supprime du texte les mots indiqués et les noircit.", icon: Eraser, color: "text-bright-red", category: "Sécurité" },
   { id: "rogner", name: "Rogner PDF", description: "Masque une marge égale sur chaque bord des pages.", icon: Crop, color: "text-trust-blue", category: "Édition" },

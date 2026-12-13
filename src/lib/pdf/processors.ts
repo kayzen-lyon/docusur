@@ -791,6 +791,7 @@ export const processors: Record<string, ProcessorFn> = {
   'html-pdf': htmlToPdf,
   numeriser: jpgToPdf,
   comparer: comparePdfs,
+  'comparer-visuel': async (files, onProgress, options) => (await import('./visual-compare')).compareVisually(files, onProgress, options),
   'analyse-structure': analyzeStructure,
 
   // ---- Versions moteur (MuPDF, qpdf, Tesseract) ----

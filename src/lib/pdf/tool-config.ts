@@ -142,6 +142,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
         hint: 'Chaque occurrence est supprimée du texte et remplacée par un bloc noir. Ne fonctionne pas sur un PDF numérisé.' }
     ]
   },
+  'censurer-zones': { accept: '.pdf', multiple: false, available: true, noInput: true },
   'verifier-signature': { accept: '.pdf', multiple: false, available: true },
   'signer-certificat': {
     accept: '.pdf,.p12,.pfx', multiple: true, minFiles: 1, maxFiles: 2, available: true,

@@ -57,7 +57,7 @@ const wasDrawnOn = (page: PDFPage): boolean => streamCount(page) > 1;
 
 describe("registre des outils", () => {
   // L'éditeur visuel a son propre composant et ne passe pas par le registre.
-  const withoutProcessor = new Set(["editeur-pdf", "remplir-formulaire"]);
+  const withoutProcessor = new Set(["editeur-pdf", "remplir-formulaire", "signets"]);
 
   it("chaque outil affiché a une configuration", () => {
     const missing = tools.filter((tool) => !toolConfigs[tool.id]).map((tool) => tool.id);

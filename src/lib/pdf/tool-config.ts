@@ -385,6 +385,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'text', key: 'nameColumn', label: 'Colonne pour nommer les fichiers (facultatif)', placeholder: 'Nom',
         showIf: { key: 'output', equals: ['zip'] }, hint: 'Sinon, les fichiers sont numérotés : 1.pdf, 2.pdf…' },
     ] },
+  signets: { accept: '.pdf', multiple: false, available: true, noInput: true },
 
   // ===== Vague 4 =====
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },

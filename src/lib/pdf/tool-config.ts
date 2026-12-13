@@ -219,6 +219,17 @@ export const toolConfigs: Record<string, ToolConfig> = {
     options: [{ ...pagesOption('Pages à analyser (PDF uniquement)'),
       hint: 'Laissez vide pour tout le document. La reconnaissance prend plusieurs secondes par page.' }] },
   comparer: { accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true },
+  'comparer-visuel': {
+    accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true,
+    options: [
+      { type: 'select', key: 'sensitivity', label: 'Sensibilité', defaultValue: 'normale', choices: [
+        { value: 'elevee', label: 'Élevée (moindre nuance de couleur)' }, { value: 'normale', label: 'Normale' },
+        { value: 'faible', label: 'Faible (changements nets seulement)' },
+      ], hint: 'Déposez d\'abord la version d\'origine, puis la version modifiée.' },
+      { type: 'select', key: 'pages', label: 'Pages du résultat', defaultValue: 'differences', choices: [
+        { value: 'differences', label: 'Seulement les pages qui diffèrent' }, { value: 'toutes', label: 'Toutes les pages' },
+      ] },
+    ] },
   numeriser: { accept: '.jpg,.jpeg,.png,.webp', multiple: true, minFiles: 1, maxFiles: 20, available: true },
   'analyse-structure': { accept: '.pdf', multiple: false, available: true },
 

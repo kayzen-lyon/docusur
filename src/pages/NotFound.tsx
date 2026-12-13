@@ -1,8 +1,19 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, FileQuestion, Search } from "lucide-react";
 import { POPULAR_TOOLS } from "@/components/docusur/sections/categories";
+import { useNewerVersionCheck } from "@/hooks/use-newer-version-check";
 
 const NotFound = () => {
+  // Une page ajoutée depuis la version en cache : on passe à la version récente.
+  const checking = useNewerVersionCheck();
+  if (checking) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center" role="status">
+        <p className="text-muted-foreground">Recherche de la dernière version du site…</p>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto px-4 md:px-6 py-16 md:py-24 text-center">
       <div className="fade-up relative mx-auto mb-8 flex h-28 w-28 items-center justify-center" aria-hidden="true">

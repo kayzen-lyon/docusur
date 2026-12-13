@@ -7,6 +7,7 @@ import { toolConfigs } from '@/lib/pdf/tool-config';
 import { processors } from '@/lib/pdf/processors';
 import type { ProcessedResult } from '@/lib/pdf/types';
 import { addHistoryEntry } from '@/lib/session-history';
+import { useNewerVersionCheck } from '@/hooks/use-newer-version-check';
 import { categoryStyle } from '@/lib/ux/category-style';
 import { intakeFiles } from '@/lib/ux/file-intake';
 import { clearHandoff, peekHandoff } from '@/lib/ux/handoff';
@@ -53,6 +54,17 @@ const ToolNotFound = () => {
       document.title = previousTitle;
     };
   }, []);
+
+  // Un outil ajouté depuis la version en cache : on passe à la version récente.
+  const checking = useNewerVersionCheck();
+
+  if (checking) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center" role="status">
+        <p className="text-muted-foreground">Recherche de la dernière version du site…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center">

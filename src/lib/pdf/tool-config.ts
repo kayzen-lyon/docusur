@@ -326,7 +326,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   livret: { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
   bates: { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
     options: [
-      { type: 'text', key: 'prefix', label: 'Préfixe', placeholder: 'Ex. : DOC-' },
+      { type: 'text', key: 'prefix', label: 'Préfixe', placeholder: 'Ex. : DOC-', sensitive: true },
       { type: 'number', key: 'start', label: 'Numéro de départ', min: 0, max: 999999, defaultValue: 1 },
       { type: 'number', key: 'pad', label: 'Nombre de chiffres', min: 1, max: 10, defaultValue: 6 },
       { type: 'select', key: 'position', label: 'Position', choices: CORNERS, defaultValue: 'bottom-right' },

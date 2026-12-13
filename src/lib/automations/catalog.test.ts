@@ -36,6 +36,7 @@ describe('isSensitiveOption', () => {
     expect(isSensitiveOption(option('qr-code', 'text'))).toBe(true);
     expect(isSensitiveOption(option('empreinte', 'expected'))).toBe(true);
     expect(isSensitiveOption(option('modifier', 'text'))).toBe(true);
+    expect(isSensitiveOption(option('bates', 'prefix'))).toBe(true);
     for (const key of ['title', 'author', 'subject', 'keywords']) {
       expect(isSensitiveOption(option('metadonnees', key))).toBe(true);
     }

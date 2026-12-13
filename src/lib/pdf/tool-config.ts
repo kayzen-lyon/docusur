@@ -374,6 +374,17 @@ export const toolConfigs: Record<string, ToolConfig> = {
   // Flux personnalisé (composant PdfEditor)
   'editeur-pdf': { accept: '.pdf', multiple: false, available: true, noInput: true },
   'remplir-formulaire': { accept: '.pdf', multiple: false, available: true, noInput: true },
+  publipostage: {
+    accept: '.pdf,.csv', multiple: true, minFiles: 2, maxFiles: 2, available: true,
+    options: [
+      { type: 'select', key: 'output', label: 'Résultat', defaultValue: 'zip',
+        choices: [{ value: 'zip', label: 'Un PDF par ligne (archive ZIP)' }, { value: 'fusion', label: 'Un seul PDF, documents à la suite' }],
+        hint: 'Déposez le formulaire PDF et le CSV : la première ligne du CSV porte le nom des champs à remplir.' },
+      { type: 'checkbox', key: 'flatten', label: 'Aplatir les PDF (champs non modifiables)', defaultValue: 'oui',
+        showIf: { key: 'output', equals: ['zip'] } },
+      { type: 'text', key: 'nameColumn', label: 'Colonne pour nommer les fichiers (facultatif)', placeholder: 'Nom',
+        showIf: { key: 'output', equals: ['zip'] }, hint: 'Sinon, les fichiers sont numérotés : 1.pdf, 2.pdf…' },
+    ] },
 
   // ===== Vague 4 =====
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },

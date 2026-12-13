@@ -858,6 +858,8 @@ export const processors: Record<string, ProcessorFn> = {
   'ajouter-marges': lazyNew4('addMargins'),
   'signer-certificat': async (files, onProgress, options) =>
     (await import('./certificate-sign')).signWithCertificate(files, onProgress, options),
+  publipostage: async (files, onProgress, options) =>
+    (await import('./mail-merge')).mailMerge(files, onProgress, options),
   'verifier-signature': async (files, onProgress, options) =>
     (await import('./signature-verify')).verifySignatures(files, onProgress, options),
 };

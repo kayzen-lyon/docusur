@@ -3,7 +3,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Outlet } from "react-router-dom";
 import { ScrollToTop } from "./ScrollToTop";
-import { CommandPalette } from "./CommandPalette";
+import { CommandPaletteLoader } from "./CommandPaletteLoader";
 import { PwaUpdater } from "./PwaUpdater";
 import { Seo } from "./Seo";
 
@@ -19,7 +19,7 @@ export function Layout() {
       </a>
       <Seo />
       <ScrollToTop />
-      <CommandPalette />
+      <CommandPaletteLoader />
       <PwaUpdater />
       <Header />
       <main id="contenu" tabIndex={-1} className="outline-none focus:outline-none focus-visible:shadow-none">

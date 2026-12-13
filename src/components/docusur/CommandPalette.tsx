@@ -52,8 +52,8 @@ function ToolItem({ tool, prefix, onSelect }: { tool: Tool; prefix: string; onSe
 
 // Palette de commandes globale (⌘K / Ctrl+K). Même moteur de recherche que la
 // page des outils : accents ignorés, synonymes, formats, fautes de frappe.
-export function CommandPalette() {
-  const [open, setOpen] = useState(false);
+export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const favoriteIds = useFavorites();

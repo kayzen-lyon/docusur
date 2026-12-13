@@ -14,6 +14,7 @@ const option = (toolId: string, key: string): ToolOption => {
 const WITHOUT_PRODUCES = [
   // Rapports (texte ou JSON à lire, pas à retraiter)
   'empreinte', 'infos-pdf', 'analyse-structure', 'comparer', 'extraire-liens', 'lire-qr', 'detecter-langue',
+  'verifier-signature',
   // Archives ZIP
   'extraire-images', 'pieces-jointes', 'diviser-taille',
   // Sorties multiples ou format dépendant du contenu du fichier

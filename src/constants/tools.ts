@@ -110,7 +110,7 @@ export const tools: Tool[] = [
   { id: "image-pivoter", name: "Pivoter une image", description: "Fait pivoter une image de 90°, 180° ou 270°.", icon: RefreshCw, color: "text-emerald", category: "Conversion" },
   { id: "diviser-taille", name: "Diviser par taille", description: "Découpe un PDF en parties d'un poids maximal (ZIP).", icon: SplitSquareHorizontal, color: "text-bright-red", category: "Gestion" },
   { id: "pages-paires-impaires", name: "Pages paires / impaires", description: "Extrait les pages paires ou les pages impaires.", icon: Rows3, color: "text-trust-blue", category: "Gestion" },
-  { id: "editeur-pdf", name: "Éditeur PDF visuel", description: "Ajoutez texte, surlignage, cadres.", icon: PencilRuler, color: "text-bright-red", category: "Édition" },
+  { id: "editeur-pdf", name: "Modifier un PDF", description: "Modifiez textes et images du PDF, ajoutez-en d'autres.", icon: PencilRuler, color: "text-bright-red", category: "Édition" },
 
   // ===== Vague 4 =====
   { id: "pages-blanches", name: "Retirer les pages vides", description: "Supprime les pages sans contenu (hors scans blancs).", icon: FileX2, color: "text-bright-red", category: "Gestion" },

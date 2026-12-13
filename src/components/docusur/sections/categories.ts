@@ -27,7 +27,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = Array.from(new Set(tools.map((too
 }));
 
 /** Outils mis en avant (accueil, pied de page, page 404, menus). */
-const POPULAR_IDS = ["fusionner", "compresser", "pdf-word", "ocr", "proteger", "signer"];
+const POPULAR_IDS = ["editeur-pdf", "fusionner", "compresser", "pdf-word", "ocr", "signer"];
 
 export const POPULAR_TOOLS: Tool[] = POPULAR_IDS.map((id) => tools.find((tool) => tool.id === id)).filter(
   (tool): tool is Tool => tool !== undefined,

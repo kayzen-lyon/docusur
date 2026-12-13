@@ -2,7 +2,19 @@
 // annuler/rétablir, et passage des coordonnées de l'aperçu à celles du PDF.
 // Fonctions pures, testées dans pdf-editor-model.test.ts.
 
-export type EditorTool = 'text' | 'highlight' | 'rect';
+import type { SourceArea, SourceImage, SourceLine, TextFont } from '@/lib/pdf/content-edit';
+
+/**
+ * `image` : image ajoutée ou image d'origine déplacée ; `erase` : contenu
+ * d'origine supprimé (invisible, il efface seulement sa source à l'export).
+ */
+export type EditorTool = 'text' | 'highlight' | 'rect' | 'image' | 'erase';
+
+/** Contenu d'origine qu'un élément remplace : il sera effacé à l'export. */
+export interface ItemSource extends Omit<SourceArea, 'page'> {
+  /** Rang de la ligne ou de l'image dans la page, pour ne pas la proposer deux fois. */
+  index: number;
+}
 
 export interface EditorItem {
   id: number;
@@ -19,6 +31,13 @@ export interface EditorItem {
   color: string;
   /** Taille du texte en points PDF. */
   size: number;
+  /** Police d'un texte repris du PDF ; absente : Helvetica. */
+  font?: TextFont;
+  source?: ItemSource;
+  /** État de départ d'un élément repris du PDF : tant qu'il n'a pas changé, l'original est gardé tel quel. */
+  initial?: string;
+  /** Image (PNG ou JPEG) et son adresse d'aperçu. */
+  image?: { data: Uint8Array; url: string };
 }
 
 export const MIN_TEXT_SIZE = 6;
@@ -169,4 +188,52 @@ export function hexToRgb01(hex: string): [number, number, number] {
     return Number.isFinite(parsed) ? parsed / 255 : 0;
   };
   return [part(0), part(2), part(4)];
+}
+
+// ───────────────────────── Contenu d'origine ─────────────────────────
+
+const signature = (item: EditorItem) =>
+  JSON.stringify([item.text, item.x, item.y, item.w, item.h, item.size, item.color]);
+
+/** Élément repris du PDF et pas encore modifié : l'original reste en place. */
+export function isPristine(item: EditorItem): boolean {
+  return item.initial !== undefined && item.initial === signature(item);
+}
+
+/** Ligne de texte d'origine transformée en texte modifiable, à la même place. */
+export function itemFromLine(line: SourceLine, page: number, id: number, pageHeightPt: number): EditorItem {
+  const item: EditorItem = {
+    id, page, tool: 'text',
+    x: line.originX,
+    y: line.originY - (line.size * TEXT_BASELINE) / pageHeightPt,
+    text: line.text, color: line.color, size: line.size, font: line.font,
+    source: { kind: 'text', index: line.index, x: line.x, y: line.y, w: line.w, h: line.h },
+  };
+  return { ...item, initial: signature(item) };
+}
+
+/** Image d'origine transformée en image déplaçable, à la même place. */
+export function itemFromImage(source: SourceImage, page: number, id: number, image: EditorItem['image']): EditorItem {
+  const item: EditorItem = {
+    id, page, tool: 'image', x: source.x, y: source.y, w: source.w, h: source.h, color: '#000000', size: 0, image,
+    source: { kind: 'image', index: source.index, x: source.x, y: source.y, w: source.w, h: source.h },
+  };
+  return { ...item, initial: signature(item) };
+}
+
+/** Suppression d'un élément : celui qui remplaçait un original devient un effacement de cet original. */
+export function removedItem(item: EditorItem): EditorItem | null {
+  if (!item.source || item.tool === 'erase') return null;
+  const { source } = item;
+  return { id: item.id, page: item.page, tool: 'erase', x: source.x, y: source.y, w: source.w, h: source.h, color: '#000000', size: 0, source };
+}
+
+/** Contenus d'origine à effacer avant d'écrire les éléments. */
+export function sourcesToErase(items: EditorItem[]): SourceArea[] {
+  return items
+    .filter((item) => item.source && !isPristine(item))
+    .map((item) => {
+      const { kind, x, y, w, h } = item.source!;
+      return { page: item.page, kind, x, y, w, h };
+    });
 }

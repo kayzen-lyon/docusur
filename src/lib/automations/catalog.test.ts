@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { tools } from '@/constants/tools';
 import { toolConfigs } from '@/lib/pdf/tool-config';
 import type { ToolOption } from '@/lib/pdf/types';
-import { isAutomatable, isSensitiveOption, outputExtension, startingExtensions, toolsAccepting } from './catalog';
+import { PRODUCES, isAutomatable, isSensitiveOption, outputExtension, startingExtensions, toolsAccepting } from './catalog';
 
 const option = (toolId: string, key: string): ToolOption => {
   const found = toolConfigs[toolId].options?.find((o) => o.key === key);
@@ -70,14 +70,14 @@ describe('produces', () => {
   const automatable = tools.filter((t) => isAutomatable(t.id));
 
   it('est déclaré par chaque outil automatisable, sauf les exceptions listées', () => {
-    const missing = automatable.filter((t) => !toolConfigs[t.id].produces).map((t) => t.id).sort();
+    const missing = automatable.filter((t) => !PRODUCES[t.id]).map((t) => t.id).sort();
     expect(missing).toEqual([...WITHOUT_PRODUCES].sort());
   });
 
   it('donne toujours une extension avec le point, en minuscules', () => {
     for (const { id } of automatable) {
       const config = toolConfigs[id];
-      if (!config.produces) continue;
+      if (!PRODUCES[id]) continue;
       const defaults = Object.fromEntries((config.options ?? []).map((o) => [o.key, o.defaultValue ?? '']));
       const extension = outputExtension(id, defaults);
       expect(extension, id).toMatch(/^\.[a-z0-9]+$/);

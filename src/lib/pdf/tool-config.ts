@@ -30,7 +30,6 @@ const ORIENTATION_CHOICES = [
 
 export const toolConfigs: Record<string, ToolConfig> = {
   fusionner: {
-    produces: '.pdf',
     accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 20, available: true,
     options: [
       { type: 'checkbox', key: 'bookmarks', label: 'Créer un signet par fichier', defaultValue: 'non',
@@ -43,7 +42,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ],
   },
   diviser: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'mode', label: 'Découpage', choices: [
@@ -59,7 +57,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ],
   },
   compresser: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'level', label: 'Niveau de compression', choices: [
       { value: 'sans-perte', label: 'Sans perte — texte et liens conservés (recommandé)' },
@@ -69,7 +66,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ], defaultValue: 'sans-perte' }]
   },
   pivoter: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'angle', label: 'Angle de rotation', choices: [
@@ -78,13 +74,12 @@ export const toolConfigs: Record<string, ToolConfig> = {
       pagesOption('Pages à pivoter'),
     ]
   },
-  organiser: { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  organiser: { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'text', key: 'order', label: 'Nouvel ordre des pages', placeholder: 'Ex. : 3, 1, 2, 5-8', required: true,
       hint: 'Les pages non citées sont retirées. « 5-1 » inverse les pages 1 à 5 ; une page peut être citée deux fois.' }]
   },
-  reparer: { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
+  reparer: { accept: '.pdf', multiple: false, available: true },
   numeros: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'position', label: 'Position', choices: CORNERS, defaultValue: 'bottom-center' },
@@ -99,7 +94,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   filigrane: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'text', label: 'Texte du filigrane', placeholder: 'CONFIDENTIEL', required: true },
@@ -115,7 +109,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   modifier: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'text', label: 'Texte à ajouter', placeholder: 'Votre texte ici', required: true, sensitive: true },
@@ -128,7 +121,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   signer: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'name', label: 'Nom du signataire', placeholder: 'Jean Dupont', required: true, sensitive: true },
@@ -136,7 +128,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   rogner: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'number', key: 'margin', label: 'Marge à rogner sur chaque bord (pt)', min: 0, max: 2000, defaultValue: 50,
@@ -145,7 +136,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   censurer: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'searchText', label: 'Texte(s) à censurer', placeholder: 'Séparez plusieurs termes par des virgules', required: true, sensitive: true,
@@ -153,7 +143,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   proteger: {
-    produces: '.pdf',
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'password', key: 'password', label: 'Mot de passe d\'ouverture', placeholder: 'Demandé pour ouvrir le PDF', required: true, strength: true },
@@ -166,16 +155,14 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   deverrouiller: {
-    produces: '.pdf',
     accept: '.pdf,.enc', multiple: false, available: true,
     options: [
       { type: 'password', key: 'password', label: 'Mot de passe', placeholder: 'Mot de passe du fichier',
         hint: 'Laissez vide si le PDF s\'ouvre sans mot de passe mais interdit l\'impression ou la copie.' }
     ]
   },
-  'purge-adn': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
+  'purge-adn': { accept: '.pdf', multiple: false, available: true },
   'pdf-jpg': {
-    produces: (o) => (o.format === 'png' ? '.png' : '.jpg'),
     accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'format', label: 'Format d\'image', choices: [
@@ -191,7 +178,6 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ]
   },
   'jpg-pdf': {
-    produces: '.pdf',
     accept: '.jpg,.jpeg,.png,.webp,.bmp', multiple: true, minFiles: 1, maxFiles: 50, available: true,
     options: [
       { type: 'select', key: 'format', label: 'Format des pages', choices: [
@@ -202,54 +188,54 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'number', key: 'margin', label: 'Marge autour de l\'image (pt)', min: 0, max: 200, defaultValue: 0 },
     ]
   },
-  'pdf-word': { produces: '.docx', accept: '.pdf', multiple: false, available: true },
-  'pdf-ppt': { produces: '.pptx', accept: '.pdf', multiple: false, available: true },
-  'pdf-excel': { produces: '.xlsx', accept: '.pdf', multiple: false, available: true },
-  'word-pdf': { produces: '.pdf', accept: '.docx', multiple: false, available: true },
-  'ppt-pdf': { produces: '.pdf', accept: '.pptx', multiple: false, available: true },
-  'excel-pdf': { produces: '.pdf', accept: '.xlsx,.xls,.csv', multiple: false, available: true },
-  'html-pdf': { produces: '.pdf', accept: '.html,.htm', multiple: false, available: true },
+  'pdf-word': { accept: '.pdf', multiple: false, available: true },
+  'pdf-ppt': { accept: '.pdf', multiple: false, available: true },
+  'pdf-excel': { accept: '.pdf', multiple: false, available: true },
+  'word-pdf': { accept: '.docx', multiple: false, available: true },
+  'ppt-pdf': { accept: '.pptx', multiple: false, available: true },
+  'excel-pdf': { accept: '.xlsx,.xls,.csv', multiple: false, available: true },
+  'html-pdf': { accept: '.html,.htm', multiple: false, available: true },
   ocr: { accept: '.pdf,.jpg,.jpeg,.png', multiple: false, available: true,
     options: [{ ...pagesOption('Pages à analyser (PDF uniquement)'),
       hint: 'Laissez vide pour tout le document. La reconnaissance prend plusieurs secondes par page.' }] },
   comparer: { accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true },
-  numeriser: { produces: '.pdf', accept: '.jpg,.jpeg,.png,.webp', multiple: true, minFiles: 1, maxFiles: 20, available: true },
+  numeriser: { accept: '.jpg,.jpeg,.png,.webp', multiple: true, minFiles: 1, maxFiles: 20, available: true },
   'analyse-structure': { accept: '.pdf', multiple: false, available: true },
 
   // ===== Nouveaux outils =====
-  'extraire-pages': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'extraire-pages': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'text', key: 'pages', label: 'Pages à extraire', placeholder: 'Ex. : 1, 3, 5-9', required: true }] },
-  'supprimer-pages': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'supprimer-pages': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'text', key: 'pages', label: 'Pages à supprimer', placeholder: 'Ex. : 2, 5-6', required: true }] },
-  'inverser-pages': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
-  entrelacer: { produces: '.pdf', accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true,
+  'inverser-pages': { accept: '.pdf', multiple: false, available: true },
+  entrelacer: { accept: '.pdf', multiple: true, minFiles: 2, maxFiles: 2, available: true,
     options: [{ type: 'select', key: 'verso', label: 'Ordre des versos (second fichier)', choices: [
       { value: 'inverse', label: 'De la dernière page à la première (pile retournée dans le chargeur)' },
       { value: 'normal', label: 'Dans l\'ordre du fichier' },
     ], defaultValue: 'inverse' }] },
-  'n-up': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'n-up': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'per', label: 'Pages par feuille', choices: [
       { value: '2', label: '2 pages (feuille paysage)' }, { value: '4', label: '4 pages (feuille portrait)' },
       { value: '6', label: '6 pages (feuille paysage)' }, { value: '8', label: '8 pages (feuille paysage)' },
       { value: '9', label: '9 pages (feuille portrait)' }, { value: '16', label: '16 pages (feuille portrait)' },
     ], defaultValue: '2' }] },
-  redimensionner: { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  redimensionner: { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'format', label: 'Format cible', choices: PAPER_CHOICES, defaultValue: 'a4' },
       { type: 'select', key: 'orientation', label: 'Orientation', choices: ORIENTATION_CHOICES, defaultValue: 'auto' },
     ] },
-  'pdf-texte': { produces: '.txt', accept: '.pdf', multiple: false, available: true,
+  'pdf-texte': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'checkbox', key: 'pageMarks', label: 'Indiquer le numéro de page avant chaque page', defaultValue: 'non' }] },
-  'texte-pdf': { produces: '.pdf', accept: '.txt', multiple: false, available: true,
+  'texte-pdf': { accept: '.txt', multiple: false, available: true,
     options: [
       { type: 'number', key: 'size', label: 'Taille du texte (pt)', min: 6, max: 36, defaultValue: 11 },
       { type: 'select', key: 'format', label: 'Format des pages', choices: [PAPER_CHOICES[0], PAPER_CHOICES[2], PAPER_CHOICES[5]], defaultValue: 'a4' },
     ] },
-  'markdown-pdf': { produces: '.pdf', accept: '.md,.markdown,.txt', multiple: false, available: true },
-  'csv-pdf': { produces: '.pdf', accept: '.csv', multiple: false, available: true },
-  'aplatir-formulaire': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
-  'niveaux-gris': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
-  'entete-pied': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'markdown-pdf': { accept: '.md,.markdown,.txt', multiple: false, available: true },
+  'csv-pdf': { accept: '.csv', multiple: false, available: true },
+  'aplatir-formulaire': { accept: '.pdf', multiple: false, available: true },
+  'niveaux-gris': { accept: '.pdf', multiple: false, available: true },
+  'entete-pied': { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'header', label: 'En-tête (haut de page)', placeholder: 'Facultatif' },
       { type: 'text', key: 'footer', label: 'Pied de page (bas de page)', placeholder: 'Ex. : {fichier} — page {page} sur {total}',
@@ -260,7 +246,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'number', key: 'size', label: 'Taille du texte (pt)', min: 6, max: 24, defaultValue: 9 },
       pagesOption(),
     ] },
-  tampon: { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  tampon: { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'preset', label: 'Tampon', choices: [
         { value: 'APPROUVÉ', label: 'APPROUVÉ' }, { value: 'REFUSÉ', label: 'REFUSÉ' },
@@ -278,7 +264,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   empreinte: { accept: '', multiple: false, available: true,
     options: [{ type: 'text', key: 'expected', label: 'Empreinte attendue (facultatif)', placeholder: '64 caractères hexadécimaux', sensitive: true,
       hint: 'Si vous la renseignez, l\'outil indique si le fichier lui correspond.' }] },
-  'anonymiser-rgpd': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
+  'anonymiser-rgpd': { accept: '.pdf', multiple: false, available: true },
   'detecter-langue': { accept: '.pdf', multiple: false, available: true },
   'qr-code': { accept: '', multiple: false, available: true, noInput: true,
     options: [
@@ -305,7 +291,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'number', key: 'maxWidth', label: 'Largeur maximale (px)', min: 0, max: 20000, defaultValue: 0,
         hint: '0 : dimensions conservées. Le résultat est toujours un JPG (la transparence devient blanche).' },
     ] },
-  'image-convertir': { produces: (o) => (o.format === 'png' ? '.png' : o.format === 'jpg' ? '.jpg' : '.webp'), accept: '.jpg,.jpeg,.png,.webp,.bmp', multiple: false, available: true,
+  'image-convertir': { accept: '.jpg,.jpeg,.png,.webp,.bmp', multiple: false, available: true,
     options: [
       { type: 'select', key: 'format', label: 'Format de sortie', choices: [
         { value: 'webp', label: 'WebP (léger)' }, { value: 'jpg', label: 'JPG' }, { value: 'png', label: 'PNG (sans perte)' }
@@ -313,25 +299,25 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'range', key: 'quality', label: 'Qualité', min: 10, max: 100, step: 2, unit: '%', defaultValue: 92,
         showIf: { key: 'format', equals: ['webp', 'jpg'] } },
     ] },
-  'heic-jpg': { produces: '.jpg', accept: '.heic,.heif', multiple: false, available: true,
+  'heic-jpg': { accept: '.heic,.heif', multiple: false, available: true,
     options: [{ type: 'range', key: 'quality', label: 'Qualité JPG', min: 10, max: 100, step: 2, unit: '%', defaultValue: 92 }] },
-  'pdf-markdown': { produces: '.md', accept: '.pdf', multiple: false, available: true },
-  'extraire-tableaux': { produces: '.csv', accept: '.pdf', multiple: false, available: true,
+  'pdf-markdown': { accept: '.pdf', multiple: false, available: true },
+  'extraire-tableaux': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'separator', label: 'Séparateur de colonnes', choices: [
       { value: ';', label: 'Point-virgule (Excel en français)' }, { value: ',', label: 'Virgule (standard international)' },
     ], defaultValue: ';' }] },
   'extraire-images': { accept: '.pdf', multiple: false, available: true },
   'pieces-jointes': { accept: '.pdf', multiple: false, available: true },
   'lire-qr': { accept: '.pdf,.jpg,.jpeg,.png,.webp', multiple: false, available: true },
-  livret: { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
-  bates: { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  livret: { accept: '.pdf', multiple: false, available: true },
+  bates: { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'prefix', label: 'Préfixe', placeholder: 'Ex. : DOC-', sensitive: true },
       { type: 'number', key: 'start', label: 'Numéro de départ', min: 0, max: 999999, defaultValue: 1 },
       { type: 'number', key: 'pad', label: 'Nombre de chiffres', min: 1, max: 10, defaultValue: 6 },
       { type: 'select', key: 'position', label: 'Position', choices: CORNERS, defaultValue: 'bottom-right' },
     ] },
-  'inverser-couleurs': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
+  'inverser-couleurs': { accept: '.pdf', multiple: false, available: true },
   'signature-manuscrite': {
     accept: '.pdf', multiple: false, available: true,
     options: [
@@ -345,13 +331,13 @@ export const toolConfigs: Record<string, ToolConfig> = {
   'scanner-camera': { accept: '.jpg,.jpeg,.png', multiple: true, available: true, noInput: true },
 
   // ===== Vague 3 =====
-  'json-pdf': { produces: '.pdf', accept: '.json', multiple: false, available: true },
-  'page-blanche': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'json-pdf': { accept: '.json', multiple: false, available: true },
+  'page-blanche': { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'number', key: 'position', label: 'Insérer après la page (0 = au début)', min: 0, max: 9999, defaultValue: 0 },
       { type: 'number', key: 'count', label: 'Nombre de pages blanches', min: 1, max: 50, defaultValue: 1 },
     ] },
-  'dupliquer-pages': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'dupliquer-pages': { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'pages', label: 'Pages à dupliquer', placeholder: 'Ex. : 1, 3', required: true },
       { type: 'number', key: 'copies', label: 'Copies supplémentaires de chaque page', min: 1, max: 20, defaultValue: 1 },
@@ -362,7 +348,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
     ], defaultValue: '90' }] },
   'diviser-taille': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'number', key: 'maxMb', label: 'Taille maximale par partie (Mo)', min: 1, max: 100, defaultValue: 5 }] },
-  'pages-paires-impaires': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'pages-paires-impaires': { accept: '.pdf', multiple: false, available: true,
     options: [{ type: 'select', key: 'which', label: 'Extraire les pages', choices: [
       { value: 'impaires', label: 'Impaires (1, 3, 5…)' }, { value: 'paires', label: 'Paires (2, 4, 6…)' }
     ], defaultValue: 'impaires' }] },
@@ -370,8 +356,8 @@ export const toolConfigs: Record<string, ToolConfig> = {
   'editeur-pdf': { accept: '.pdf', multiple: false, available: true, noInput: true },
 
   // ===== Vague 4 =====
-  'pages-blanches': { produces: '.pdf', accept: '.pdf', multiple: false, available: true },
-  metadonnees: { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'pages-blanches': { accept: '.pdf', multiple: false, available: true },
+  metadonnees: { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'text', key: 'title', label: 'Titre', placeholder: 'Inchangé si vide', sensitive: true },
       { type: 'text', key: 'author', label: 'Auteur', placeholder: 'Inchangé si vide', sensitive: true },
@@ -379,7 +365,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'text', key: 'keywords', label: 'Mots-clés', placeholder: 'Séparés par des virgules', sensitive: true,
         hint: 'Seuls les champs renseignés sont modifiés. Pour tout effacer, utilisez l\'outil « Purge des métadonnées ».' },
     ] },
-  'supprimer-annotations': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'supprimer-annotations': { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'what', label: 'Éléments à retirer', choices: [
         { value: 'commentaires', label: 'Commentaires, surlignages et notes' },
@@ -388,7 +374,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       ], defaultValue: 'commentaires' },
       pagesOption(),
     ] },
-  'couper-pages': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'couper-pages': { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'select', key: 'direction', label: 'Sens de la coupe', choices: [
         { value: 'vertical', label: 'Verticale : moitié gauche, moitié droite' },
@@ -408,7 +394,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'select', key: 'position', label: 'Position', choices: CORNERS_AND_CENTER, defaultValue: 'center' },
       pagesOption(),
     ] },
-  'ajouter-marges': { produces: '.pdf', accept: '.pdf', multiple: false, available: true,
+  'ajouter-marges': { accept: '.pdf', multiple: false, available: true,
     options: [
       { type: 'number', key: 'margin', label: 'Marge ajoutée sur chaque bord (mm)', min: 1, max: 200, defaultValue: 10 },
       pagesOption(),

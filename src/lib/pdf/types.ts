@@ -58,10 +58,4 @@ export interface ToolConfig {
   options?: ToolOption[];
   /** Outil générateur : aucun fichier d'entrée requis (ex. QR code, PDF de test). */
   noInput?: boolean;
-  /**
-   * Extension (avec le point) des fichiers produits, ex. `'.pdf'`. Une fonction
-   * quand elle dépend des réglages. Absent : sortie non réutilisable (archive,
-   * rapport) ou variable, l'outil ne peut être que la dernière étape d'une recette.
-   */
-  produces?: string | ((options: Record<string, string | number>) => string);
 }

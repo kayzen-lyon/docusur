@@ -26,9 +26,74 @@ export function isAutomatable(toolId: string): boolean {
   return !(config.options ?? []).some((option) => option.type === 'signature');
 }
 
+/**
+ * Extension (avec le point) des fichiers produits par chaque outil, ex. `'.pdf'`.
+ * Une fonction quand elle dépend des réglages. Absent : sortie non réutilisable
+ * (archive, rapport) ou variable, l'outil ne peut être que la dernière étape.
+ * Gardée ici plutôt que dans tool-config pour ne pas alourdir le premier chargement.
+ */
+export const PRODUCES: Record<string, string | ((options: OptionValues) => string)> = {
+  fusionner: '.pdf',
+  diviser: '.pdf',
+  compresser: '.pdf',
+  pivoter: '.pdf',
+  organiser: '.pdf',
+  reparer: '.pdf',
+  numeros: '.pdf',
+  filigrane: '.pdf',
+  modifier: '.pdf',
+  signer: '.pdf',
+  rogner: '.pdf',
+  censurer: '.pdf',
+  proteger: '.pdf',
+  deverrouiller: '.pdf',
+  'purge-adn': '.pdf',
+  'pdf-jpg': (o) => (o.format === 'png' ? '.png' : '.jpg'),
+  'jpg-pdf': '.pdf',
+  'pdf-word': '.docx',
+  'pdf-ppt': '.pptx',
+  'pdf-excel': '.xlsx',
+  'word-pdf': '.pdf',
+  'ppt-pdf': '.pdf',
+  'excel-pdf': '.pdf',
+  'html-pdf': '.pdf',
+  numeriser: '.pdf',
+  'extraire-pages': '.pdf',
+  'supprimer-pages': '.pdf',
+  'inverser-pages': '.pdf',
+  entrelacer: '.pdf',
+  'n-up': '.pdf',
+  redimensionner: '.pdf',
+  'pdf-texte': '.txt',
+  'texte-pdf': '.pdf',
+  'markdown-pdf': '.pdf',
+  'csv-pdf': '.pdf',
+  'aplatir-formulaire': '.pdf',
+  'niveaux-gris': '.pdf',
+  'entete-pied': '.pdf',
+  tampon: '.pdf',
+  'anonymiser-rgpd': '.pdf',
+  'image-convertir': (o) => (o.format === 'png' ? '.png' : o.format === 'jpg' ? '.jpg' : '.webp'),
+  'heic-jpg': '.jpg',
+  'pdf-markdown': '.md',
+  'extraire-tableaux': '.csv',
+  livret: '.pdf',
+  bates: '.pdf',
+  'inverser-couleurs': '.pdf',
+  'json-pdf': '.pdf',
+  'page-blanche': '.pdf',
+  'dupliquer-pages': '.pdf',
+  'pages-paires-impaires': '.pdf',
+  'pages-blanches': '.pdf',
+  metadonnees: '.pdf',
+  'supprimer-annotations': '.pdf',
+  'couper-pages': '.pdf',
+  'ajouter-marges': '.pdf',
+};
+
 /** Extension (avec le point) des fichiers produits, ou null si l'outil ne la déclare pas. */
 export function outputExtension(toolId: string, options: OptionValues): string | null {
-  const produces = toolConfigs[toolId]?.produces;
+  const produces = PRODUCES[toolId];
   if (!produces) return null;
   return typeof produces === 'function' ? produces(options) : produces;
 }

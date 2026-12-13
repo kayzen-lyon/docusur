@@ -8,6 +8,7 @@ import {
   storableOptions,
   validateRecipe,
 } from './recipe';
+import { PRODUCES } from './catalog';
 import type { Recipe } from './types';
 
 function recipeOf(input: string, steps: Recipe['steps']): Recipe {
@@ -59,7 +60,7 @@ describe('validateRecipe', () => {
 
   it("signale l'étape qui suit un outil sans `produces`", () => {
     const withoutProduces = Object.keys(toolConfigs).find(
-      (id) => toolConfigs[id].available && !toolConfigs[id].noInput && !toolConfigs[id].produces
+      (id) => toolConfigs[id].available && !toolConfigs[id].noInput && !PRODUCES[id]
         && toolConfigs[id].accept === '.pdf',
     );
     expect(withoutProduces).toBeDefined();

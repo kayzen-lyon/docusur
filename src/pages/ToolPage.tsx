@@ -23,6 +23,7 @@ import { ProcessingView } from '@/components/docusur/ProcessingView';
 import { AnalysisResultView } from '@/components/docusur/AnalysisResultView';
 import { CameraScanner } from '@/components/docusur/CameraScanner';
 import { PdfEditor } from '@/components/docusur/PdfEditor';
+import { FormFiller } from '@/components/docusur/FormFiller';
 import { Breadcrumb } from '@/components/docusur/tool/Breadcrumb';
 import { FavoriteButton } from '@/components/docusur/tool/FavoriteButton';
 import { ToolHelp } from '@/components/docusur/tool/ToolHelp';
@@ -36,7 +37,7 @@ import { toolOfferPrice } from '@/lib/seo/jsonld';
 
 type Stage = 'upload' | 'processing' | 'done' | 'error';
 
-const CUSTOM_TOOLS = new Set(['scanner-camera', 'editeur-pdf']);
+const CUSTOM_TOOLS = new Set(['scanner-camera', 'editeur-pdf', 'remplir-formulaire']);
 
 const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? '');
 
@@ -323,6 +324,8 @@ const ToolPageInner = () => {
           <CameraScanner onUsed={() => recordToolUse(id)} />
         ) : id === 'editeur-pdf' ? (
           <PdfEditor onUsed={() => recordToolUse(id)} />
+        ) : id === 'remplir-formulaire' ? (
+          <FormFiller onUsed={() => recordToolUse(id)} />
         ) : (
           <>
             {stage === 'upload' && (

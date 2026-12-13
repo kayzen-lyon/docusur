@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput,
   type LucideIcon
 } from "lucide-react";
 
@@ -67,6 +67,7 @@ export const tools: Tool[] = [
   { id: "texte-pdf", name: "Texte en PDF", description: "Met en page un fichier .txt dans un PDF.", icon: FileText, color: "text-slate-text", category: "Conversion" },
   { id: "markdown-pdf", name: "Markdown en PDF", description: "Met en page titres, paragraphes et listes Markdown.", icon: FileCode, color: "text-trust-blue", category: "Conversion" },
   { id: "csv-pdf", name: "CSV en PDF", description: "Présente un fichier CSV en tableau dans un PDF paysage.", icon: Table2, color: "text-emerald", category: "Conversion" },
+  { id: "remplir-formulaire", name: "Remplir un formulaire", description: "Remplit les champs d'un formulaire PDF, import FDF/XFDF.", icon: FormInput, color: "text-trust-blue", category: "Édition" },
   { id: "aplatir-formulaire", name: "Aplatir un formulaire", description: "Fige les champs remplis : ils ne sont plus modifiables.", icon: ListChecks, color: "text-trust-blue", category: "Édition" },
   { id: "niveaux-gris", name: "Niveaux de gris", description: "Convertit les pages en images grises, texte non copiable.", icon: Contrast, color: "text-slate-text", category: "Édition" },
   { id: "entete-pied", name: "En-tête et pied de page", description: "Ajoute un texte en haut ou en bas des pages.", icon: Heading, color: "text-trust-blue", category: "Édition" },

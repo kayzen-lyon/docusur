@@ -9,7 +9,7 @@ import { acceptedExtensions, isAcceptedName } from '@/lib/ux/file-intake';
 import type { OptionValues } from '@/lib/ux/option-persistence';
 
 /** Outils exclus d'office : fichier supplémentaire d'un autre type (une seule entrée par étape). */
-const EXCLUDED = new Set(['filigrane-image']);
+const EXCLUDED = new Set(['filigrane-image', 'signer-certificat']);
 
 /** Jamais écrit dans une recette ni dans un export : toujours demandé au lancement. */
 export function isSensitiveOption(option: ToolOption): boolean {

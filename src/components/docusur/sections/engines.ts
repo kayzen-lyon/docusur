@@ -15,6 +15,8 @@ export const OPEN_SOURCE_LIBS: OpenSourceLib[] = [
   { name: "pdf.js (pdfjs-dist)", license: "Apache-2.0", use: "Rendu et extraction de texte PDF", engine: true },
   { name: "MuPDF WASM", license: "AGPL-3.0", use: "Caviardage réel, purge XMP, anonymisation", engine: true },
   { name: "qpdf (WASM)", license: "Apache-2.0", use: "Chiffrement et déchiffrement AES-256 standard", engine: true },
+  { name: "@signpdf", license: "MIT", use: "Signature numérique des PDF", engine: true },
+  { name: "node-forge", license: "BSD-3-Clause", use: "Certificats et signature PKCS#7", engine: true },
   { name: "Tesseract.js", license: "Apache-2.0", use: "Reconnaissance de texte (OCR) locale", engine: true },
   { name: "pptxgenjs", license: "MIT", use: "Génération de fichiers PowerPoint", engine: true },
   { name: "docx", license: "MIT", use: "Génération de fichiers Word", engine: true },

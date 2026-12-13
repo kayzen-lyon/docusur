@@ -142,6 +142,24 @@ export const toolConfigs: Record<string, ToolConfig> = {
         hint: 'Chaque occurrence est supprimée du texte et remplacée par un bloc noir. Ne fonctionne pas sur un PDF numérisé.' }
     ]
   },
+  'signer-certificat': {
+    accept: '.pdf,.p12,.pfx', multiple: true, minFiles: 1, maxFiles: 2, available: true,
+    options: [
+      { type: 'select', key: 'certSource', label: 'Certificat', defaultValue: 'fichier',
+        choices: [{ value: 'fichier', label: 'Mon certificat (.p12 / .pfx)' }, { value: 'auto', label: 'Certificat de test auto-signé' }],
+        hint: 'Déposez le PDF et, avec votre certificat, le fichier .p12 ou .pfx. Rien n\'est envoyé : la signature est calculée sur votre appareil.' },
+      { type: 'password', key: 'password', label: 'Mot de passe du certificat', showIf: { key: 'certSource', equals: ['fichier'] } },
+      { type: 'text', key: 'commonName', label: 'Nom du signataire', placeholder: 'Jean Dupont', required: true, sensitive: true,
+        showIf: { key: 'certSource', equals: ['auto'] },
+        hint: 'Pour essayer : Acrobat affichera « identité inconnue » et ce certificat n\'a pas de valeur juridique.' },
+      { type: 'text', key: 'reason', label: 'Motif (facultatif)', placeholder: 'Bon pour accord', sensitive: true },
+      { type: 'text', key: 'location', label: 'Lieu (facultatif)', placeholder: 'Lyon', sensitive: true },
+      { type: 'text', key: 'contact', label: 'Contact (facultatif)', placeholder: 'adresse e-mail ou téléphone', sensitive: true },
+      { type: 'checkbox', key: 'visible', label: 'Afficher la signature sur une page', defaultValue: 'non' },
+      { type: 'number', key: 'page', label: 'Page', min: 1, max: 9999, defaultValue: 1, showIf: { key: 'visible', equals: ['oui'] } },
+      { type: 'select', key: 'position', label: 'Position', choices: CORNERS_AND_CENTER, defaultValue: 'bottom-right',
+        showIf: { key: 'visible', equals: ['oui'] } },
+    ] },
   proteger: {
     accept: '.pdf', multiple: false, available: true,
     options: [

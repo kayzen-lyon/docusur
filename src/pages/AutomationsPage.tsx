@@ -3,6 +3,7 @@ import { Upload, Plus, Copy, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
 import { RecipeEditor } from "@/components/docusur/automations/RecipeEditor";
+import { RecipeRunner } from "@/components/docusur/automations/RecipeRunner";
 import { RecipeList, StepPills } from "@/components/docusur/automations/RecipeList";
 import { usePremium } from "@/hooks/use-premium";
 import { READ_ONLY_MESSAGE, useRecipes } from "@/hooks/use-recipes";
@@ -23,7 +24,7 @@ function fromTemplate(template: RecipeTemplate): Recipe {
 
 export default function AutomationsPage() {
   const premium = usePremium();
-  const { recipes, warning, readOnly, save, remove, importText, reset } = useRecipes();
+  const { recipes, warning, readOnly, save, remove, markUsed, importText, reset } = useRecipes();
   const [resetOpen, setResetOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -91,22 +92,19 @@ export default function AutomationsPage() {
     );
   }
 
-  if (view.kind !== "list") {
-    // Provisoire : la tâche 8 (RecipeRunner) remplace cette section.
+  if (view.kind === "run") {
+    const running = view.recipe;
     return (
-      <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">
-        <section aria-labelledby="automation-view-title">
-          <h1 id="automation-view-title" className="mb-4 !text-[length:clamp(1.5rem,1.2rem_+_1.4vw,2.25rem)]">
-            {view.recipe.name}
-          </h1>
-          <button type="button" className="btn btn-md btn-outline" onClick={() => setView({ kind: "list" })}>
-            Retour
-          </button>
-        </section>
-      </div>
+      <RecipeRunner
+        key={running.id}
+        recipe={running}
+        locked={locked.has(running.id)}
+        // Un modèle lancé via « Utiliser » n'est pas enregistré : rien à marquer.
+        onDone={(id) => recipes.some((r) => r.id === id) && markUsed(id)}
+        onBack={() => setView({ kind: "list" })}
+      />
     );
   }
-
 
   return (
     <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">

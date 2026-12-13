@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe, Accessibility,
   type LucideIcon
 } from "lucide-react";
 
@@ -75,6 +75,7 @@ export const tools: Tool[] = [
   { id: "entete-pied", name: "En-tête et pied de page", description: "Ajoute un texte en haut ou en bas des pages.", icon: Heading, color: "text-trust-blue", category: "Édition" },
   { id: "tampon", name: "Tampon", description: "Appose APPROUVÉ, PAYÉ, CONFIDENTIEL ou votre texte.", icon: Stamp, color: "text-bright-red", category: "Édition" },
   { id: "extraire-liens", name: "Extraire les liens", description: "Liste les liens cliquables du PDF, page par page.", icon: Link2, color: "text-trust-blue", category: "Avancé" },
+  { id: "accessibilite", name: "Contrôle d'accessibilité", description: "Vérifie balisage, langue, titre et textes alternatifs.", icon: Accessibility, color: "text-trust-blue", category: "Avancé" },
   { id: "infos-pdf", name: "Infos du document", description: "Affiche pages, formats, auteur, dates et protection.", icon: Info, color: "text-slate-text", category: "Avancé" },
   { id: "empreinte", name: "Empreinte SHA-256", description: "Calcule l'empreinte d'un fichier pour le vérifier.", icon: ShieldCheck, color: "text-emerald", category: "Sécurité" },
   { id: "censurer-zones", name: "Censurer des zones", description: "Efface ce que couvrent les zones tracées sur les pages.", icon: SquareDashed, color: "text-bright-red", category: "Sécurité" },

@@ -32,7 +32,7 @@ export async function openPdf(bytes: ArrayBuffer | Uint8Array): Promise<MuDoc> {
   return doc as MuDoc;
 }
 
-const HITS_PER_SEARCH = 500;
+// MuPDF renvoie au plus 500 résultats par recherche : on recommence tant qu'il en trouve.
 const MAX_ROUNDS = 20;
 /** Seuls les pixels couverts d'une image sont noircis ; l'image entière n'est pas retirée. */
 const REDACT_IMAGE_PIXELS = 2;
@@ -65,7 +65,7 @@ export async function redactTerms(
       for (let round = 0; round < MAX_ROUNDS; round++) {
         let found = 0;
         for (const term of terms) {
-          for (const quads of page.search(term, HITS_PER_SEARCH)) {
+          for (const quads of page.search(term, '')) {
             if (!quads.length) continue;
             page.createAnnotation("Redact").setQuadPoints(quads);
             found++;

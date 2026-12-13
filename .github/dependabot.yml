@@ -19,6 +19,15 @@ updates:
       developpement:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # tailwind-merge 3 suppose Tailwind CSS 4 ; le site est en Tailwind 3.
+      - dependency-name: tailwind-merge
+        update-types: ["version-update:semver-major"]
+      # react-router 7 ajoute ~8 ko au JavaScript initial sans gain pour le site.
+      - dependency-name: react-router-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-router
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

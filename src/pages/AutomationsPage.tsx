@@ -81,7 +81,7 @@ export default function AutomationsPage() {
 
   const importFile = async (file: File | undefined) => {
     if (!file) return;
-    let content: string | null = null;
+    let content: string | null;
     try {
       content = await file.text();
     } catch {

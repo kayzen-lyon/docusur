@@ -266,7 +266,7 @@ export const flattenForm: ProcessorFn = async (files, onProgress) => {
   onProgress(20, 'Chargement…');
   const doc = await loadPdfDoc(files[0]);
   onProgress(60, 'Aplatissement des champs…');
-  let fieldCount = 0;
+  let fieldCount: number;
   try {
     const form = doc.getForm();
     fieldCount = form.getFields().length;

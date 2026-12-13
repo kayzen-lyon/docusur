@@ -143,7 +143,7 @@ export const repairPdfReal: ProcessorFn = async (files, onProgress) => {
   } catch (error) {
     // Un fichier protégé garde son message explicite.
     if (error instanceof Error && error.message.includes('protégé par mot de passe')) throw error;
-    throw new Error('Ce fichier est trop endommagé pour être réparé dans le navigateur.');
+    throw new Error('Ce fichier est trop endommagé pour être réparé dans le navigateur.', { cause: error });
   } finally {
     doc?.destroy();
   }

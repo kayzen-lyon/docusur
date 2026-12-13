@@ -119,4 +119,94 @@ describe('AutomationsPage', () => {
     expect(document.querySelector('li[aria-label="À supprimer"]')).toBeNull();
     expect(localStorage.getItem(STORAGE_KEY)).not.toContain('À supprimer');
   });
+
+  it('« Utiliser » ouvre le lanceur sans rien enregistrer', () => {
+    renderPage();
+    click(button(/Utiliser/));
+    expect(container.querySelector('h1')?.textContent).toBe('Préparer pour envoi');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    click(button('Retour'));
+    expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
+  });
+
+  it('« Nouvelle automatisation » ouvre l\'éditeur sans enregistrer', () => {
+    renderPage();
+    click(button('Nouvelle automatisation'));
+    expect(container.querySelector('h1')?.textContent).toBe('Nouvelle automatisation');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('échec d\'enregistrement : l\'erreur est affichée, pas de confirmation', () => {
+    renderPage();
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    });
+    click(button(/Copier dans mes automatisations/));
+    spy.mockRestore();
+    const page = text(container);
+    expect(page).toContain("Impossible d'enregistrer");
+    expect(page).not.toContain('a été ajoutée');
+    expect(container.querySelector('li[aria-label="Préparer pour envoi"]')).toBeNull();
+  });
+
+  it('suit l\'événement storage d\'un autre onglet', () => {
+    renderPage();
+    seed([recipe('Venue d\'ailleurs', 1000)]);
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+    });
+    expect(item("Venue d'ailleurs")).toBeTruthy();
+  });
+
+  describe('import', () => {
+    function pick(content: string) {
+      const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(input, 'files', { value: [{ text: () => Promise.resolve(content) }], configurable: true });
+      return act(async () => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+
+    it('réussi : enregistre et confirme', async () => {
+      renderPage();
+      const doc = JSON.stringify({ version: 1, recipes: [recipe('Importée', 1)] });
+      await pick(doc);
+      expect(item('Importée')).toBeTruthy();
+      expect(text(container)).toContain('Automatisation importée.');
+      expect(localStorage.getItem(STORAGE_KEY)).toContain('Importée');
+    });
+
+    it('invalide : affiche le message et n\'enregistre rien', async () => {
+      renderPage();
+      await pick('pas du json');
+      expect(text(container.querySelector('[role="alert"]')!)).toContain("n'est pas une recette DocuSûr valide");
+      expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    });
+  });
+
+  describe('stockage illisible', () => {
+    const RAW = '{pas du json';
+
+    it('refuse toute écriture et conserve les données', () => {
+      localStorage.setItem(STORAGE_KEY, RAW);
+      renderPage();
+      click(button(/Copier dans mes automatisations/));
+      expect(text(container)).toContain('rien ne sera modifié');
+      click(button('Nouvelle automatisation'));
+      expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(RAW);
+    });
+
+    it('« Repartir de zéro » efface après confirmation et rend l\'écriture possible', () => {
+      localStorage.setItem(STORAGE_KEY, RAW);
+      renderPage();
+      click(button('Repartir de zéro'));
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(RAW);
+      click(button('Effacer et repartir de zéro'));
+      expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+      expect(container.querySelector('[role="alert"]')).toBeNull();
+      click(button(/Copier dans mes automatisations/));
+      expect(item('Préparer pour envoi')).toBeTruthy();
+    });
+  });
 });

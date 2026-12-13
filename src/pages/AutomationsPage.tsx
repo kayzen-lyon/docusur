@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { Upload, Plus, Copy, Play } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
 import { RecipeList, StepPills } from "@/components/docusur/automations/RecipeList";
 import { usePremium } from "@/hooks/use-premium";
-import { useRecipes } from "@/hooks/use-recipes";
+import { READ_ONLY_MESSAGE, useRecipes } from "@/hooks/use-recipes";
 import { canCreateRecipe, lockedRecipeIds } from "@/lib/automations/limits";
 import { createRecipe } from "@/lib/automations/recipe";
 import { exportRecipe } from "@/lib/automations/storage";
@@ -21,7 +22,8 @@ function fromTemplate(template: RecipeTemplate): Recipe {
 
 export default function AutomationsPage() {
   const premium = usePremium();
-  const { recipes, warning, save, remove, importText } = useRecipes();
+  const { recipes, warning, readOnly, save, remove, importText, reset } = useRecipes();
+  const [resetOpen, setResetOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
   const [notice, setNotice] = useState<Notice | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -32,6 +34,7 @@ export default function AutomationsPage() {
   const showBlock = () => block && setNotice({ tone: "error", text: `${block.title}. ${block.message}` });
 
   const create = () => {
+    if (readOnly) return setNotice({ tone: "error", text: READ_ONLY_MESSAGE });
     if (block) return showBlock();
     setNotice(null);
     // Pas encore enregistrée : l'éditeur (tâche 7) l'enregistrera.
@@ -41,14 +44,14 @@ export default function AutomationsPage() {
   const duplicate = (recipe: Recipe) => {
     if (block) return showBlock();
     const now = Date.now();
-    save({ ...recipe, id: crypto.randomUUID(), name: `${recipe.name} (copie)`, createdAt: now, lastUsedAt: now });
-    setNotice({ tone: "info", text: `« ${recipe.name} » a été dupliquée.` });
+    const error = save({ ...recipe, id: crypto.randomUUID(), name: `${recipe.name} (copie)`, createdAt: now, lastUsedAt: now });
+    setNotice(error ? { tone: "error", text: error } : { tone: "info", text: `« ${recipe.name} » a été dupliquée.` });
   };
 
   const copyTemplate = (template: RecipeTemplate) => {
     if (block) return showBlock();
-    save(fromTemplate(template));
-    setNotice({ tone: "info", text: `« ${template.name} » a été ajoutée à vos automatisations.` });
+    const error = save(fromTemplate(template));
+    setNotice(error ? { tone: "error", text: error } : { tone: "info", text: `« ${template.name} » a été ajoutée à vos automatisations.` });
   };
 
   const exportOne = (recipe: Recipe) => {
@@ -79,7 +82,6 @@ export default function AutomationsPage() {
     );
   }
 
-  const message = notice ?? (warning ? { tone: "error" as const, text: warning } : null);
 
   return (
     <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 pb-16 md:pt-10 md:pb-24">
@@ -114,16 +116,54 @@ export default function AutomationsPage() {
         </div>
       </header>
 
-      {message && (
+      {warning && (
+        <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-bright-red/40 bg-bright-red/5 px-4 py-3 text-sm text-navy">
+          <p className="flex-1">{warning}</p>
+          {readOnly && (
+            <button type="button" className="btn btn-sm btn-outline" onClick={() => setResetOpen(true)}>
+              Repartir de zéro
+            </button>
+          )}
+        </div>
+      )}
+
+      {notice && (
         <p
-          role={message.tone === "error" ? "alert" : "status"}
+          role={notice.tone === "error" ? "alert" : "status"}
           className={`mb-6 rounded-2xl border px-4 py-3 text-sm ${
-            message.tone === "error" ? "border-bright-red/40 bg-bright-red/5 text-navy" : "border-border bg-secondary text-navy"
+            notice.tone === "error" ? "border-bright-red/40 bg-bright-red/5 text-navy" : "border-border bg-secondary text-navy"
           }`}
         >
-          {message.text}
+          {notice.text}
         </p>
       )}
+
+      <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Repartir de zéro ?</DialogTitle>
+            <DialogDescription>
+              Les données illisibles seront effacées de cet appareil, sans retour possible. Vous pourrez ensuite enregistrer de nouvelles automatisations.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button type="button" className="btn btn-sm btn-outline" onClick={() => setResetOpen(false)}>
+              Annuler
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={() => {
+                reset();
+                setNotice(null);
+                setResetOpen(false);
+              }}
+            >
+              Effacer et repartir de zéro
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <section aria-labelledby="mes-automatisations" className="mb-12">
         <h2 id="mes-automatisations" className="mb-4 text-xl">
@@ -141,7 +181,10 @@ export default function AutomationsPage() {
             onEdit={(recipe) => setView({ kind: "edit", recipe })}
             onDuplicate={duplicate}
             onExport={exportOne}
-            onDelete={(recipe) => remove(recipe.id)}
+            onDelete={(recipe) => {
+              const error = remove(recipe.id);
+              setNotice(error ? { tone: "error", text: error } : null);
+            }}
           />
         )}
       </section>

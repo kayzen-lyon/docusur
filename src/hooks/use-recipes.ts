@@ -2,17 +2,25 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { STORAGE_KEY, loadRecipes, parseRecipeFile, saveRecipes } from '@/lib/automations/storage';
 import type { Recipe } from '@/lib/automations/types';
 
+export const READ_ONLY_MESSAGE =
+  "Vos automatisations enregistrées n'ont pas pu être lues : rien ne sera modifié pour ne pas les écraser.";
+
 const SAVE_FAILED = "Impossible d'enregistrer vos automatisations : le stockage de ce navigateur est plein ou bloqué.";
 
 export interface UseRecipes {
   recipes: Recipe[];
   /** Avertissement de lecture, ou échec du dernier enregistrement. */
   warning: string | null;
-  save(recipe: Recipe): void;
-  remove(id: string): void;
-  markUsed(id: string): void;
-  /** Importe le texte d'un fichier ; renvoie un message d'erreur, ou `null` si tout va bien. */
+  /** Vrai quand le stockage était illisible : toute écriture est refusée jusqu'à `reset`. */
+  readOnly: boolean;
+  /** Chaque écriture renvoie un message d'erreur, ou `null` si elle a réussi. */
+  save(recipe: Recipe): string | null;
+  remove(id: string): string | null;
+  markUsed(id: string): string | null;
+  /** Importe le texte d'un fichier. */
   importText(text: string): string | null;
+  /** Efface les données illisibles et lève la lecture seule. */
+  reset(): void;
 }
 
 /** Recettes enregistrées, tenues à jour entre onglets (événement `storage`). */
@@ -35,24 +43,40 @@ export function useRecipes(): UseRecipes {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const commit = useCallback((next: Recipe[]): boolean => {
+  const readOnly = loadWarning !== null;
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
+
+  const commit = useCallback((next: Recipe[]): string | null => {
+    if (readOnlyRef.current) return READ_ONLY_MESSAGE;
     try {
       saveRecipes(next);
     } catch {
       setSaveError(SAVE_FAILED);
-      return false;
+      return SAVE_FAILED;
     }
     setSaveError(null);
-    setLoadWarning(null);
     setRecipes(next);
-    return true;
+    return null;
+  }, []);
+
+  const reset = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      setSaveError(SAVE_FAILED);
+      return;
+    }
+    setSaveError(null);
+    setRecipes([]);
+    setLoadWarning(null);
   }, []);
 
   const save = useCallback(
     (recipe: Recipe) => {
       const list = current.current;
       const exists = list.some((r) => r.id === recipe.id);
-      commit(exists ? list.map((r) => (r.id === recipe.id ? recipe : r)) : [...list, recipe]);
+      return commit(exists ? list.map((r) => (r.id === recipe.id ? recipe : r)) : [...list, recipe]);
     },
     [commit],
   );
@@ -68,10 +92,10 @@ export function useRecipes(): UseRecipes {
     (text: string): string | null => {
       const parsed = parseRecipeFile(text);
       if ('error' in parsed) return parsed.error;
-      return commit([...current.current, parsed.recipe]) ? null : SAVE_FAILED;
+      return commit([...current.current, parsed.recipe]);
     },
     [commit],
   );
 
-  return { recipes, warning: saveError ?? loadWarning, save, remove, markUsed, importText };
+  return { recipes, warning: saveError ?? loadWarning, readOnly, save, remove, markUsed, importText, reset };
 }

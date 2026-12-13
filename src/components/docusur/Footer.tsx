@@ -134,6 +134,7 @@ export function Footer() {
                 <li><Link to="/cgv" className={FOOTER_LINK}>{PREMIUM_ENABLED ? "CGU et CGV" : "CGU"}</Link></li>
                 <li><Link to="/politique-de-confidentialite" className={FOOTER_LINK}>Politique de confidentialité</Link></li>
                 <li><Link to="/licences" className={FOOTER_LINK}>Licences open source</Link></li>
+                <li><a href={COMPANY.sourceCode} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>Code source</a></li>
               </ul>
             </nav>
           </div>

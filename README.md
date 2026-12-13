@@ -25,7 +25,13 @@ Tout le traitement a lieu dans l'onglet. Le serveur ne sert que les fichiers du 
 | Formats Office | mammoth, docx, SheetJS, pptxgenjs, JSZip |
 | Application installable | vite-plugin-pwa |
 
-Les licences sont listées sur la page `/licences` du site.
+Les licences des composants sont listées sur la page `/licences` du site.
+
+## Licence
+
+DocuSûr est publié sous licence [GNU AGPL-3.0](LICENSE), celle de MuPDF qu'il intègre.
+Toute version modifiée mise à disposition, y compris en ligne, doit l'être avec son code
+source, sous la même licence. © KAYZEN EI.
 
 ## Démarrer
 

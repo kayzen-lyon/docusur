@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Scale } from "lucide-react";
 import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
 import { OPEN_SOURCE_LIBS } from "@/components/docusur/sections/engines";
+import { COMPANY } from "@/lib/site";
 
 const TH = "px-5 py-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-navy";
 
@@ -61,8 +62,13 @@ export default function LicencesPage() {
           <Scale className="h-5 w-5" aria-hidden="true" />
         </span>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          MuPDF est distribué sous licence AGPL-3.0 : conformément à ses termes, le code source de DocuSûr est
-          disponible sur demande. Les autres composants sont sous licences permissives (MIT, Apache-2.0, BSD, ISC).
+          DocuSûr est un logiciel libre, publié sous licence AGPL-3.0, comme MuPDF qu'il intègre. Son code source
+          complet est public :{" "}
+          <a href={COMPANY.sourceCode} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-4 hover:underline">
+            {COMPANY.sourceCode.replace("https://", "")}
+          </a>
+          . Vous pouvez le lire, le vérifier, le modifier et le redistribuer aux conditions de cette licence. Les autres
+          composants sont sous licences permissives (MIT, Apache-2.0, BSD, ISC).
         </p>
       </div>
 

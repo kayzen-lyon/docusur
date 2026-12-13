@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  commit, createHistory, displayedSize, hexToRgb01, moveItemBy, moveItemTo, normalizeAngle, redo, replacePresent,
+  commit, createHistory, displayedSize, hexToRgb01, isPristine, itemFromImage, itemFromLine, moveItemBy, moveItemTo,
+  normalizeAngle, redo, removedItem, replacePresent, sourcesToErase,
   resizeItemTo, toPdfPoint, toPdfRect, toPdfTextOrigin, undo, withTextSize,
   type EditorItem,
 } from './pdf-editor-model';
@@ -111,5 +112,38 @@ describe('coordonnées PDF', () => {
     expect(origin.y).toBeCloseTo(400 - 16 * 0.82);
     // Page tournée de 90° : « vers le bas de l'aperçu » = vers les x croissants du PDF.
     expect(toPdfTextOrigin(text, A4, 90).x).toBeCloseTo(300 + 16 * 0.82);
+  });
+});
+
+describe('contenu d\'origine', () => {
+  const line = {
+    index: 3, text: 'Montant', x: 0.1, y: 0.2, w: 0.3, h: 0.04, originX: 0.1, originY: 0.235, size: 12, color: '#112233',
+    font: { family: 'serif' as const, bold: true, italic: false },
+  };
+
+  it('reprend une ligne à sa place exacte : la ligne de base retombe sur l\'original', () => {
+    const item = itemFromLine(line, 0, 7, 800);
+    expect(item).toMatchObject({ tool: 'text', text: 'Montant', size: 12, color: '#112233', font: line.font, source: { kind: 'text', index: 3 } });
+    const box = { x: 0, y: 0, width: 600, height: 800 };
+    expect(toPdfTextOrigin(item, box, 0).y).toBeCloseTo(800 * (1 - 0.235), 6);
+    expect(isPristine(item)).toBe(true);
+    expect(sourcesToErase([item])).toEqual([]);
+  });
+
+  it('une ligne modifiée ou déplacée efface son original', () => {
+    const item = itemFromLine(line, 2, 7, 800);
+    for (const changed of [{ ...item, text: 'Total' }, moveItemBy(item, 0.01, 0), withTextSize(item, 14)]) {
+      expect(isPristine(changed)).toBe(false);
+      expect(sourcesToErase([changed])).toEqual([{ page: 2, kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.04 }]);
+    }
+  });
+
+  it('supprimer un élément repris le change en effacement ; un élément ajouté disparaît simplement', () => {
+    const image = itemFromImage({ index: 0, x: 0.5, y: 0.5, w: 0.2, h: 0.1 }, 1, 9, undefined);
+    const erase = removedItem(image)!;
+    expect(erase).toMatchObject({ id: 9, tool: 'erase', page: 1, x: 0.5, w: 0.2, source: { kind: 'image' } });
+    expect(sourcesToErase([erase])).toEqual([{ page: 1, kind: 'image', x: 0.5, y: 0.5, w: 0.2, h: 0.1 }]);
+    expect(removedItem(erase)).toBeNull();
+    expect(removedItem({ id: 1, page: 0, tool: 'rect', x: 0, y: 0, w: 0.1, h: 0.1, color: '#000', size: 0 })).toBeNull();
   });
 });

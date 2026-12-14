@@ -53,9 +53,9 @@ export const COMPANY = {
 } as const;
 
 export const HOST = {
-  name: "Vercel Inc.",
-  address: "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
-  website: "https://vercel.com",
+  name: "Cloudflare, Inc.",
+  address: "101 Townsend St, San Francisco, CA 94107, États-Unis",
+  website: "https://www.cloudflare.com",
 } as const;
 
 /** Bureau d'enregistrement du nom de domaine et gestionnaire du DNS. */

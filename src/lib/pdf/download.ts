@@ -1,5 +1,13 @@
+import { isNativeApp } from '../native';
+
 /** Déclenche l'enregistrement d'un fichier produit dans l'onglet. */
 export function downloadBlob(blob: Blob, filename: string) {
+  if (isNativeApp()) {
+    void import('./native-save').then(({ saveNative }) => saveNative(blob, filename)).catch((error: unknown) => {
+      window.alert(`Enregistrement impossible : ${error instanceof Error ? error.message : String(error)}`);
+    });
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

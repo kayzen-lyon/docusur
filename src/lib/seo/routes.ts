@@ -158,7 +158,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     path: "/installer",
     title: "Installer DocuSûr : Windows, Mac, iPhone, Android | DocuSûr",
     description:
-      "Logiciel DocuSûr pour Windows, qui fonctionne sans connexion, et application à installer sur Mac, iPhone, iPad et Android. Vos documents restent sur votre appareil.",
+      "Logiciel DocuSûr pour Windows et application Android, qui fonctionnent sans connexion, et installation sur Mac, iPhone et iPad. Vos documents restent sur votre appareil.",
     heading: "Installer DocuSûr",
     changefreq: "monthly",
     priority: 0.6,

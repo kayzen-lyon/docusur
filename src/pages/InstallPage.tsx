@@ -6,6 +6,7 @@ import { COMPANY } from "@/lib/site";
 
 /** Dernière version publiée sur GitHub (nom de fichier stable d'une version à l'autre). */
 const WINDOWS_DOWNLOAD = `${COMPANY.sourceCode}/releases/latest/download/DocuSur-Windows.exe`;
+const ANDROID_DOWNLOAD = `${COMPANY.sourceCode}/releases/latest/download/DocuSur-Android.apk`;
 
 interface Platform {
   icon: LucideIcon;
@@ -50,12 +51,13 @@ const PLATFORMS: Platform[] = [
   {
     icon: TabletSmartphone,
     name: "Android",
-    how: "Depuis Chrome",
+    how: "Application à installer (APK)",
     steps: [
-      "Ouvrez docusur.kayzen-lyon.com dans Chrome.",
-      "Touchez le menu ⋮, puis « Installer l'application ».",
-      "DocuSûr rejoint vos applications, avec sa propre icône.",
+      "Téléchargez l'application, puis ouvrez le fichier.",
+      "Si Android le demande, autorisez votre navigateur à installer des applications.",
+      "Les fichiers produits sont enregistrés dans Documents/DocuSûr. Sans APK : dans Chrome, menu ⋮ puis « Installer l'application ».",
     ],
+    download: { href: ANDROID_DOWNLOAD, label: "Télécharger pour Android", note: "Android 8 et plus · 46 Mo" },
   },
 ];
 
@@ -114,8 +116,8 @@ const InstallPage = () => (
     <Reveal className="card-surface p-7 md:p-8 flex flex-col md:flex-row gap-5 md:items-center">
       <WifiOff className="w-8 h-8 shrink-0 text-primary" aria-hidden="true" />
       <p className="text-[15px] text-muted-foreground leading-relaxed">
-        <strong className="text-foreground">Hors ligne :</strong> le logiciel Windows contient tous les outils et
-        fonctionne sans Internet. Installée depuis le navigateur, l'application garde en mémoire les outils déjà
+        <strong className="text-foreground">Hors ligne :</strong> le logiciel Windows et l'application Android
+        contiennent tous les outils et fonctionnent sans Internet. Installée depuis le navigateur, l'application garde en mémoire les outils déjà
         ouverts une fois. Le code source est public :{" "}
         <a href={COMPANY.sourceCode} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-4 hover:underline">
           {COMPANY.sourceCode.replace("https://", "")}

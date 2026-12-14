@@ -1,0 +1,9 @@
+{
+  "appId": "com.kayzen.docusur",
+  "appName": "DocuSûr",
+  "webDir": "../dist",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

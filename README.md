@@ -35,8 +35,12 @@ Les applications réutilisent le site construit (`npm run build`, dossier `dist`
 |---|---|---|
 | Windows (Electron) | `cd desktop && npm install && npm run dist` | `desktop/release/DocuSur-Windows.exe` |
 | Extensions Chrome et Firefox | `node extension/build.mjs` | `extension/release/docusur-chrome.zip`, `docusur-firefox.zip` |
+| Android (Capacitor) | `cd mobile && npm install && npx cap sync android`, puis `gradlew assembleRelease` dans `mobile/android` | APK non signé, à signer avec `apksigner` |
 
-L'installateur Windows est publié dans les [versions GitHub](https://github.com/kayzen-lyon/docusur/releases) ;
+La clé de signature Android n'est pas dans le dépôt : sans elle, une nouvelle version ne
+pourrait pas remplacer l'application déjà installée.
+
+L'installateur Windows et l'APK Android sont publiés dans les [versions GitHub](https://github.com/kayzen-lyon/docusur/releases) ;
 la page `/installer` du site pointe vers la dernière.
 
 ## Licence

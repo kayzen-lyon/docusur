@@ -119,6 +119,7 @@ export function Footer() {
               <h2 className={COLUMN_TITLE}>DocuSûr</h2>
               <ul className="text-sm">
                 <li><Link to="/outils" className={FOOTER_LINK}>Tous les outils</Link></li>
+                <li><Link to="/installer" className={FOOTER_LINK}>Installer l'application</Link></li>
                 <li><Link to="/tarifs" className={FOOTER_LINK}>Tarifs</Link></li>
                 {PREMIUM_ENABLED && <li><Link to="/premium" className={FOOTER_LINK}>Espace Premium</Link></li>}
                 <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>

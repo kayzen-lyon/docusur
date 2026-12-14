@@ -375,6 +375,9 @@ export const ocrSearchable: ProcessorFn = async (files, onProgress, options) => 
     corePath: '/tess',
     langPath: '/tessdata',
     gzip: true,
+    // Worker lancé depuis son fichier, pas depuis un blob : les extensions de
+    // navigateur refusent qu'un worker « blob » charge leurs fichiers.
+    workerBlobURL: false,
   });
   // Le moteur est arrêté même si une page échoue : sinon le worker (plusieurs
   // dizaines de Mo) restait en mémoire.

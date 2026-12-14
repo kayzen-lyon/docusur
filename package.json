@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/verify-ocr-assets.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-static-files.mjs",
+    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/verify-ocr-assets.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-static-files.mjs",
     "build": "vite build && node scripts/prerender.mjs",
     "prerender": "node scripts/prerender.mjs",
     "lint": "eslint .",
@@ -60,6 +60,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@types/node": "^22.10.0",
     "@types/node-forge": "^1.3.14",

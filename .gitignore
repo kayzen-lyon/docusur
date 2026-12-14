@@ -20,3 +20,8 @@ blob-report
 
 # Cache local de Wrangler (Cloudflare)
 .wrangler/
+
+# Logiciel Windows (Electron)
+desktop/node_modules
+desktop/release
+extension/release

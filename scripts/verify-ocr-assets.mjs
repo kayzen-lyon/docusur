@@ -1,8 +1,8 @@
 // Vérifie l'intégrité des moteurs et données OCR (public/tess, public/tessdata).
 //
-// Ces fichiers (environ 60 Mo) ne sont pas versionnés : un déploiement part
-// d'un poste qui les possède. Rien ne garantissait donc qu'ils soient bien
-// ceux qui ont été validés. Ce script compare l'empreinte SHA-256 de chaque
+// Ces fichiers (environ 60 Mo) ne sont pas versionnés : copy-ocr-assets.mjs
+// les copie depuis node_modules avant chaque build. Rien ne garantissait donc
+// qu'ils soient bien ceux qui ont été validés. Ce script compare l'empreinte SHA-256 de chaque
 // fichier à celle du manifeste versionné scripts/ocr-assets.sha256.json.
 //
 //   node scripts/verify-ocr-assets.mjs            vérifie (code 1 si écart)

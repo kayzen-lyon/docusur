@@ -1,0 +1,62 @@
+{
+  "name": "docusur-desktop",
+  "productName": "DocuSûr",
+  "description": "DocuSûr pour Windows : tous les outils PDF, hors ligne, sur votre ordinateur.",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "author": "KAYZEN EI",
+  "homepage": "https://docusur.kayzen-lyon.com",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.kayzen.docusur",
+    "productName": "DocuSûr",
+    "copyright": "© KAYZEN EI — AGPL-3.0",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist",
+        "to": "app",
+        "filter": [
+          "**/*",
+          "!_headers"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../public/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DocuSûr",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036",
+      "license": "../LICENSE",
+      "artifactName": "DocuSur-Windows.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron-winstaller": false
+  }
+}

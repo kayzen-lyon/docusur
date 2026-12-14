@@ -23,6 +23,7 @@ const TarifsPage = lazy(() => (PREMIUM_ENABLED ? import("./pages/TarifsPremiumPa
 const PremiumPage = lazy(() => import("./pages/PremiumPage"));
 const PremiumActivationPage = lazy(() => import("./pages/PremiumActivationPage"));
 const LicencesPage = lazy(() => import("./pages/LicencesPage"));
+const InstallPage = lazy(() => import("./pages/InstallPage"));
 const AutomationsPage = lazy(() => import("./pages/AutomationsPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -49,6 +50,7 @@ const App = () => (
                 <Route path="mentions-legales" element={<MentionsLegalesPage />} />
                 <Route path="politique-de-confidentialite" element={<PolitiqueConfidentialitePage />} />
                 <Route path="licences" element={<LicencesPage />} />
+                <Route path="installer" element={<InstallPage />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

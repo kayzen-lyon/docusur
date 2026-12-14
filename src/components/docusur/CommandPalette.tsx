@@ -21,6 +21,7 @@ const PAGES = [
   { path: "/securite", label: "Sécurité" },
   { path: "/tarifs", label: "Tarifs" },
   ...(PREMIUM_ENABLED ? [{ path: "/premium", label: "Espace Premium" }] : []),
+  { path: "/installer", label: "Installer l'application" },
   { path: "/a-propos", label: "À propos" },
 ];
 const MAX_RESULTS = 12;

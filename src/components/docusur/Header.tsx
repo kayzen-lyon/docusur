@@ -42,6 +42,7 @@ const NAV_LINKS = [
 const MOBILE_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/outils", label: "Tous les outils", icon: LayoutGrid },
   { to: "/automatisations", label: "Automatisations", icon: Workflow },
+  { to: "/installer", label: "Installer l'application", icon: Download },
   { to: "/tarifs", label: "Tarifs", icon: Tag },
   ...(PREMIUM_ENABLED ? [{ to: "/premium", label: "Espace Premium", icon: Crown }] : []),
   { to: "/securite", label: "Sécurité", icon: ShieldCheck },

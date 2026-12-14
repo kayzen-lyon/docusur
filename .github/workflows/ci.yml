@@ -49,8 +49,8 @@ jobs:
       - name: Tests
         run: npm test
       - name: Build de production
-        # Les données OCR (public/tess, public/tessdata) ne sont pas dans Git :
-        # leur vérification d'intégrité est ignorée ici, avec un avertissement.
+        # Les données OCR sont copiées depuis node_modules (prebuild), puis
+        # leur empreinte est vérifiée.
         run: npm run build
       - name: Vérifier le prérendu
         run: npm run check:prerender

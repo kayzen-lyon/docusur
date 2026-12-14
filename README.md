@@ -27,6 +27,18 @@ Tout le traitement a lieu dans l'onglet. Le serveur ne sert que les fichiers du 
 
 Les licences des composants sont listées sur la page `/licences` du site.
 
+## Applications
+
+Les applications réutilisent le site construit (`npm run build`, dossier `dist`) :
+
+| Application | Commande | Résultat |
+|---|---|---|
+| Windows (Electron) | `cd desktop && npm install && npm run dist` | `desktop/release/DocuSur-Windows.exe` |
+| Extensions Chrome et Firefox | `node extension/build.mjs` | `extension/release/docusur-chrome.zip`, `docusur-firefox.zip` |
+
+L'installateur Windows est publié dans les [versions GitHub](https://github.com/kayzen-lyon/docusur/releases) ;
+la page `/installer` du site pointe vers la dernière.
+
 ## Licence
 
 DocuSûr est publié sous licence [GNU AGPL-3.0](LICENSE), celle de MuPDF qu'il intègre.

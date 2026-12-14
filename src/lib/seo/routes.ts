@@ -155,6 +155,16 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     sources: ["src/pages/AboutPage.tsx"],
   },
   {
+    path: "/installer",
+    title: "Installer DocuSûr : Windows, Mac, iPhone, Android | DocuSûr",
+    description:
+      "Logiciel DocuSûr pour Windows, qui fonctionne sans connexion, et application à installer sur Mac, iPhone, iPad et Android. Vos documents restent sur votre appareil.",
+    heading: "Installer DocuSûr",
+    changefreq: "monthly",
+    priority: 0.6,
+    sources: ["src/pages/InstallPage.tsx"],
+  },
+  {
     path: "/licences",
     title: "Licences open source | DocuSûr",
     description: "Les bibliothèques open source sur lesquelles DocuSûr s'appuie, et leurs licences.",

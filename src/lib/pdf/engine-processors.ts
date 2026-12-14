@@ -3,6 +3,7 @@
 import type { ProcessorFn, ProcessedResult } from './types';
 import { openPdf, savePdf, redactTerms } from './mupdf-engine';
 import { runQpdf, QpdfError } from './qpdf-engine';
+import { isNativeApp } from '../native';
 import {
   loadPdfLib, withPdfJsDoc, isPdfFile, pdfBlob, formatBytes, outputName, baseName, textOption, flagOption,
   resolvePageSelection, renderPdfPage, canvasToBlob, releaseCanvas, yieldToEventLoop, pauseEvery,
@@ -374,7 +375,9 @@ export const ocrSearchable: ProcessorFn = async (files, onProgress, options) => 
     workerPath: '/tess/worker.min.js',
     corePath: '/tess',
     langPath: '/tessdata',
-    gzip: true,
+    // L'APK Android décompresse les .gz à la construction : les données y
+    // sont servies sous « fra.traineddata ».
+    gzip: !isNativeApp(),
     // Worker lancé depuis son fichier, pas depuis un blob : les extensions de
     // navigateur refusent qu'un worker « blob » charge leurs fichiers.
     workerBlobURL: false,

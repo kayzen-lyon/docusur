@@ -206,7 +206,7 @@ d'échéance, puis l'accès se coupe jusqu'à régularisation.
 - **Pas de notification automatique de Stripe vers le site** (« webhook ») :
   l'état de l'abonnement est relu chez Stripe à chaque vérification, ce qui
   suffit pour ce fonctionnement.
-- **Pas de gestion de la TVA** (franchise en base, art. 293 B du CGI), pas de
+- **Pas de gestion de la TVA** (art. L. 233-3 du CIBS), pas de
   codes promotionnels, pas de période d'essai.
 - **Les mentions légales de la vente** (conditions générales de vente, droit de
   rétractation pour un service numérique) sont à rédiger et à publier par

@@ -103,7 +103,7 @@ function PremiumPrice({ plan }: { plan: BillingPlan }) {
           : `Ou ${PRICES.yearly.label}, soit ${PRICES.yearly.perMonth} € par mois.`}
       </p>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        TVA non applicable, art. 293 B du CGI. Abonnement reconduit automatiquement, résiliable à tout moment depuis
+        TVA non applicable, art. L. 233-3 du CIBS. Abonnement reconduit automatiquement, résiliable à tout moment depuis
         l'<Link to="/premium" className="font-semibold text-primary underline">espace Premium</Link>.
       </p>
     </div>

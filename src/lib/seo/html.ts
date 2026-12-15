@@ -49,6 +49,15 @@ export function applyHead(shell: string, route: ResolvedRoute, tools: readonly S
   html = setMeta(html, "name", "description", route.description);
   html = setMeta(html, "name", "robots", route.robots);
   html = upsertTag(html, /<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(route.url)}" />`);
+  // Une seule langue publiée : la page se désigne elle-même en français et comme version par défaut.
+  html = html.replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>/gi, "");
+  if (route.robots.startsWith("index")) {
+    const url = escapeHtml(route.url);
+    html = insertBeforeHeadEnd(
+      html,
+      `<link rel="alternate" hreflang="fr" href="${url}" />\n    <link rel="alternate" hreflang="x-default" href="${url}" />`,
+    );
+  }
   html = setMeta(html, "property", "og:url", route.url);
   html = setMeta(html, "property", "og:title", route.title);
   html = setMeta(html, "property", "og:description", route.description);
@@ -121,14 +130,16 @@ const SKIP_LINK =
   '<a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:font-display focus:text-sm focus:font-semibold focus:text-primary-foreground">Aller au contenu</a>';
 
 /** Contenu statique de `#root`, remplacé au démarrage de l'application. */
-export function renderFallback(route: ResolvedRoute, tools: readonly SeoTool[]): string {
+export function renderFallback(route: ResolvedRoute, tools: readonly SeoTool[], mainHtml?: string): string {
+  // Pages légales : le corps vient du rendu serveur de la vraie page (titre H1 compris).
+  const main = mainHtml
+    ? mainHtml
+    : `<h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.description)}</p>${body(route, tools)}`;
   return [
     `<div ${FALLBACK_MARKER} style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem">`,
     SKIP_LINK,
     `<main id="contenu" tabindex="-1">`,
-    `<h1>${escapeHtml(route.heading)}</h1>`,
-    `<p>${escapeHtml(route.description)}</p>`,
-    body(route, tools),
+    main,
     "</main>",
     siteLinks(route.path),
     "</div>",
@@ -136,10 +147,15 @@ export function renderFallback(route: ResolvedRoute, tools: readonly SeoTool[]):
 }
 
 /** Page statique complète d'une route, à partir de la coquille vide. */
-export function renderPage(shell: string, route: ResolvedRoute, tools: readonly SeoTool[]): string {
+export function renderPage(
+  shell: string,
+  route: ResolvedRoute,
+  tools: readonly SeoTool[],
+  mainHtml?: string,
+): string {
   if (!shell.includes(EMPTY_ROOT)) throw new Error(`Prérendu : ${EMPTY_ROOT} introuvable dans la coquille.`);
   const withHead = applyHead(shell, route, tools);
-  return withHead.replace(EMPTY_ROOT, () => `<div id="root">${renderFallback(route, tools)}</div>`);
+  return withHead.replace(EMPTY_ROOT, () => `<div id="root">${renderFallback(route, tools, mainHtml)}</div>`);
 }
 
 /**

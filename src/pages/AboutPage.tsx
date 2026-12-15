@@ -48,7 +48,7 @@ const AboutPage = () => {
           </h1>
           <p className="fade-up fade-up-2 text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             DocuSûr est né d'une conviction : manipuler un PDF ne devrait pas obliger à le confier à un inconnu.
-            C'est un service de {COMPANY.name}, agence web à {COMPANY.city}.
+            C'est un service de {COMPANY.name}, agence web pour la France et l'Europe.
           </p>
           <dl className="fade-up fade-up-3 mx-auto mt-10 grid max-w-xl grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card shadow-e2">
             <div className="flex flex-col-reverse px-2 py-5">
@@ -87,14 +87,14 @@ const AboutPage = () => {
           <Reveal>
             <p className="eyebrow mb-3">L'atelier</p>
             <h2 className="mb-6">
-              Conçu à Lyon,
+              Conçu par KAYZEN,
               <br />
               <span className="text-primary">exécuté sur votre appareil.</span>
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                Nous concevons DocuSûr depuis le 9ᵉ arrondissement de Lyon, avec les mêmes exigences que pour les sites
-                et applications de nos clients.
+                Nous concevons DocuSûr avec les mêmes exigences que pour les sites et applications de nos clients,
+                en France et en Europe.
               </p>
               <p>
                 Vos documents, eux, ne voyagent pas : chaque traitement s'exécute dans votre navigateur,
@@ -102,7 +102,7 @@ const AboutPage = () => {
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <span className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-primary/10 text-primary font-display font-bold text-xs">
-                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> Lyon, France
+                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> France et Europe
                 </span>
                 <a
                   href={COMPANY.website}

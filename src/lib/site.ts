@@ -3,14 +3,14 @@
  *
  * Avant ce fichier, le SIRET, l'adresse, l'adresse de contact et le domaine
  * étaient recopiés en dur dans huit fichiers — et divergeaient (deux adresses
- * de contact, `docusur.vercel.app` au lieu du domaine de production).
+ * de contact, une adresse de préversion au lieu du domaine de production).
  *
  * Identité alignée sur le site kayzen-lyon.com (src/lib/constants.ts) :
  * depuis le 30 septembre 2026, l'activité est exercée en entreprise
- * individuelle ; la SASU KAYZEN (SIRET 999 418 346 00014) est dissoute.
+ * individuelle. Le site est servi par Cloudflare ; IONOS gère le domaine.
  */
 
-/** Domaine de production. `docusur.vercel.app` y est redirigé (vercel.json). */
+/** Domaine de production. */
 export const SITE_URL = "https://docusur.kayzen-lyon.com";
 
 /** URL absolue d'un chemin du site, sans barre finale parasite. */
@@ -43,7 +43,6 @@ export const COMPANY = {
     city: "Lyon",
     countryCode: "FR",
   },
-  city: "Lyon",
   email: "contact@kayzen-lyon.fr",
   phoneDisplay: "+33 4 87 77 68 61",
   phoneHref: "tel:+33487776861",

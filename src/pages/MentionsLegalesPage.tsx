@@ -23,7 +23,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           SIREN : {COMPANY.siren} | SIRET : {COMPANY.siret} | Code APE : {COMPANY.ape}
         </p>
-        <p>TVA non applicable, art. 293 B du CGI (franchise en base)</p>
+        <p>TVA non applicable, art. L. 233-3 du CIBS</p>
         <p>
           Téléphone : <a href={COMPANY.phoneHref} className="text-primary underline">{COMPANY.phoneDisplay}</a>
         </p>
@@ -88,7 +88,7 @@ const SECTIONS: LegalSection[] = [
 ];
 
 const MentionsLegalesPage = () => (
-  <LegalLayout title="Mentions légales" updated="13 novembre 2026" sections={SECTIONS} />
+  <LegalLayout title="Mentions légales" updated="15 décembre 2026" sections={SECTIONS} />
 );
 
 export default MentionsLegalesPage;

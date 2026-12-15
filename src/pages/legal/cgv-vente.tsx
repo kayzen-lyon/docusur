@@ -87,7 +87,7 @@ const SALE_BASE: LegalSection[] = [
     content: (
       <p className={P}>
         L'abonnement est proposé à {PRICES.monthly.label} ou à {PRICES.yearly.label}. Les prix sont indiqués en euros,
-        toutes taxes comprises. TVA non applicable, art. 293 B du CGI. Le prix applicable est celui affiché au moment
+        toutes taxes comprises. TVA non applicable, art. L. 233-3 du CIBS. Le prix applicable est celui affiché au moment
         de la commande ; une modification de prix ne s'applique à un abonnement en cours qu'à compter d'une
         échéance ultérieure, après information préalable de l'abonné, qui peut résilier avant cette échéance.
       </p>

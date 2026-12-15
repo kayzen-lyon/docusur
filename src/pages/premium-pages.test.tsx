@@ -79,7 +79,7 @@ describe("drapeau activé", () => {
     expect(text).toContain("Jusqu'à 50 Mo par fichier");
     expect(text).toContain(`${PLAN_LIMITS.free.maxFilesPerTask} fichiers par opération`);
     expect(text).toContain("Jusqu'à 300 Mo par fichier");
-    expect(text).toContain("TVA non applicable, art. 293 B du CGI");
+    expect(text).toContain("TVA non applicable, art. L. 233-3 du CIBS");
     expect(text).toMatch(/résiliable à tout moment depuis l' ?espace Premium/);
     expect(text).toContain("Passer à Premium");
     expect(text).toContain("délai de rétractation de 14 jours");
@@ -97,7 +97,7 @@ describe("drapeau activé", () => {
     expect(text).toContain("6. Prix");
     expect(text).toContain(PRICES.monthly.label);
     expect(text).toContain(PRICES.yearly.label);
-    expect(text).toContain("TVA non applicable, art. 293 B du CGI");
+    expect(text).toContain("TVA non applicable, art. L. 233-3 du CIBS");
     expect(text).toContain("7. Commande et paiement");
     expect(text).toContain("8. Durée et reconduction");
     expect(text).toContain("9. Résiliation");

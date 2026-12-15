@@ -7,7 +7,7 @@
 // Pour chaque route, ce script écrit dist/<route>/index.html à partir de la
 // coquille dist/app-shell.html : titre, description, canonique, Open Graph,
 // robots, JSON-LD, et un contenu lisible dans `#root` que React remplace au
-// démarrage. Il écrit aussi dist/404.html, que Vercel sert avec le statut 404
+// démarrage. Il écrit aussi dist/404.html, que Cloudflare sert avec le statut 404
 // pour toute adresse inconnue.
 //
 // La coquille (app-shell.html) est créée par vite.config.ts pendant le build
@@ -31,6 +31,10 @@ if (!existsSync(shellPath)) {
 // Mode d'emploi et FAQ de chaque outil : ils se déduisent de tool-config.ts,
 // qui passe par les alias `@/` de l'application. Vite les résout (chargement
 // SSR, sans serveur HTTP) : le texte statique est celui qu'affiche la page.
+// Pages légales : leur texte est rendu par la vraie page (renderToStaticMarkup),
+// pour qu'il figure dans le HTML servi et pas seulement après exécution de JavaScript.
+const LEGAL_PATHS = ['/mentions-legales', '/politique-de-confidentialite', '/cgv', '/licences'];
+
 async function loadToolHelp() {
   const vite = await createServer({
     root: ROOT,
@@ -43,12 +47,15 @@ async function loadToolHelp() {
   });
   try {
     const { toolHelpContent } = await vite.ssrLoadModule('/src/lib/ux/tool-help-seo.ts');
+    const { renderLegalMain } = await vite.ssrLoadModule('/src/lib/seo/legal-markup.tsx');
+    for (const path of LEGAL_PATHS) legalMain.set(path, renderLegalMain(path));
     return baseTools.map((tool) => ({ ...tool, help: toolHelpContent(tool.id) }));
   } finally {
     await vite.close();
   }
 }
 
+const legalMain = new Map();
 const tools = await loadToolHelp();
 const missingHelp = tools.filter((tool) => !tool.help).map((tool) => tool.id);
 if (missingHelp.length) console.warn(`Prérendu : pas de mode d'emploi pour ${missingHelp.join(', ')}.`);
@@ -63,7 +70,12 @@ function write(file, html) {
 }
 
 const routes = allRoutes(tools);
-for (const route of routes) write(routeFile(route.path), renderPage(shell, route, tools));
+for (const route of routes) write(routeFile(route.path), renderPage(shell, route, tools, legalMain.get(route.path)));
+const emptyLegal = LEGAL_PATHS.filter((path) => !legalMain.get(path) || legalMain.get(path).length < 500);
+if (emptyLegal.length) {
+  console.error(`Prérendu : corps des pages légales vide pour ${emptyLegal.join(', ')}.`);
+  process.exit(1);
+}
 write(NOT_FOUND_FILE, renderPage(shell, notFoundRoute('/404'), tools));
 
 // Espace Premium (offre activée seulement) : pages servies avec le statut 200

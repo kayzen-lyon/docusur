@@ -1,4 +1,4 @@
-// Contrat entre l'application (navigateur) et les fonctions /api (Vercel).
+// Contrat entre l'application (navigateur) et les fonctions /api (fonctions Premium).
 // Ce fichier ne contient que des types et des constantes : il est importé
 // des deux côtés et ne doit dépendre ni du DOM ni de Node.
 //

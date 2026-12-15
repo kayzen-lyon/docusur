@@ -3,7 +3,7 @@
 Suite d'outils PDF qui s'exécute entièrement dans le navigateur : les fichiers traités ne sont jamais téléversés.
 
 - Site : https://docusur.kayzen-lyon.com
-- Éditeur : KAYZEN, Lyon — voir les mentions légales du site
+- Éditeur : KAYZEN — voir les mentions légales du site
 - État du projet : `AUDIT-2026-11-13.md` · Suite prévue : `ROADMAP.md`
 
 ## Ce que fait l'application
@@ -105,7 +105,7 @@ L'interface suit la charte de kayzen-lyon.com : navy `#1F3B61`, terracotta `#B74
 
 ## Sécurité et confidentialité
 
-- `vercel.json` définit la politique de sécurité du contenu, l'interdiction d'encadrement par un site tiers et la redirection de `docusur.vercel.app` vers le domaine principal. `vite preview` applique les mêmes en-têtes, pour tester en local ce qui sera en ligne.
+- `public/_headers` définit la politique de sécurité du contenu et l'interdiction d'encadrement par un site tiers, appliquées par Cloudflare. `vite preview` applique les mêmes en-têtes, pour tester en local ce qui sera en ligne.
 - Aucune ressource n'est chargée depuis un autre domaine : polices, moteurs WebAssembly et données OCR sont servis par le site.
 - Le navigateur conserve uniquement le thème, le cache de l'application et un historique des noms de fichiers traités, effacé au bout d'une heure.
 
@@ -113,14 +113,11 @@ Toute affirmation publiée sur le site doit pouvoir être vérifiée dans ce dé
 
 ## Déploiement
 
-Le site est hébergé par Vercel. Les données OCR (`public/tess`, `public/tessdata`, environ 60 Mo) ne sont pas versionnées : un déploiement doit donc partir d'un poste qui les possède.
+Le site est servi par Cloudflare (Worker `docusur`, configuration dans `wrangler.jsonc`) ; IONOS gère le nom de domaine. Les données OCR (`public/tess`, `public/tessdata`, environ 60 Mo) ne sont pas versionnées : un déploiement doit donc partir d'un poste qui les possède.
 
 ```bash
-vercel
+npm run build
+npx wrangler versions upload --preview-alias refonte
 ```
 
-```bash
-vercel --prod
-```
-
-La première commande crée un aperçu, la seconde met en production.
+La première commande construit le site et le prérendu, la seconde publie une version de préversion. La mise en production se fait ensuite avec `npx wrangler versions deploy <identifiant>@100% -y`, après contrôle de la préversion.

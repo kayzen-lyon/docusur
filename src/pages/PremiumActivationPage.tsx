@@ -68,7 +68,7 @@ export default function PremiumActivationPage() {
               <p className="eyebrow mb-3">Paiement confirmé</p>
               <h1 ref={titleRef} tabIndex={-1} className="mb-4 !text-3xl outline-none">Premium est actif sur cet appareil</h1>
               <p className="text-muted-foreground">
-                Formule : {PRICES[state.plan].label}. TVA non applicable, art. 293 B du CGI. Les plafonds de l'offre
+                Formule : {PRICES[state.plan].label}. TVA non applicable, art. L. 233-3 du CIBS. Les plafonds de l'offre
                 gratuite sont levés et la reconnaissance de texte est ouverte.
               </p>
             </header>

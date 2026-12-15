@@ -49,7 +49,7 @@ export const AUTOMATION_LIMITS: Record<PlanId, { maxRecipes: number; maxFilesPer
  */
 export const PREMIUM_ONLY_TOOLS: readonly string[] = ['ocr'];
 
-/** Prix en euros. TVA non applicable, art. 293 B du CGI. */
+/** Prix en euros. TVA non applicable, art. L. 233-3 du CIBS. */
 export const PRICES: Record<BillingPlan, { amount: number; label: string; perMonth: number }> = {
   monthly: { amount: 7, label: '7 € par mois', perMonth: 7 },
   yearly: { amount: 48, label: '48 € par an', perMonth: 4 },

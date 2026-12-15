@@ -57,8 +57,7 @@
 .ap-stage-foot{margin:0;font:500 .8rem var(--ap-mono);color:var(--ap-muted)}
 .ap-stage-foot b{color:var(--ap-brick);font-size:1rem}
 .ap-apps-list{list-style:none;margin:0;padding:4vh 0 14vh;display:grid;gap:0}
-.ap-app{padding:2rem 0 2rem 1.5rem;border-left:3px solid var(--ap-line);display:grid;gap:.7rem;opacity:.45;transition:opacity .35s ease,border-color .35s ease}
-.ap-app.on,.ap-app:focus-within{opacity:1}
+.ap-app{padding:2rem 0 2rem 1.5rem;border-left:3px solid var(--ap-line);display:grid;gap:.7rem;transition:border-color .35s ease}
 .ap-app.on{border-left-color:var(--ap-brick)}
 .ap-app h3{font-size:clamp(1.9rem,3.3vw,3rem);letter-spacing:-.04em;line-height:1;margin:0}
 .ap-app-desc{color:var(--ap-muted);margin:0;max-width:44ch}

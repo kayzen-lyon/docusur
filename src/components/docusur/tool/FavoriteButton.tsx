@@ -20,14 +20,19 @@ export function FavoriteButton({ toolId, toolName, withLabel = false, className 
       type="button"
       onClick={() => toggleFavorite(toolId)}
       aria-pressed={active}
-      aria-label={label}
+      aria-label={withLabel ? undefined : label}
       title={label}
       className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors ${
         active ? "text-primary" : "text-muted-foreground hover:text-primary"
       } ${withLabel ? "border border-border bg-card px-4 hover:border-primary" : "hover:bg-secondary"} ${className}`}
     >
       <Star className={`h-5 w-5 ${active ? "fill-current" : ""}`} aria-hidden="true" />
-      {withLabel && <span aria-hidden="true">{active ? "Favori" : "Ajouter aux favoris"}</span>}
+      {withLabel && (
+        <span>
+          {active ? "Favori" : "Ajouter aux favoris"}
+          <span className="sr-only"> : {toolName}</span>
+        </span>
+      )}
     </button>
   );
 }

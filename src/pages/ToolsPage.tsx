@@ -182,7 +182,7 @@ const ToolsPage = () => {
                     <span className={`h-2 w-2 rounded-full ${categoryStyle(category).dot}`} aria-hidden="true" />
                   )}
                   {category}
-                  <span className={`text-xs tabular-nums ${active ? "text-primary-foreground/85" : "text-muted-foreground"}`}>
+                  <span className={`text-xs tabular-nums ${active ? "text-primary-foreground" : "text-muted-foreground"}`}>
                     {count}
                     <span className="sr-only"> {count > 1 ? "outils" : "outil"}</span>
                   </span>

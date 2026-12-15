@@ -44,7 +44,7 @@ export const ToolOptions = ({ options, values, onChange }: ToolOptionsProps) => 
 
   return (
     <div className="bg-card p-6 rounded-2xl border border-border space-y-4">
-      <h3 className="font-semibold text-foreground text-sm uppercase tracking-wider">Options</h3>
+      <h2 className="font-semibold text-foreground text-sm uppercase tracking-wider">Options</h2>
       {options.filter(isVisible).map((opt) => {
         const id = `opt-${opt.key}`;
         const hintId = opt.hint ? `${id}-aide` : undefined;

@@ -115,7 +115,7 @@ export const PRICING_FAQ_PREMIUM: FaqEntry[] = [
     question: "Qui édite DocuSûr ?",
     answer: (
       <p>
-        DocuSûr est conçu et maintenu par {COMPANY.name}, agence web lyonnaise, sans publicité ni revente de données.
+        DocuSûr est conçu et maintenu par {COMPANY.name}, sans publicité ni revente de données.
         Une offre pour les organisations qui souhaitent leur propre instance est en préparation, sur devis.
       </p>
     ),

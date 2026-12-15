@@ -17,7 +17,7 @@ const GOOGLE_PLACE_URL = "https://maps.google.com/?cid=13733496944041442777";
 export const CONTACT_CARD = {
   name: "KAYZEN",
   product: "DocuSûr",
-  subtitle: "Agence web · Lyon",
+  subtitle: "Agence web",
   email: "contact@kayzen-lyon.fr",
   phoneDisplay: "04 87 77 68 61",
   phoneE164: "+33487776861",
@@ -71,7 +71,7 @@ export function buildVcard(): string {
     `FN:${escapeVcard(c.name)}`,
     `N:${escapeVcard(c.name)};;;;`,
     `ORG:${escapeVcard(c.name)}`,
-    `TITLE:${escapeVcard("Agence web à Lyon, éditrice de DocuSûr")}`,
+    `TITLE:${escapeVcard("Agence web, éditrice de DocuSûr")}`,
     `TEL;TYPE=WORK,VOICE:${c.phoneE164}`,
     `EMAIL;TYPE=WORK,INTERNET:${c.email}`,
     `URL;TYPE=WORK:${c.agencyUrl}`,

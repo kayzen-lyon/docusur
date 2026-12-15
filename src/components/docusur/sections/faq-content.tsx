@@ -102,7 +102,7 @@ const HOME_FAQ_BASE: FaqEntry[] = [
     question: `Qui est ${COMPANY.name} ?`,
     answer: (
       <p>
-        {COMPANY.name} est une agence web installée à {COMPANY.city}. Elle conçoit, édite et maintient DocuSûr.
+        {COMPANY.name} est une agence web qui travaille pour les entreprises de France et d'Europe. Elle conçoit, édite et maintient DocuSûr.
         Pour découvrir l'agence :{" "}
         <a href={COMPANY.website} target="_blank" rel="noopener noreferrer">
           {COMPANY.website.replace("https://www.", "")}
@@ -172,8 +172,8 @@ const PRICING_FAQ_BASE: FaqEntry[] = [
     question: "Qui finance DocuSûr ?",
     answer: (
       <p>
-        DocuSûr est conçu et maintenu par {COMPANY.name}, agence web lyonnaise, sans publicité ni revente de
-        données.
+        DocuSûr est conçu et maintenu par {COMPANY.name}, sans publicité ni revente de données. Les outils
+        sont gratuits ; aucun fichier ne passe par un serveur.
       </p>
     ),
   },

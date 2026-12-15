@@ -138,7 +138,7 @@ async function shareLandscape(fullLogo) {
     <text x="570" y="372" font-size="56" font-weight="800" fill="${ORANGE}" letter-spacing="-1.5">qui n’envoie rien.</text>
     <text x="570" y="434" font-size="25" font-weight="400" fill="${NAVY}" fill-opacity="0.8">PDF, images, Word, Excel, PowerPoint :</text>
     <text x="570" y="468" font-size="25" font-weight="400" fill="${NAVY}" fill-opacity="0.8">tout se traite dans votre navigateur.</text>
-    <text x="570" y="548" font-size="19" font-weight="700" fill="${NAVY}" fill-opacity="0.55" letter-spacing="2.5">CONÇU À LYON PAR KAYZEN</text>
+    <text x="570" y="548" font-size="19" font-weight="700" fill="${NAVY}" fill-opacity="0.55" letter-spacing="2.5">UNE APPLICATION KAYZEN</text>
   </svg>`;
   return sharp(Buffer.from(shareBackground(width, height)))
     .composite([
@@ -156,7 +156,7 @@ async function shareSquare(fullLogo) {
     <text x="600" y="900" font-size="54" font-weight="800" fill="${NAVY}" letter-spacing="-1.5">La boîte à outils pour vos documents,</text>
     <text x="600" y="970" font-size="54" font-weight="800" fill="${ORANGE}" letter-spacing="-1.5">qui n’envoie rien.</text>
     <text x="600" y="1050" font-size="28" font-weight="400" fill="${NAVY}" fill-opacity="0.8">PDF, images, Word, Excel, PowerPoint — dans votre navigateur.</text>
-    <text x="600" y="1120" font-size="20" font-weight="700" fill="${NAVY}" fill-opacity="0.55" letter-spacing="2.5">CONÇU À LYON PAR KAYZEN</text>
+    <text x="600" y="1120" font-size="20" font-weight="700" fill="${NAVY}" fill-opacity="0.55" letter-spacing="2.5">UNE APPLICATION KAYZEN</text>
   </svg>`;
   return sharp(Buffer.from(shareBackground(size, size)))
     .composite([

@@ -147,8 +147,8 @@ export const STATIC_PAGES: readonly StaticPage[] = [
       },
   {
     path: "/a-propos",
-    title: "À propos : boîte à outils documents conçue à Lyon | DocuSûr",
-    description: "DocuSûr est conçu et édité par KAYZEN, agence web à Lyon. Un principe : vos documents restent chez vous.",
+    title: "À propos : des outils qui gardent vos fichiers | DocuSûr",
+    description: "DocuSûr est conçu et édité par KAYZEN, agence web pour la France et l'Europe. Un principe : vos documents restent chez vous.",
     heading: "À propos de DocuSûr",
     changefreq: "monthly",
     priority: 0.5,

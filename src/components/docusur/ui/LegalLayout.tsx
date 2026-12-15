@@ -106,7 +106,7 @@ export function LegalLayout({ title, updated, intro, sections }: LegalLayoutProp
             </nav>
           </details>
 
-          <nav aria-label="Sommaire" className="sticky top-[calc(var(--header-h)+24px)] hidden lg:block">
+          <nav aria-label="Sommaire" className="sticky top-[calc(var(--topbanner-h)+var(--header-h)+24px)] hidden lg:block">
             <p className="mb-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-navy">Sommaire</p>
             <TocList sections={sections} active={active} />
           </nav>

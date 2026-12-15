@@ -25,7 +25,7 @@ export function ContactCardButton({ className = "" }: { className?: string }) {
         aria-expanded={open}
         aria-label="Carte de contact numérique : QR codes et coordonnées"
         title="Carte de contact"
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-primary ${className}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground ${className}`}
       >
         <QrCode className="h-4 w-4" aria-hidden="true" />
       </button>

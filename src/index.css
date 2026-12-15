@@ -98,13 +98,23 @@
 
     /* Rythme vertical : une seule échelle d'espacement de section */
     --section-y: 4rem;
-    --header-h: 72px;
+
+    /* Ossature fixe (bandeau haut + en-tête), identique à www : sert de
+       décalage au <main>, aucune valeur magique en dur. */
+    --topbanner-h: 36px;
+    --header-h: 80px;
   }
 
   @media (min-width: 768px) {
     :root {
       --section-y: 6rem;
-      --header-h: 80px;
+    }
+  }
+
+  /* Sous 360 px, le bandeau haut est retiré (TopBanner.tsx). */
+  @media (max-width: 359.98px) {
+    :root {
+      --topbanner-h: 0px;
     }
   }
 
@@ -172,7 +182,7 @@
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
     /* Les ancres ne passent plus sous l'en-tête collant */
-    scroll-padding-top: calc(var(--header-h) + 16px);
+    scroll-padding-top: calc(var(--topbanner-h) + var(--header-h) + 16px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -334,29 +344,6 @@
   .surface-sunken {
     background-color: hsl(var(--surface-sunken));
   }
-}
-
-/* Lien souligné qui s'étire depuis la gauche (navigation) */
-.link-grow {
-  position: relative;
-}
-.link-grow::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 2px;
-  border-radius: 2px;
-  background: hsl(var(--primary));
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.link-grow:hover::after,
-.link-grow:focus-visible::after,
-.link-grow[aria-current="page"]::after {
-  transform: scaleX(1);
 }
 
 /* Animations d'entrée en CSS pur : contrairement aux animations JS,

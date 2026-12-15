@@ -1,170 +1,228 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, MapPin } from "lucide-react";
-import { ShareButtons } from "./ShareButtons";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { tools } from "@/constants/tools";
-import { COMPANY, CONTACT_MAILTO, HOST } from "@/lib/site";
+import { COMPANY, CONTACT_MAILTO } from "@/lib/site";
+import { FEATURED_APPS, GROUP_LINKS } from "@/lib/group";
 import { isPremiumEnabled } from "@/lib/premium/plans";
-import { ThemeSwitch } from "./ThemeToggle";
-import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
+import { POPULAR_TOOLS } from "./sections/categories";
 import { BackToTop } from "./ui/BackToTop";
 import { BrandEmblem } from "./ui/BrandEmblem";
-
-const FOOTER_LINK =
-  "inline-flex min-h-11 items-center text-white/75 transition-colors hover:text-white md:min-h-0 md:py-1.5";
-const COLUMN_TITLE = "mb-3 font-display text-xs font-bold uppercase tracking-[0.12em] text-white md:mb-4";
-const BADGE_LABEL = "text-[10px] uppercase tracking-[0.12em] font-display font-bold text-gold-bright mb-1";
+import { InViewGroup, delayVar } from "./ui/InViewGroup";
 
 // Offre Premium ouverte : lien vers l'espace Premium et intitulé « CGU et CGV ».
 const PREMIUM_ENABLED = isPremiumEnabled();
 
-const FACTS = [
-  { label: "Traitement", value: "100 % local" },
-  { label: "Inscription", value: "Aucune" },
-  { label: "Conçu à", value: COMPANY.city },
+/* Titres de groupe en casse normale, comme sur www : pas de petites capitales
+   espacées sur chaque bloc. */
+const GROUP_TITLE = "font-display text-sm font-semibold text-white";
+const COLUMN_LINK =
+  "flex min-h-11 items-center text-sm text-white/75 transition-colors duration-150 hover:text-white sm:min-h-8";
+
+interface FooterLink {
+  label: string;
+  to?: string;
+  href?: string;
+  /** Site tiers : s'ouvre dans un nouvel onglet. */
+  newTab?: boolean;
+}
+
+const COLUMNS: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Outils",
+    links: [
+      ...POPULAR_TOOLS.map((tool) => ({ label: tool.name, to: `/outils/${tool.id}` })),
+      { label: `Les ${tools.length} outils`, to: "/outils" },
+    ],
+  },
+  {
+    title: "DocuSûr",
+    links: [
+      { label: "Accueil", to: "/" },
+      { label: "Automatisations", to: "/automatisations" },
+      { label: "Installer l'application", to: "/installer" },
+      { label: "Tarifs", to: "/tarifs" },
+      ...(PREMIUM_ENABLED ? [{ label: "Espace Premium", to: "/premium" }] : []),
+      { label: "Sécurité", to: "/securite" },
+      { label: "À propos", to: "/a-propos" },
+    ],
+  },
+  {
+    title: "Groupe KAYZEN",
+    links: [
+      { label: "Site KAYZEN", href: GROUP_LINKS.home },
+      { label: "Services", href: GROUP_LINKS.services },
+      { label: "Produits", href: GROUP_LINKS.products },
+      { label: "Portfolio", href: GROUP_LINKS.portfolio },
+      { label: "Méthode", href: GROUP_LINKS.method },
+      { label: "Code source", href: COMPANY.sourceCode, newTab: true },
+    ],
+  },
 ];
 
+const LEGAL_LINKS = [
+  { label: "Mentions légales", to: "/mentions-legales" },
+  { label: "Confidentialité", to: "/politique-de-confidentialite" },
+  { label: PREMIUM_ENABLED ? "CGU et CGV" : "CGU", to: "/cgv" },
+  { label: "Licences open source", to: "/licences" },
+];
+
+const LEGAL_LINK = "inline-flex min-h-11 items-center text-xs text-white/75 transition-colors hover:text-white";
+
+/**
+ * Pied de page en ligne, même construction que celui de www (guide
+ * « footer et animations KAYZEN ») : bande contact sur une ligne, six
+ * applications phares en vignettes, marque et plan du site, liens légaux dans
+ * la barre du bas. Une information n'apparaît qu'une fois.
+ */
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
     <>
-      <footer className="site-footer band-navy overflow-hidden">
-        {/* Ouverture : le contact en très grand, avant le plan du site. */}
-        <div className="border-b border-white/10 py-14 md:py-20">
-          <div className="max-w-7xl mx-auto px-4 md:px-6">
-            <p className="mb-4 font-display text-xs font-bold uppercase tracking-[0.12em] text-gold-bright">Une autre question ?</p>
-            <a
-              href={CONTACT_MAILTO}
-              className="block break-words font-display text-[clamp(1.5rem,5.6vw,4.75rem)] font-extrabold leading-none tracking-tight text-white transition-colors hover:text-gold-bright motion-reduce:transition-none"
-            >
-              {COMPANY.email}
+      <footer className="site-footer bg-navy-deep text-white">
+        <div className="border-b border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-8">
+              <a
+                href={CONTACT_MAILTO}
+                className="break-words font-display text-lg font-semibold tracking-tight text-white transition-colors hover:text-gold-bright md:text-xl"
+              >
+                {COMPANY.email}
+              </a>
+              <a
+                href={COMPANY.phoneHref}
+                className="font-display text-lg font-semibold tracking-tight text-white/75 transition-colors hover:text-white md:text-xl"
+              >
+                {COMPANY.phoneDisplay}
+              </a>
+            </div>
+            <a href={GROUP_LINKS.contact} className="btn btn-md btn-primary group shrink-0 self-start lg:self-auto">
+              Contact
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </a>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75">
-              Écrivez-nous : nous répondons précisément sur le fonctionnement des outils.
-            </p>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 md:px-6 pt-14 pb-10 md:pt-20">
-          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-8 mb-12">
-            <div className="md:col-span-2 lg:col-span-1">
-              <Link to="/" className="mb-5 inline-flex items-center gap-2.5 rounded-xl" aria-label="DocuSûr — accueil">
-                <span className="w-10 h-10 bg-white rounded-xl flex items-center justify-center">
+        <InViewGroup className="mx-auto max-w-7xl px-6 pb-8 pt-12">
+          <nav aria-label="Applications KAYZEN" className="rv-clip" style={delayVar(0)}>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-display text-xl font-bold tracking-tight text-white">Nos applications</p>
+                <p className="mt-1 max-w-xl text-sm text-white/65">
+                  Des applications conçues par l'équipe KAYZEN, avec un accès direct aux versions disponibles.
+                </p>
+              </div>
+              <a
+                href={GROUP_LINKS.products}
+                className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-gold-bright transition-colors hover:text-white"
+              >
+                <span className="link-grow">Produits</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-apple group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+            </div>
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+              {FEATURED_APPS.map((app) => (
+                <li key={app.id}>
+                  <a
+                    href={app.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] transition-colors duration-200 hover:border-gold-bright/50 focus-visible:border-gold-bright"
+                  >
+                    <div className="aspect-[16/10] overflow-hidden bg-white/5">
+                      <img
+                        src={app.thumb}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={400}
+                        height={225}
+                        className="h-full w-full object-cover object-top transition-transform duration-500 ease-apple group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 px-3 py-2.5">
+                      <span className="min-w-0 text-sm font-medium leading-tight text-white/90 group-hover:text-white">{app.name}</span>
+                      <ArrowUpRight className="ml-auto hidden h-3.5 w-3.5 shrink-0 text-white/40 transition-colors group-hover:text-white sm:block" aria-hidden="true" />
+                      <span className="sr-only">(nouvel onglet)</span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="mt-12 grid grid-cols-1 gap-10 border-t border-white/10 pt-10 lg:grid-cols-12 lg:gap-8">
+            <div className="rv-pop lg:col-span-4" style={delayVar(0.1)}>
+              <Link to="/" className="group inline-flex items-center gap-2.5" aria-label="DocuSûr — accueil">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white">
                   <BrandEmblem size={30} />
                 </span>
                 <span className="font-display text-xl font-extrabold tracking-tight text-white">DocuSûr</span>
               </Link>
-              <p className="text-sm leading-relaxed max-w-sm mb-6 text-white/75">
-                Vos fichiers ne quittent pas votre appareil.
-                <br />
-                Une boîte à outils pour PDF, images et documents Office, conçue à {COMPANY.city} par {COMPANY.name}.
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
+                Vos fichiers ne quittent pas votre appareil. Une boîte à outils pour PDF, images et documents Office,
+                éditée par {COMPANY.name}.
               </p>
-              <dl className="mb-7 flex items-center gap-5">
-                {FACTS.map((fact, index) => (
-                  <div key={fact.label} className={`flex flex-col ${index > 0 ? "border-l border-white/15 pl-5" : ""}`}>
-                    <dt className={BADGE_LABEL}>{fact.label}</dt>
-                    <dd className="text-xs font-bold text-white">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mb-7">
-                <ShareButtons onDark />
+              <div className="mt-5">
+                <Link
+                  to="/outils"
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/10 px-4 font-display text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  {tools.length} outils gratuits, sans compte
+                </Link>
               </div>
-              <a
-                href={COMPANY.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 font-display text-sm font-bold text-white transition-colors hover:bg-white/15"
-              >
-                Un produit {COMPANY.name}
-                <ArrowUpRight
-                  className="h-4 w-4 text-gold-bright transition-transform duration-300 ease-apple group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                  aria-hidden="true"
-                />
-                <span className="sr-only">(ouvre le site de l'agence dans un nouvel onglet)</span>
-              </a>
             </div>
 
-            <div>
-              <h2 className={COLUMN_TITLE}>Familles d'outils</h2>
-              <ul className="text-sm">
-                {TOOL_CATEGORIES.map((category) => (
-                  <li key={category.name} className="flex items-center justify-between gap-3 py-1.5 text-white/75">
-                    <span>{category.name}</span>
-                    <span className="font-display text-xs font-bold text-gold-bright">{category.tools.length}</span>
-                  </li>
-                ))}
-                <li>
-                  <Link to="/outils" className={`${FOOTER_LINK} font-semibold !text-white underline underline-offset-4`}>
-                    Les {tools.length} outils
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+              {COLUMNS.map((column, index) => (
+                <nav key={column.title} aria-label={column.title} className="rv-pop" style={delayVar(0.16 + index * 0.08)}>
+                  <p className={`${GROUP_TITLE} mb-2`}>{column.title}</p>
+                  <ul>
+                    {column.links.map((link) => (
+                      <li key={link.label}>
+                        {link.to ? (
+                          <Link to={link.to} className={COLUMN_LINK}>
+                            <span className="link-grow">{link.label}</span>
+                          </Link>
+                        ) : (
+                          <a
+                            href={link.href}
+                            {...(link.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                            className={COLUMN_LINK}
+                          >
+                            <span className="link-grow">{link.label}</span>
+                            {link.newTab && <span className="sr-only">(nouvel onglet)</span>}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between">
+            <p className="text-xs text-white/75">
+              © {year} {COMPANY.legalName}
+            </p>
+            <ul className="flex flex-wrap items-center gap-x-5">
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={LEGAL_LINK}>
+                    <span className="link-grow">{link.label}</span>
                   </Link>
                 </li>
-              </ul>
-            </div>
-
-            <nav aria-label="Outils populaires">
-              <h2 className={COLUMN_TITLE}>Outils populaires</h2>
-              <ul className="text-sm">
-                {POPULAR_TOOLS.map((tool) => (
-                  <li key={tool.id}>
-                    <Link to={`/outils/${tool.id}`} className={FOOTER_LINK}>
-                      {tool.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <nav aria-label="Navigation du pied de page">
-              <h2 className={COLUMN_TITLE}>DocuSûr</h2>
-              <ul className="text-sm">
-                <li><Link to="/outils" className={FOOTER_LINK}>Tous les outils</Link></li>
-                <li><Link to="/installer" className={FOOTER_LINK}>Installer l'application</Link></li>
-                <li><Link to="/tarifs" className={FOOTER_LINK}>Tarifs</Link></li>
-                {PREMIUM_ENABLED && <li><Link to="/premium" className={FOOTER_LINK}>Espace Premium</Link></li>}
-                <li><Link to="/securite" className={FOOTER_LINK}>Sécurité</Link></li>
-                <li><Link to="/a-propos" className={FOOTER_LINK}>À propos</Link></li>
-                <li><a href={`mailto:${COMPANY.email}`} className={FOOTER_LINK}>Nous écrire</a></li>
-              </ul>
-            </nav>
-
-            <nav aria-label="Informations légales">
-              <h2 className={COLUMN_TITLE}>Légal</h2>
-              <ul className="text-sm">
-                <li><Link to="/mentions-legales" className={FOOTER_LINK}>Mentions légales</Link></li>
-                <li><Link to="/cgv" className={FOOTER_LINK}>{PREMIUM_ENABLED ? "CGU et CGV" : "CGU"}</Link></li>
-                <li><Link to="/politique-de-confidentialite" className={FOOTER_LINK}>Politique de confidentialité</Link></li>
-                <li><Link to="/licences" className={FOOTER_LINK}>Licences open source</Link></li>
-                <li><a href={COMPANY.sourceCode} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>Code source</a></li>
-              </ul>
-            </nav>
+              ))}
+            </ul>
           </div>
+        </InViewGroup>
 
-          <div className="flex flex-col gap-6 border-t border-white/10 pt-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="text-xs leading-relaxed text-white/75 max-w-2xl">
-              <p className="mb-1">
-                <span className="font-bold text-white">Éditeur :</span> {COMPANY.legalName}, {COMPANY.registeredOffice}.
-                <span className="mx-2" aria-hidden="true">|</span> SIRET : {COMPANY.siret}
-              </p>
-              <p>
-                <span className="font-bold text-white">Hébergement :</span> {HOST.name}, {HOST.address}.
-              </p>
-            </div>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-              <ThemeSwitch onDark />
-              <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] font-display font-bold text-white/75">
-                <MapPin className="h-3.5 w-3.5 text-gold-bright" aria-hidden="true" />© {year} DocuSûr. Conçu à {COMPANY.city}.
-              </p>
-            </div>
-          </div>
+        {/* Signature en filigrane, 14 vw comme sur www. Décor pur, écrit en CSS :
+            le nom est déjà lu plus haut, et ce n'est pas un texte à contraster. */}
+        <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden">
+          <p className="-mb-[3vw] text-center font-display text-[14vw] font-extrabold leading-[0.8] tracking-tighter text-white/[0.06] after:content-['DocuSûr']" />
         </div>
-
-        {/* Signature en filigrane. Décor pur, donc écrit en CSS : le nom est déjà
-            lu plus haut, et ce n'est pas un texte à lire ni à contraster. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none -mb-[4vw] select-none whitespace-nowrap text-center font-display text-[22vw] font-extrabold leading-[0.8] tracking-tighter text-white/[0.06] after:content-['DocuSûr']"
-        />
       </footer>
       <BackToTop />
     </>

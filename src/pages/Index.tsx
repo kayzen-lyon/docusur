@@ -1,8 +1,9 @@
 import { lazy, Suspense } from "react";
-import { ArrowRight, Check, ChevronRight, Gauge, Heart, Mail, Search, Shield, FileCheck, Zap } from "lucide-react";
+import { ArrowRight, ChevronRight, Gauge, Heart, Mail, Search, Shield, FileCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
 import { COMPANY, CONTACT_MAILTO } from "@/lib/site";
+import { APPOINTMENT_LABEL, GROUP_LINKS } from "@/lib/group";
 import { PREMIUM_ONLY_TOOLS, isPremiumEnabled } from "@/lib/premium/plans";
 import { ToolCard } from "@/components/docusur/ToolCard";
 import { Faq } from "@/components/docusur/ui/Faq";
@@ -52,54 +53,42 @@ const PILLARS = [
   },
   {
     icon: Heart,
-    title: `Conçu à ${COMPANY.city}`,
-    description: `Conçu et maintenu par ${COMPANY.name}, agence web lyonnaise, sans publicité ni revente de données.`,
+    title: "Une application KAYZEN",
+    description: `Conçue et maintenue par ${COMPANY.name}, sans publicité ni revente de données.`,
   },
 ];
 
 const Index = () => {
   return (
     <div>
-      {/* Héros : le texte à gauche, le mur de captures du site à droite */}
-      <section className="ap-hero">
+      {/* Héros : le texte à gauche, le mur de captures du site à droite.
+          Même construction que sur www : surtitre, titre, sous-titre, deux
+          boutons, réassurances. L'appel principal est celui du produit ; le
+          second mène à la prise de rendez-vous de l'agence. */}
+      <section className="ap-hero" aria-labelledby="hero-title">
         <HeroWall />
         <div className="ap-hero-copy">
-          <div className="fade-up text-center lg:text-left">
-            <div className="mb-7 flex flex-wrap justify-center gap-2 lg:justify-start">
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-navy shadow-e1">
-                <Zap className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {HERO_BADGE}
-              </span>
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary/10 px-4 font-display text-xs font-bold uppercase tracking-[0.1em] text-primary">
-                <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Conçu à {COMPANY.city} par {COMPANY.name}
-              </span>
-            </div>
-            <h1 className="mb-6">
-              La boîte à outils pour vos documents, <span className="text-primary">qui ne les envoie nulle part.</span>
-            </h1>
-            <p className="mx-auto mb-9 max-w-2xl text-lg leading-relaxed text-muted-foreground lg:mx-0">
-              PDF, images, Word, Excel, PowerPoint : fusionnez, convertissez, compressez, numérisez et protégez vos
-              fichiers avec {HERO_TOOLS}. Tout se passe dans votre navigateur, sans compte ni
-              téléversement.
-            </p>
-            <div className="flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">
-              <Link to="/outils" className="btn btn-lg btn-primary">
-                Accéder aux outils <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link to="/securite" className="btn btn-lg btn-outline">
-                Découvrir la sécurité
-              </Link>
-            </div>
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 lg:justify-start">
-              {HERO_PROOFS.map((proof) => (
-                <li key={proof} className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
-                  </span>
-                  {proof}
-                </li>
-              ))}
-            </ul>
+          <p className="ap-eyebrow">{HERO_BADGE} · Une application KAYZEN</p>
+          <h1 id="hero-title">
+            La boîte à outils pour vos documents, <span className="ap-accent">qui ne les envoie nulle part.</span>
+          </h1>
+          <p className="ap-lead">
+            PDF, images, Word, Excel, PowerPoint : fusionnez, convertissez, compressez, numérisez et protégez vos
+            fichiers avec {HERO_TOOLS}. Tout se passe dans votre navigateur, sans compte ni téléversement.
+          </p>
+          <div className="ap-ctas">
+            <Link className="ap-btn ap-btn-cta" to="/outils">
+              Accéder aux outils
+            </Link>
+            <a className="ap-btn ap-btn-ghost" href={GROUP_LINKS.appointment}>
+              {APPOINTMENT_LABEL}
+            </a>
           </div>
+          <ul className="ap-pills">
+            {HERO_PROOFS.map((proof) => (
+              <li key={proof}>{proof}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -205,7 +194,7 @@ const Index = () => {
       {/* Questions fréquentes */}
       <section className="section-y" aria-labelledby="faq">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 md:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <Reveal className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
+          <Reveal className="lg:sticky lg:top-[calc(var(--topbanner-h)+var(--header-h)+24px)] lg:self-start">
             <SectionHeading
               id="faq"
               align="left"

@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./styles/polish.css";
+import "./styles/chrome.css";
 import { purgeExpired } from "./lib/session-history";
 
 // L'historique récent est annoncé comme conservé une heure : la purge doit

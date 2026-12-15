@@ -12,7 +12,7 @@
 .ap-link{justify-self:start;display:inline-flex;align-items:center;min-height:2.75rem;font-family:Outfit,system-ui,sans-serif;font-size:.875rem;font-weight:700;color:var(--ap-brick);text-decoration:underline;text-underline-offset:4px}
 
 /* ── Héros : texte à gauche, mur en perspective à droite, coupé en biais ── */
-.ap-hero{position:relative;min-height:calc(100svh - var(--header-h));display:grid;align-items:center;overflow:hidden;background:var(--ap-bg)}
+.ap-hero{position:relative;min-height:calc(100svh - var(--topbanner-h) - var(--header-h));display:grid;align-items:center;overflow:hidden;background:var(--ap-bg)}
 .ap-hero-wall{position:absolute;inset:0 0 0 50%;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);background:var(--ap-deep);overflow:hidden}
 .ap-hero-wall-inner{position:absolute;inset:-12% 0;opacity:0;transition:opacity .8s ease}
 .ap-hero-wall-inner.is-shown{opacity:1}
@@ -23,6 +23,18 @@
 @keyframes ap-drift{from{transform:translateY(-70px)}to{transform:translateY(70px)}}
 .m3d-col img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;border:1px solid rgb(255 255 255 / .14)}
 .ap-hero-copy{position:relative;width:min(80rem,100% - 2rem);margin-inline:auto;padding-block:3rem}
+.ap-eyebrow{font:700 .75rem var(--ap-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ap-brick);margin:0 0 1.1rem}
+.ap-hero h1{font-size:clamp(2.4rem,4.3vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1;margin:0;color:hsl(var(--navy))}
+.ap-accent{color:var(--ap-brick)}
+.ap-lead{font-size:clamp(1.05rem,1.35vw,1.25rem);line-height:1.6;color:var(--ap-muted);margin:1.6rem 0 0}
+.ap-ctas{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.ap-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:3.5rem;padding:0 2rem;border-radius:999px;font-family:Outfit,system-ui,sans-serif;font-weight:700;text-decoration:none;transition:transform .25s ease,background-color .25s ease,border-color .25s ease}
+.ap-btn:hover{transform:translateY(-2px)}
+.ap-btn-cta{background:var(--ap-brick);color:hsl(var(--primary-foreground))}
+.ap-btn-ghost{background:var(--ap-card);color:hsl(var(--foreground));border:1.5px solid var(--ap-line)}
+.ap-btn-ghost:hover{border-color:var(--ap-brick)}
+.ap-pills{list-style:none;margin:1.6rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+.ap-pills li{font-size:.8rem;font-weight:500;color:hsl(var(--foreground));background:var(--ap-card);border:1px solid var(--ap-line);border-radius:999px;padding:.4rem .85rem}
 @media (min-width:1024px){
   .ap-hero-copy{width:min(80rem,100% - 3rem)}
   .ap-hero-copy>*{max-width:min(38rem,46%)}
@@ -37,7 +49,7 @@
 /* ── Familles : scène fixe + liste qui défile ── */
 .ap-apps{background:var(--ap-sunken);border-block:1px solid var(--ap-line);padding-block:var(--section-y)}
 .ap-apps-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(2rem,4vw,4.5rem);align-items:start;margin-top:3rem}
-.ap-stage{position:sticky;top:calc(var(--header-h) + 1.5rem);display:grid;gap:.9rem}
+.ap-stage{position:sticky;top:calc(var(--topbanner-h) + var(--header-h) + 1.5rem);display:grid;gap:.9rem}
 .ap-stage-frame{border:1px solid var(--ap-line);border-radius:1.25rem;overflow:hidden;background:var(--ap-card)}
 .ap-stage-media{aspect-ratio:16/9;background:var(--ap-card)}
 .ap-stage-media img{display:block;width:100%;height:100%;animation:ap-in .45s ease both}
@@ -59,7 +71,10 @@
   /* Le titre d'abord : le mur passe sous le texte. */
   .ap-hero{min-height:0;display:flex;flex-direction:column;align-items:stretch}
   .ap-hero-wall{order:2;position:relative;inset:auto;height:36vh;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
-  .ap-hero-copy{padding-block:3rem 2rem}
+  .ap-hero-copy{padding-block:1.5rem 1.5rem}
+  .ap-hero h1{font-size:clamp(2rem,8.6vw,2.4rem)}
+  .ap-lead{margin-top:1.2rem}
+  .ap-ctas{margin-top:1.5rem}
   .ap-apps-grid{grid-template-columns:1fr;margin-top:2.5rem}
   .ap-stage{display:none}
   .ap-apps-list{padding:0;gap:1rem}
@@ -72,7 +87,8 @@
 }
 @media (prefers-reduced-motion:reduce){
   .m3d-col,.ap-stage-media img{animation:none}
-  .ap-hero-wall-inner,.ap-app{transition:none}
+  .ap-hero-wall-inner,.ap-app,.ap-btn{transition:none}
+  .ap-btn:hover{transform:none}
 }
 @media print{
   .ap-hero-wall,.ap-stage{display:none}

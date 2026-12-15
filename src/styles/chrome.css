@@ -1,0 +1,204 @@
+/* Enveloppe KAYZEN commune (bandeau, en-tête, menus, progression, accessibilité,
+   pied de page), reprise de www.kayzen-lyon.com (kayzen-cf, src/index.css).
+   Les jetons --topbanner-h et --header-h sont dans src/index.css. */
+
+/* Police « lisible » du panneau d'accessibilité — Atkinson Hyperlegible Next
+   (Braille Institute, licence OFL), servie depuis /fonts (CSP `font-src 'self'`).
+   Demandée seulement quand la classe `.dyslexic-font` est posée. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Lien souligné qui s'étire depuis la gauche (.link-grow), identique à www */
+.link-grow {
+  position: relative;
+}
+.link-grow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a:hover .link-grow::after,
+a:focus-visible .link-grow::after,
+button:hover .link-grow::after,
+button:focus-visible .link-grow::after {
+  transform: scaleX(1);
+}
+
+/* Barre de progression de lecture — CSS pur, aplat terracotta */
+.scroll-progress-bar {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: scroll-progress linear;
+  animation-timeline: scroll();
+}
+@keyframes scroll-progress {
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-bar { display: none; }
+}
+
+/* Chrome flottant — l'en-tête est un MATÉRIAU : le contenu défile dessous,
+   visible à travers un flou saturé ; le filet inférieur n'existe que lorsque
+   du contenu passe sous l'en-tête (`data-scrolled`, posé par Header.tsx).
+   Repli sans `backdrop-filter` : fond quasi opaque ; « transparence réduite » :
+   fond plein ; « contraste renforcé » : fond plein et filet fort. */
+.site-chrome {
+  background: hsl(var(--background) / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site-chrome[data-scrolled="true"] {
+  border-bottom-color: hsl(var(--border));
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .site-chrome { background: hsl(var(--background) / 0.96); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-chrome,
+  #mobile-menu-panel {
+    background: hsl(var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .site-chrome {
+    background: hsl(var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: hsl(var(--border-strong));
+  }
+}
+
+/* Méga-menu et panneau mobile — suspendus à l'en-tête, ils en descendent. */
+@keyframes mega-enter-kf {
+  from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.mega-menu-active { transform-origin: 50% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mega-menu-active { animation: mega-enter-kf 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes menu-panel-enter-kf {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.menu-panel-enter { transform-origin: 50% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel-enter { animation: menu-panel-enter-kf 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+
+/* Lien d'évitement — visible, contrasté, au-dessus de tout */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 16px;
+  z-index: 10000;
+  transform: translateY(-120%);
+  padding: 12px 20px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: 0 0 8px 8px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: transform 0.18s ease;
+}
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid hsl(var(--navy));
+  outline-offset: 2px;
+}
+
+/* Contraste renforcé (panneau d'accessibilité) — WCAG AAA. */
+.high-contrast {
+  --muted-foreground: 0 0% 15%;
+  --foreground: 0 0% 0%;
+  --border: 0 0% 35%;
+  --border-strong: 0 0% 20%;
+  --input: 0 0% 20%;
+  --primary: 16 71% 36%;
+  --sidebar-primary: 16 71% 36%;
+  --ring: 0 0% 0%;
+}
+.dark.high-contrast {
+  --muted-foreground: 0 0% 94%;
+  --foreground: 0 0% 100%;
+  --border: 0 0% 70%;
+  --border-strong: 0 0% 85%;
+  --input: 0 0% 85%;
+  --primary: 15 85% 68%;
+  --sidebar-primary: 15 85% 68%;
+  --ring: 0 0% 100%;
+}
+
+/* Noir pur OLED — uniquement sous `.dark` (le bouton est désactivé en thème clair). */
+.dark.oled {
+  --background: 0 0% 0%;
+  --surface-sunken: 0 0% 4%;
+  --card: 0 0% 4%;
+  --popover: 0 0% 3%;
+  --muted: 0 0% 8%;
+  --secondary: 0 0% 6%;
+  --border: 0 0% 16%;
+  --border-strong: 0 0% 56%;
+  --input: 0 0% 46%;
+  --sidebar-background: 0 0% 0%;
+}
+
+/* Police lisible : Atkinson Hyperlegible sur tout le document. */
+.dyslexic-font,
+.dyslexic-font * {
+  font-family: 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif !important;
+}
+.dyslexic-font body {
+  letter-spacing: 0.03em;
+  word-spacing: 0.1em;
+  line-height: 1.75;
+}
+
+/* Révélation du pied de page (identique à www). L'état par défaut est l'état
+   final : les animations ne s'ajoutent que sous `prefers-reduced-motion:
+   no-preference`, et seul un groupe hors écran porte `data-inview="false"`.
+   Transform, opacity et clip-path uniquement ; jouées une seule fois. */
+@keyframes mr-clip-in {
+  from { clip-path: inset(0 0 100% 0); transform: translate3d(0, 14px, 0); }
+  to   { clip-path: inset(-2% 0 -6% 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes mr-pop-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-inview="false"] .rv-clip { clip-path: inset(0 0 100% 0); transform: translate3d(0, 14px, 0); }
+  [data-inview="true"] .rv-clip {
+    animation: mr-clip-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+  [data-inview="false"] .rv-pop { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+  [data-inview="true"] .rv-pop {
+    animation: mr-pop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: var(--d, 0s);
+  }
+}

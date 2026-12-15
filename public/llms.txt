@@ -1,6 +1,6 @@
 # DocuSûr
 
-> DocuSûr est une boîte à outils gratuite pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte 75 outils. Site en français.
+> DocuSûr est une boîte à outils gratuite pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte 86 outils. Site en français.
 
 ## Fonctionnement et confidentialité
 
@@ -18,12 +18,14 @@
 ## Pages
 
 - [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : 75 outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
-- [Tous les outils DocuSûr](https://docusur.kayzen-lyon.com/outils) : Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils de DocuSûr pour PDF, images et documents Office, exécutés dans votre navigateur.
+- [Tous les outils DocuSûr](https://docusur.kayzen-lyon.com/outils) : Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils PDF, images et Office, exécutés dans votre navigateur.
 - [Sécurité : vos fichiers ne quittent pas votre appareil](https://docusur.kayzen-lyon.com/securite) : Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.
+- [Automatisations : enchaînez vos outils](https://docusur.kayzen-lyon.com/automatisations) : Enregistrez un enchaînement d'outils PDF et rejouez-le en un clic : tout s'exécute dans votre navigateur, vos fichiers ne le quittent pas.
 - [Tarifs : gratuit, sans compte](https://docusur.kayzen-lyon.com/tarifs) : DocuSûr est gratuit et sans inscription. Aucun paiement n'est proposé sur le site.
-- [À propos de DocuSûr](https://docusur.kayzen-lyon.com/a-propos) : DocuSûr est conçu et édité par KAYZEN, agence web à Lyon. Un principe : vos documents restent chez vous.
+- [À propos de DocuSûr](https://docusur.kayzen-lyon.com/a-propos) : DocuSûr est conçu et édité par KAYZEN, agence web pour la France et l'Europe. Un principe : vos documents restent chez vous.
+- [Installer DocuSûr](https://docusur.kayzen-lyon.com/installer) : DocuSûr pour Windows et Android, installation sur Mac, iPhone et iPad. Tout fonctionne sans connexion : vos documents restent sur votre appareil.
 - [Licences open source](https://docusur.kayzen-lyon.com/licences) : Les bibliothèques open source sur lesquelles DocuSûr s'appuie, et leurs licences.
-- [Politique de confidentialité](https://docusur.kayzen-lyon.com/politique-de-confidentialite) : Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure sont conservés sur votre appareil.
+- [Politique de confidentialité](https://docusur.kayzen-lyon.com/politique-de-confidentialite) : Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure restent sur votre appareil.
 - [Mentions légales](https://docusur.kayzen-lyon.com/mentions-legales) : Éditeur, directeur de la publication et hébergeur du site DocuSûr.
 - [Conditions générales d'utilisation](https://docusur.kayzen-lyon.com/cgv) : Conditions d'utilisation du service DocuSûr : accès gratuit, fonctionnement local, limites des outils.
 
@@ -44,6 +46,7 @@
 - [Entrelacer recto/verso](https://docusur.kayzen-lyon.com/outils/entrelacer) : Alterne les pages de deux scans, rectos et versos.
 - [Pages par feuille (N-up)](https://docusur.kayzen-lyon.com/outils/n-up) : Place de 2 à 16 pages sur chaque feuille A4.
 - [Redimensionner](https://docusur.kayzen-lyon.com/outils/redimensionner) : Met les pages au format A4, A3, A5, Letter ou autre.
+- [Redresser les scans](https://docusur.kayzen-lyon.com/outils/redresser) : Corrige l'inclinaison des pages numérisées de travers.
 - [Imposition livret](https://docusur.kayzen-lyon.com/outils/livret) : Ordonne les pages pour imprimer, plier et agrafer.
 - [Scanner avec la caméra](https://docusur.kayzen-lyon.com/outils/scanner-camera) : Photographie des pages et les réunit en PDF.
 - [Ajouter une page blanche](https://docusur.kayzen-lyon.com/outils/page-blanche) : Insère des pages blanches à l'endroit choisi.
@@ -72,6 +75,8 @@
 - [Convertir une image](https://docusur.kayzen-lyon.com/outils/image-convertir) : Convertit une image en JPG, PNG ou WebP.
 - [HEIC en JPG](https://docusur.kayzen-lyon.com/outils/heic-jpg) : Convertit une photo HEIC d'iPhone en JPG.
 - [PDF en Markdown](https://docusur.kayzen-lyon.com/outils/pdf-markdown) : Exporte le texte en .md, titres devinés par la taille.
+- [EPUB en PDF](https://docusur.kayzen-lyon.com/outils/epub-pdf) : Met en page un livre EPUB, sommaire repris en signets.
+- [PDF en HTML ou EPUB](https://docusur.kayzen-lyon.com/outils/pdf-html) : Texte réagençable : page web, livre EPUB ou JSON.
 - [JSON en PDF](https://docusur.kayzen-lyon.com/outils/json-pdf) : Met en page un fichier JSON indenté dans un PDF.
 - [Pivoter une image](https://docusur.kayzen-lyon.com/outils/image-pivoter) : Fait pivoter une image de 90°, 180° ou 270°.
 
@@ -82,6 +87,9 @@
 - [Filigrane](https://docusur.kayzen-lyon.com/outils/filigrane) : Ajoute un texte en filigrane, centré ou répété.
 - [Numéros de pages](https://docusur.kayzen-lyon.com/outils/numeros) : Numérote les pages : position, format et départ au choix.
 - [Rogner PDF](https://docusur.kayzen-lyon.com/outils/rogner) : Masque une marge égale sur chaque bord des pages.
+- [Signets](https://docusur.kayzen-lyon.com/outils/signets) : Crée et modifie le plan (signets) d'un PDF.
+- [Remplir un formulaire](https://docusur.kayzen-lyon.com/outils/remplir-formulaire) : Remplit les champs d'un formulaire PDF, import FDF/XFDF.
+- [Publipostage](https://docusur.kayzen-lyon.com/outils/publipostage) : Un formulaire PDF rempli par ligne d'un tableau CSV.
 - [Aplatir un formulaire](https://docusur.kayzen-lyon.com/outils/aplatir-formulaire) : Fige les champs remplis : ils ne sont plus modifiables.
 - [Niveaux de gris](https://docusur.kayzen-lyon.com/outils/niveaux-gris) : Convertit les pages en images grises, texte non copiable.
 - [En-tête et pied de page](https://docusur.kayzen-lyon.com/outils/entete-pied) : Ajoute un texte en haut ou en bas des pages.
@@ -89,7 +97,7 @@
 - [Numérotation Bates](https://docusur.kayzen-lyon.com/outils/bates) : Numérote chaque page avec préfixe et zéros de tête.
 - [Mode nuit (inverser)](https://docusur.kayzen-lyon.com/outils/inverser-couleurs) : Inverse les couleurs ; les pages deviennent des images.
 - [Signature manuscrite](https://docusur.kayzen-lyon.com/outils/signature-manuscrite) : Appose l'image de la signature que vous dessinez.
-- [Éditeur PDF visuel](https://docusur.kayzen-lyon.com/outils/editeur-pdf) : Ajoutez texte, surlignage, cadres.
+- [Modifier un PDF](https://docusur.kayzen-lyon.com/outils/editeur-pdf) : Modifiez textes et images du PDF, ajoutez-en d'autres.
 - [Modifier les métadonnées](https://docusur.kayzen-lyon.com/outils/metadonnees) : Change le titre, l'auteur, le sujet et les mots-clés.
 - [Retirer les annotations](https://docusur.kayzen-lyon.com/outils/supprimer-annotations) : Enlève commentaires, surlignages ou liens cliquables.
 - [Filigrane image](https://docusur.kayzen-lyon.com/outils/filigrane-image) : Appose un logo ou une image sur les pages d'un PDF.
@@ -99,17 +107,22 @@
 
 - [Déverrouiller PDF](https://docusur.kayzen-lyon.com/outils/deverrouiller) : Retire mot de passe et restrictions d'un PDF.
 - [Protéger PDF](https://docusur.kayzen-lyon.com/outils/proteger) : Chiffre un PDF en AES-256 avec un mot de passe.
+- [Signature par certificat](https://docusur.kayzen-lyon.com/outils/signer-certificat) : Signe un PDF avec votre certificat .p12/.pfx ou de test.
+- [Vérifier une signature](https://docusur.kayzen-lyon.com/outils/verifier-signature) : Contrôle les signatures numériques d'un PDF.
 - [Censurer PDF](https://docusur.kayzen-lyon.com/outils/censurer) : Supprime du texte les mots indiqués et les noircit.
 - [Purge des métadonnées](https://docusur.kayzen-lyon.com/outils/purge-adn) : Efface auteur, titre, dates, logiciel et paquet XMP.
 - [Empreinte SHA-256](https://docusur.kayzen-lyon.com/outils/empreinte) : Calcule l'empreinte d'un fichier pour le vérifier.
+- [Censurer des zones](https://docusur.kayzen-lyon.com/outils/censurer-zones) : Efface ce que couvrent les zones tracées sur les pages.
 - [Masquer les données personnelles](https://docusur.kayzen-lyon.com/outils/anonymiser-rgpd) : Caviarde courriels, téléphones, IBAN et n° de sécu.
 
 ### Avancé
 
 - [OCR PDF](https://docusur.kayzen-lyon.com/outils/ocr) : Reconnaît le texte d'un scan et le rend cherchable.
+- [Comparaison visuelle](https://docusur.kayzen-lyon.com/outils/comparer-visuel) : Surligne les différences de rendu entre deux PDF.
 - [Comparer PDF](https://docusur.kayzen-lyon.com/outils/comparer) : Liste les lignes de texte ajoutées ou supprimées.
 - [Analyse de structure](https://docusur.kayzen-lyon.com/outils/analyse-structure) : Compte mots et pages, repère les titres par leur taille.
 - [Extraire les liens](https://docusur.kayzen-lyon.com/outils/extraire-liens) : Liste les liens cliquables du PDF, page par page.
+- [Contrôle d'accessibilité](https://docusur.kayzen-lyon.com/outils/accessibilite) : Vérifie balisage, langue, titre et textes alternatifs.
 - [Infos du document](https://docusur.kayzen-lyon.com/outils/infos-pdf) : Affiche pages, formats, auteur, dates et protection.
 - [Détecter la langue](https://docusur.kayzen-lyon.com/outils/detecter-langue) : Estime la langue principale du texte d'un PDF.
 - [Générateur de QR code](https://docusur.kayzen-lyon.com/outils/qr-code) : Crée un QR code en PNG ou SVG, couleurs au choix.

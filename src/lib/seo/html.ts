@@ -49,15 +49,6 @@ export function applyHead(shell: string, route: ResolvedRoute, tools: readonly S
   html = setMeta(html, "name", "description", route.description);
   html = setMeta(html, "name", "robots", route.robots);
   html = upsertTag(html, /<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(route.url)}" />`);
-  // Une seule langue publiée : la page se désigne elle-même en français et comme version par défaut.
-  html = html.replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>/gi, "");
-  if (route.robots.startsWith("index")) {
-    const url = escapeHtml(route.url);
-    html = insertBeforeHeadEnd(
-      html,
-      `<link rel="alternate" hreflang="fr" href="${url}" />\n    <link rel="alternate" hreflang="x-default" href="${url}" />`,
-    );
-  }
   html = setMeta(html, "property", "og:url", route.url);
   html = setMeta(html, "property", "og:title", route.title);
   html = setMeta(html, "property", "og:description", route.description);
@@ -65,6 +56,15 @@ export function applyHead(shell: string, route: ResolvedRoute, tools: readonly S
   html = setMeta(html, "name", "twitter:description", route.description);
 
   html = html.replace(/\s*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
+  // Une seule langue publiée : la page se désigne elle-même en français et comme version par défaut.
+  html = html.replace(/[ \t]*<link\s+rel="alternate"\s+hreflang="[^"]*"[^>]*>[ \t]*\r?\n?/gi, "");
+  if (route.robots.startsWith("index")) {
+    const url = escapeHtml(route.url);
+    html = insertBeforeHeadEnd(
+      html,
+      `<link rel="alternate" hreflang="fr" href="${url}" />\n    <link rel="alternate" hreflang="x-default" href="${url}" />`,
+    );
+  }
   const jsonLd = serializeJsonLd(structuredDataFor(route, tools));
   return jsonLd ? insertBeforeHeadEnd(html, `<script type="application/ld+json" ${JSONLD_MARKER}>${jsonLd}</script>`) : html;
 }

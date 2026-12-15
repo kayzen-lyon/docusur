@@ -99,9 +99,9 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   HOME,
   {
     path: TOOLS_PATH,
-    title: "Tous les outils : PDF, images, Office — 100 % local | DocuSûr",
+    title: "Tous les outils PDF, images et Office | DocuSûr",
     description:
-      "Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils de DocuSûr pour PDF, images et documents Office, exécutés dans votre navigateur.",
+      "Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils PDF, images et Office, exécutés dans votre navigateur.",
     heading: "Tous les outils DocuSûr",
     changefreq: "weekly",
     priority: 0.9,
@@ -109,7 +109,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   },
   {
     path: "/securite",
-    title: "Sécurité — vos fichiers ne quittent pas votre appareil | DocuSûr",
+    title: "Sécurité : vos fichiers restent sur votre appareil | DocuSûr",
     description:
       "Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.",
     heading: "Sécurité : vos fichiers ne quittent pas votre appareil",
@@ -158,7 +158,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     path: "/installer",
     title: "Installer DocuSûr : Windows, Mac, iPhone, Android | DocuSûr",
     description:
-      "Logiciel DocuSûr pour Windows et application Android, qui fonctionnent sans connexion, et installation sur Mac, iPhone et iPad. Vos documents restent sur votre appareil.",
+      "DocuSûr pour Windows et Android, installation sur Mac, iPhone et iPad. Tout fonctionne sans connexion : vos documents restent sur votre appareil.",
     heading: "Installer DocuSûr",
     changefreq: "monthly",
     priority: 0.6,
@@ -177,8 +177,8 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     path: "/politique-de-confidentialite",
     title: "Politique de confidentialité | DocuSûr",
     description: PREMIUM
-      ? "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; réglages, historique d'une heure et clé de licence sont conservés sur votre appareil ; le paiement de l'offre Premium est traité par Stripe."
-      : "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure sont conservés sur votre appareil.",
+      ? "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; réglages, historique d'une heure et clé de licence restent sur votre appareil. Paiement Premium traité par Stripe."
+      : "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure restent sur votre appareil.",
     heading: "Politique de confidentialité",
     changefreq: "yearly",
     priority: 0.3,
@@ -283,12 +283,17 @@ function toolDescriptionSuffix(tool: SeoTool): string {
   return isPaidTool(tool) ? `${local}. Réservé à l'offre Premium.` : `${local}. Gratuit avec des plafonds.`;
 }
 
+/** Premier titre qui tient en 60 caractères (au-delà, les moteurs le tronquent). */
+function fitTitle(candidates: string[]): string {
+  return candidates.find((title) => title.length <= 60) ?? candidates[candidates.length - 1];
+}
+
 /** Titre et description d'une page d'outil. */
 export function toolMeta(tool: SeoTool): { title: string; description: string } {
   // Les mots des recherches réelles : « gratuit » (s'il est vrai) et « sans téléversement ».
   const qualifier = isPaidTool(tool) ? "sans téléversement" : "gratuit, sans téléversement";
   return {
-    title: `${tool.name} — ${qualifier} | ${SITE_NAME}`,
+    title: fitTitle([`${tool.name} — ${qualifier} | ${SITE_NAME}`, `${tool.name} — sans téléversement | ${SITE_NAME}`, `${tool.name} | ${SITE_NAME}`]),
     description: `${tool.name} : ${tool.description} ${toolDescriptionSuffix(tool)}`,
   };
 }

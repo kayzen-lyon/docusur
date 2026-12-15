@@ -64,6 +64,9 @@ describe("routes", () => {
     expect(new Set(routes.map((route) => route.title)).size).toBe(routes.length);
     expect(new Set(routes.map((route) => route.description)).size).toBe(routes.length);
     for (const route of routes) {
+      // Au-delà, les moteurs tronquent : titre 60 caractères, description 155.
+      expect(route.title.length, route.title).toBeLessThanOrEqual(60);
+      expect(route.description.length, route.description).toBeLessThanOrEqual(155);
       expect(route.url.startsWith(`${SITE_URL}/`)).toBe(true);
       expect(route.priority).toBeGreaterThan(0);
       expect(route.priority).toBeLessThanOrEqual(1);

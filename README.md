@@ -1,4 +1,16 @@
-# DocuSûr
+<h1 align="center">DocuSûr</h1>
+
+<p align="center"><b>Outils PDF, images et Office qui s'exécutent dans votre navigateur : fusionner, convertir, compresser, signer… sans compte et sans téléverser vos fichiers. Une alternative locale à iLovePDF et Smallpdf.</b></p>
+
+<p align="center">
+  <a href="https://docusur.kayzen-lyon.com"><img src="https://img.shields.io/badge/Site-docusur.kayzen--lyon.com-B7481F" alt="Site : docusur.kayzen-lyon.com"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-AGPL--3.0-1F3B61" alt="Licence : AGPL-3.0"></a>
+  <a href="https://docusur.kayzen-lyon.com"><img src="https://img.shields.io/badge/Plateformes-Web-0BBE6D" alt="Plateformes : Web"></a>
+</p>
+
+<p align="center">
+  <a href="https://docusur.kayzen-lyon.com"><img src="docs/captures/apercu-site.png" alt="Capture d'écran du site DocuSûr" width="860"></a>
+</p>
 
 Suite d'outils PDF qui s'exécute entièrement dans le navigateur : les fichiers traités ne sont jamais téléversés.
 
@@ -121,3 +133,13 @@ npx wrangler versions upload --preview-alias refonte
 ```
 
 La première commande construit le site et le prérendu, la seconde publie une version de préversion. La mise en production se fait ensuite avec `npx wrangler versions deploy <identifiant>@100% -y`, après contrôle de la préversion.
+
+---
+
+<!-- kayzen-ecosysteme -->
+## Écosystème KAYZEN
+
+Ce projet fait partie des outils publiés par [KAYZEN](https://www.kayzen-lyon.com), agence web et studio produit à Lyon (Tarek Belhadj).
+Autres outils : [Kleaner](https://kleaner.kayzen-lyon.com) (nettoyeur PC) · [KAYZEN Flux](https://flux.kayzen-lyon.com) (vidéos et musiques) · [DocuSûr](https://docusur.kayzen-lyon.com) (PDF locaux) · [Kreate](https://kreate.kayzen-lyon.com) (DESIGN.md) · [Konsent](https://konsent.kayzen-lyon.com) (audit RGPD) · [Kloud](https://kloud.kayzen-lyon.com) (Telegram en lecteur) · [Sillage](https://sillage.kayzen-lyon.com) (audience sans cookie) · [Nexus](https://nexus.kayzen-lyon.com) (SEO et IA) · [Sentinel](https://sentinel.kayzen-lyon.com) (pentest IA) · [Omnillink](https://omnillink.kayzen-lyon.com) (API de liens) · [Kosmos](https://kosmos.kayzen-lyon.com) (astronomie).
+
+Un site, une application ou un outil sur mesure ? [Parlons-en](https://www.kayzen-lyon.com/contact) · contact@kayzen-lyon.fr

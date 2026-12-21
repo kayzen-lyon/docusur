@@ -10,10 +10,17 @@ import { PRICING_FAQ } from "@/components/docusur/sections/faq-content";
 
 const FREE_FEATURES = [
   `Les ${tools.length} outils : PDF, images, Office`,
-  "Aucun quota d'utilisation",
+  "5 traitements par jour sans compte, 20 avec un compte gratuit",
   "Traitement 100 % local",
-  "Aucune inscription",
+  "Sans inscription pour commencer",
   "Ni publicité, ni traceur tiers",
+];
+
+const PERSO_FEATURES = [
+  "Traitements sans limite",
+  "Traitement par lot (automatisations « chaque fichier séparément »)",
+  "Valable sur DocuSûr, Studio AI et KleanPix",
+  "Résiliable à tout moment",
 ];
 
 const PRO_FEATURES = [
@@ -30,14 +37,15 @@ export default function TarifsPage() {
       <div className="text-center mb-14 fade-up">
         <p className="eyebrow mb-4">Tarifs</p>
         <h1 className="mb-5">
-          Gratuit aujourd'hui, <span className="text-primary">sans compte.</span>
+          Gratuit au quotidien, <span className="text-primary">sans limite avec KAYZEN Perso.</span>
         </h1>
         <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-          Tous les outils sont accessibles librement. Aucun paiement n'est proposé sur ce site pour le moment.
+          Tous les outils restent gratuits dans la limite de 5 traitements par jour sans compte, 20 avec un compte
+          KAYZEN gratuit. Un seul compte vaut pour DocuSûr, Studio AI et KleanPix.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8 md:gap-6 lg:gap-8">
+      <div className="grid md:grid-cols-3 gap-8 md:gap-6 lg:gap-8">
         <section
           aria-labelledby="offre-gratuite"
           className="fade-up fade-up-1 card-elevated relative border-primary p-8 md:p-10 flex flex-col"
@@ -69,6 +77,43 @@ export default function TarifsPage() {
           <Link to="/outils" className="btn btn-lg btn-primary">
             Ouvrir les outils <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
+        </section>
+
+        <section
+          aria-labelledby="offre-perso"
+          className="fade-up fade-up-2 relative rounded-3xl border border-primary bg-card p-8 md:p-10 flex flex-col shadow-e2"
+        >
+          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+            <Zap className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <h2 id="offre-perso" className="!text-2xl mb-1">KAYZEN Perso</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+            DocuSûr, Studio AI et KleanPix sans limite.
+          </p>
+          <p className="mb-8 flex items-baseline gap-2">
+            <span className="font-display text-4xl font-extrabold text-navy tracking-tight" data-kz-prix="kayzen_perso">
+              2,99 €/mois
+            </span>
+          </p>
+          <ul className="space-y-3.5 mb-10 flex-1">
+            {PERSO_FEATURES.map((f) => (
+              <li key={f} className="flex items-start gap-3 text-[15px] text-foreground">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
+                </span>
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn-lg btn-primary" data-kz-payer="kayzen_perso">
+            Passer à KAYZEN Perso <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <a
+            href="https://compte.kayzen-lyon.com/connexion?retour=https%3A%2F%2Fdocusur.kayzen-lyon.com%2Ftarifs"
+            className="mt-3 text-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Ou créer un compte gratuit (20 traitements par jour)
+          </a>
         </section>
 
         <section
@@ -108,7 +153,8 @@ export default function TarifsPage() {
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         <span>
           Tous les traitements sont effectués localement dans votre navigateur. Vos fichiers ne quittent pas votre
-          appareil.
+          appareil. Prix TTC, TVA non applicable, art. 293 B du CGI. Paiement par Stripe ; achats, factures et
+          résiliation dans votre espace client.
         </span>
       </p>
 

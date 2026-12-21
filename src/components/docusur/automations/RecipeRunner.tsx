@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { essaiKayzenLot } from "@/lib/kayzen-perso";
 import { FileUploadZone } from "@/components/docusur/FileUploadZone";
 import { ProcessingView } from "@/components/docusur/ProcessingView";
 import { ToolOptions } from "@/components/docusur/ToolOptions";
@@ -143,6 +144,8 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
 
   const launch = async () => {
     if (!canLaunch) return;
+    // Quota KAYZEN Perso : en mode « séparément », chaque fichier compte (lot illimité avec l'offre).
+    if (!(await essaiKayzenLot(`automatisation-${recipe.id}`, effectiveMode === "separate" ? files.length : 1))) return;
     const id = ++runId.current;
     const abort = new AbortController();
     controller.current = abort;

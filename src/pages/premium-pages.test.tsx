@@ -38,11 +38,14 @@ afterEach(() => {
 });
 
 describe("drapeau absent : pages inchangées", () => {
-  it("la page Tarifs reste la page gratuite, sans prix ni mention de Premium", async () => {
+  it("la page Tarifs présente le gratuit et KAYZEN Perso (catalogue commun), sans l'ancien Premium", async () => {
     const text = await render(() => import("./TarifsPage"), false);
-    expect(text).toContain("Gratuit aujourd'hui");
-    expect(text).toContain("Aucun paiement n'est proposé sur ce site pour le moment.");
-    expect(text).not.toMatch(/Premium|Stripe|TVA|licence/);
+    expect(text).toContain("Gratuit au quotidien");
+    expect(text).toContain("5 traitements par jour sans compte, 20 avec un compte gratuit");
+    expect(text).toContain("KAYZEN Perso");
+    expect(text).toContain("2,99 €/mois");
+    expect(text).toContain("TVA non applicable, art. 293 B du CGI");
+    expect(text).not.toMatch(/Premium|licence/);
   });
 
   it("les conditions restent des conditions d'utilisation, en sept articles", async () => {
@@ -65,8 +68,8 @@ describe("drapeau absent : pages inchangées", () => {
     vi.resetModules();
     const { HOME_FAQ, PRICING_FAQ } = await import("@/components/docusur/sections/faq-content");
     const text = renderToString(<MemoryRouter>{HOME_FAQ[0].answer}{PRICING_FAQ[0].answer}</MemoryRouter>);
-    expect(text).toContain("sans quota");
-    expect(text).toContain("Aucun quota");
+    expect(text).toContain("5 traitements par jour sans compte");
+    expect(text).toContain("KAYZEN Perso");
     expect(PRICING_FAQ).toHaveLength(4);
   });
 });

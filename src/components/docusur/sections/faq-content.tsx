@@ -16,8 +16,9 @@ const HOME_FAQ_BASE: FaqEntry[] = [
     question: "DocuSûr est-il vraiment gratuit ?",
     answer: (
       <p>
-        Oui. Les {tools.length} outils sont accessibles librement, sans compte, sans publicité et sans quota
-        d'utilisation. Aucun paiement n'est proposé sur ce site.
+        Oui. Les {tools.length} outils sont gratuits, sans publicité : 5 traitements par jour sans compte, 20 par
+        jour avec un compte KAYZEN gratuit. L'offre KAYZEN Perso (2,99 € par mois) retire la limite et traite les
+        lots d'un coup.
       </p>
     ),
   },
@@ -159,14 +160,21 @@ const PRICING_FAQ_BASE: FaqEntry[] = [
     question: "Y a-t-il une limite d'utilisation ?",
     answer: (
       <p>
-        Aucun quota : vous pouvez enchaîner les traitements. La seule contrainte est technique : 300 Mo par
-        fichier et 600 Mo au total pour un même traitement, à cause de la mémoire du navigateur.
+        Oui : 5 traitements par jour sans compte, 20 par jour avec un compte KAYZEN gratuit, fichier à fichier.
+        KAYZEN Perso (2,99 € par mois) les rend illimités et permet le traitement par lot. Limite technique, pour
+        tous : 300 Mo par fichier et 600 Mo au total pour un même traitement, à cause de la mémoire du navigateur.
       </p>
     ),
   },
   {
     question: "Faut-il créer un compte ?",
-    answer: <p>Non. Aucun compte n'existe sur DocuSûr : vous ouvrez un outil et vous l'utilisez.</p>,
+    answer: (
+      <p>
+        Non pour commencer : vous ouvrez un outil et vous l'utilisez. Un compte KAYZEN gratuit, valable aussi sur
+        Studio AI et KleanPix, porte le quota à 20 traitements par jour. Vos fichiers ne quittent jamais votre
+        appareil, avec ou sans compte.
+      </p>
+    ),
   },
   {
     question: "Qui finance DocuSûr ?",
@@ -181,8 +189,8 @@ const PRICING_FAQ_BASE: FaqEntry[] = [
     question: "Une offre payante est-elle prévue ?",
     answer: (
       <p>
-        Une offre pour les organisations qui souhaitent leur propre instance est en préparation. Aucun paiement
-        n'est proposé sur ce site à ce jour.
+        Oui : KAYZEN Perso, 2,99 € par mois, sans quota et par lot, sur DocuSûr, Studio AI et KleanPix. Une offre
+        pour les organisations qui souhaitent leur propre instance est en préparation.
       </p>
     ),
   },

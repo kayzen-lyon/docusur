@@ -5,6 +5,7 @@ import { absoluteUrl } from '@/lib/site';
 import { tools } from '@/constants/tools';
 import { toolConfigs } from '@/lib/pdf/tool-config';
 import { processors } from '@/lib/pdf/processors';
+import { essaiKayzen } from '@/lib/kayzen-perso';
 import type { ProcessedResult } from '@/lib/pdf/types';
 import { addHistoryEntry } from '@/lib/session-history';
 import { useNewerVersionCheck } from '@/hooks/use-newer-version-check';
@@ -178,6 +179,8 @@ const ToolPageInner = () => {
       setNudge(true);
       return;
     }
+    // Quota KAYZEN Perso (5/jour sans compte, 20 avec compte) : refusé, la fenêtre d'offre s'affiche.
+    if (!(await essaiKayzen(id))) return;
     const run = ++runId.current;
     const stale = () => runId.current !== run;
     // Seuls les listes de choix et les nombres sont retenus (voir option-persistence).

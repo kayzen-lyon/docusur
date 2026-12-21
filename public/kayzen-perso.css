@@ -1,5 +1,6 @@
 /* KAYZEN Perso — fenêtre de quota et bandeau (charte KAYZEN, thème clair). */
 .kzp-fenetre {
+  position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100% - 2rem); overflow: auto;
   max-width: 30rem; width: calc(100% - 2rem); padding: 1.75rem; border: 1px solid #e2e8f0; border-radius: 1rem;
   background: #fff; color: #0f172a; box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .25);
   font: 400 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

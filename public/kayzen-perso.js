@@ -11,7 +11,8 @@
  * (par compte, ou par empreinte du jour sans compte), mais aucun serveur ne peut empêcher un
  * visiteur décidé de le contourner. C'est voulu : le traitement ne coûte rien à KAYZEN.
  *
- * Mesure Sillage (objectifs) : essai, quota_atteint, paiement_ouvert ; achat avec son montant.
+ * Mesure Sillage (objectifs) : essai, quota_atteint, paiement_ouvert. L'achat n'est pas mesuré ici :
+ * kayzen-compte.js le mesure déjà au retour de Stripe (?kz_paiement=ok), une seule fois.
  *
  * Utilisation : await KayzenPerso.essai("nettoyer")       → true si le traitement peut partir
  *               await KayzenPerso.essaiLot("nettoyer", 4) → nombre de fichiers autorisés (0 à 4)
@@ -26,13 +27,21 @@
   var DELAI = 3500;
   var w = window, d = document;
 
-  function mesure(nom, montant) {
+  function mesure(nom) {
     try {
-      if (!w.sillage) return;
-      if (nom === "achat") w.sillage.achat(montant, "KAYZEN Perso");
-      else w.sillage.objectif(nom);
+      if (w.sillage) w.sillage.objectif(nom);
     } catch (e) { /* la mesure ne bloque jamais */ }
   }
+
+  // Retour de Stripe (?kz_paiement=ok&kz_offre=kayzen_perso). kayzen-compte.js, chargé avant,
+  // mesure l'achat puis retire ces paramètres : on relit l'adresse d'arrivée de la page.
+  var retourPaiement = (function () {
+    try {
+      var nav = w.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      var q = new URL((nav && nav.name) || location.href).searchParams;
+      return q.get("kz_paiement") === "ok" && q.get("kz_offre") === OFFRE;
+    } catch (e) { return false; }
+  })();
 
   function appel(chemin, corps) {
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
@@ -83,20 +92,14 @@
     minuterieBandeau = setTimeout(function () { bandeau.hidden = true; }, 7000);
   }
 
-  function retourApresAchat() {
-    var u = new URL(location.href);
-    u.searchParams.set("kz_achat", OFFRE);
-    return u.href;
-  }
-
   function payer(bouton) {
     mesure("paiement_ouvert");
     bouton.disabled = true;
     bouton.textContent = "Ouverture du paiement…";
     var viaScript = w.KayzenCompte && typeof w.KayzenCompte.payer === "function";
     var p = viaScript
-      ? Promise.resolve(w.KayzenCompte.payer(OFFRE, retourApresAchat())).then(function () { return null; })
-      : appel("/api/paiement", { offre: OFFRE, retour: retourApresAchat() });
+      ? Promise.resolve(w.KayzenCompte.payer(OFFRE, location.href)).then(function () { return null; })
+      : appel("/api/paiement", { offre: OFFRE, retour: location.href });
     p.then(function (r) {
       var url = r && r.corps && (r.corps.url || r.corps.adresse);
       if (url && /^https:\/\//.test(url)) { location.href = url; return; }
@@ -193,14 +196,11 @@
 
   /* ── Retour de paiement, prix du catalogue ──────────────────────────── */
   function apresAchat() {
-    var u = new URL(location.href);
-    if (u.searchParams.get("kz_achat") !== OFFRE) return;
-    u.searchParams.delete("kz_achat");
-    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    if (!retourPaiement) return;
     var essais = 0;
     (function verifier() {
       lireEtat(true).then(function (etat) {
-        if (etat && etat.abonne) { mesure("achat", PRIX); annoncer("Merci ! KAYZEN Perso est actif : traitements sans limite et par lot."); return; }
+        if (etat && etat.abonne) { annoncer("Merci ! KAYZEN Perso est actif : traitements sans limite et par lot."); return; }
         if (++essais < 5) setTimeout(verifier, 2000);
       });
     })();

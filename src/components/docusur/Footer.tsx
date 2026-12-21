@@ -66,6 +66,14 @@ const LEGAL_LINKS = [
   { label: "Licences open source", to: "/licences" },
 ];
 
+/** Documents communs à toutes les applications KAYZEN (offre KAYZEN Perso), publiés sur kayzen-lyon.com. */
+const CONTRACT_LINKS = [
+  { label: "CGV des applications", href: "https://www.kayzen-lyon.com/cgv-applications" },
+  { label: "Confidentialité", href: "https://www.kayzen-lyon.com/applications/confidentialite" },
+  { label: "Renoncer au contrat ici", href: "https://www.kayzen-lyon.com/applications/renoncer" },
+  { label: "Résilier votre contrat", href: "https://www.kayzen-lyon.com/applications/resilier" },
+];
+
 const LEGAL_LINK = "inline-flex min-h-11 items-center text-xs text-white/75 transition-colors hover:text-white";
 
 /**
@@ -202,7 +210,24 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between">
+          <nav
+            aria-label="Votre contrat KAYZEN"
+            className="mt-8 flex flex-col gap-1 border-t border-white/10 pt-4 md:flex-row md:items-center md:gap-6"
+          >
+            <p className="text-xs font-semibold text-white">Votre contrat KAYZEN</p>
+            <ul className="flex flex-wrap items-center gap-x-5">
+              {CONTRACT_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" className={LEGAL_LINK}>
+                    <span className="link-grow">{link.label}</span>
+                    <span className="sr-only"> (nouvel onglet)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4 md:flex-row md:items-center md:justify-between">
             <p className="text-xs text-white/75">
               © {year} {COMPANY.legalName}
             </p>

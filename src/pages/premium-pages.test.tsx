@@ -52,9 +52,10 @@ describe("drapeau absent : pages inchangées", () => {
     const text = await render(() => import("./CgvPage"), false);
     expect(text).toContain("Conditions générales d'utilisation");
     expect(text).toContain("13 novembre 2026");
-    expect(text).toContain("Aucune offre payante n'est commercialisée");
+    expect(text).toContain("KAYZEN Perso (2,99 € par mois");
+    expect(text).toContain("conditions générales de vente des applications KAYZEN");
     expect(text).toContain("7. Droit applicable");
-    expect(text).not.toMatch(/Premium|Stripe|rétractation|de vente/);
+    expect(text).not.toMatch(/Premium|Stripe/);
   });
 
   it("la politique de confidentialité ne parle ni de paiement ni de licence", async () => {

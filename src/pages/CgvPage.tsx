@@ -7,9 +7,9 @@ import { SALE_TITLE, SALE_UPDATED, withSaleSections } from "./legal/cgv-vente";
 const P = "text-muted-foreground leading-relaxed text-[15px]";
 
 /**
- * Conditions générales d'UTILISATION. La page s'intitulait « Mentions légales
- * & CGV » et décrivait une offre payante qui n'existe pas : aucune vente
- * n'ayant lieu sur le site, il n'y a pas de conditions de vente à publier.
+ * Conditions générales d'UTILISATION. La vente de l'offre KAYZEN Perso relève
+ * des CGV communes des applications KAYZEN (www.kayzen-lyon.com/cgv-applications,
+ * lot E du PRD monétisation, 21/12/2026) : l'article 2 y renvoie.
  * La route `/cgv` est conservée pour ne pas casser les liens existants.
  */
 const SECTIONS: LegalSection[] = [
@@ -29,8 +29,17 @@ const SECTIONS: LegalSection[] = [
     title: "2. Accès au service",
     content: (
       <p className={P}>
-        Le service est accessible gratuitement, sans création de compte. Aucune offre payante n'est commercialisée
-        sur ce site à ce jour. L'éditeur peut faire évoluer, suspendre ou interrompre tout ou partie des outils.
+        Le service est accessible gratuitement, sans création de compte, dans la limite de 5 traitements par jour
+        (20 par jour avec un compte KAYZEN gratuit). L'offre payante KAYZEN Perso (2,99 € par mois, sans engagement)
+        lève ces limites sur DocuSûr, Studio AI et KleanPix ; elle est régie par les{" "}
+        <a href="https://www.kayzen-lyon.com/cgv-applications" className="text-primary underline">
+          conditions générales de vente des applications KAYZEN
+        </a>{" "}
+        (rétractation :{" "}
+        <a href="https://www.kayzen-lyon.com/applications/renoncer" className="text-primary underline">renoncer au contrat ici</a>
+        ; résiliation :{" "}
+        <a href="https://www.kayzen-lyon.com/applications/resilier" className="text-primary underline">résilier votre contrat</a>
+        ). L'éditeur peut faire évoluer, suspendre ou interrompre tout ou partie des outils.
       </p>
     ),
   },

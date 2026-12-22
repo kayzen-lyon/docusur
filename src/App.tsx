@@ -19,6 +19,8 @@ const TarifsPage = lazy(() => import("./pages/TarifsPage"));
 const LicencesPage = lazy(() => import("./pages/LicencesPage"));
 const InstallPage = lazy(() => import("./pages/InstallPage"));
 const AutomationsPage = lazy(() => import("./pages/AutomationsPage"));
+const MetiersPage = lazy(() => import("./pages/MetiersPage"));
+const MetierPage = lazy(() => import("./pages/MetierPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => (
@@ -36,6 +38,8 @@ const App = () => (
                 <Route path="outils/:id" element={<ToolPage />} />
                 <Route path="automatisations" element={<AutomationsPage />} />
                 <Route path="tarifs" element={<TarifsPage />} />
+                <Route path="metiers" element={<MetiersPage />} />
+                <Route path="metiers/:slug" element={<MetierPage />} />
                 <Route path="securite" element={<SecurityPage />} />
                 <Route path="a-propos" element={<AboutPage />} />
                 <Route path="cgv" element={<CgvPage />} />

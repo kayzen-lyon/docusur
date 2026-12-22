@@ -14,6 +14,7 @@
 import { serializeJsonLd, structuredDataFor } from "./jsonld.ts";
 import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, groupByCategory, toolPath, toolPricingSentence } from "./routes.ts";
 import type { ResolvedRoute, SeoTool } from "./routes.ts";
+import { METIERS, METIERS_PATH, findMetier, metierPath } from "./metiers.ts";
 
 export const JSONLD_MARKER = 'data-seo="jsonld"';
 export const FALLBACK_MARKER = 'data-prerender="fallback"';
@@ -103,7 +104,29 @@ function toolHelp(tool: SeoTool): string {
   return `<h2>Comment ça marche</h2><ol>${steps}</ol>${faq ? `<h2>Questions fréquentes</h2>${faq}` : ""}`;
 }
 
+/** Contenu d'une page métier : sections, liens vers les outils, limites, FAQ, autres métiers. */
+function metierBody(path: string, tools: readonly SeoTool[]): string {
+  const others = (slug?: string) => METIERS.filter((m) => m.slug !== slug)
+    .map((m) => `<li>${link(metierPath(m.slug), m.heading)}</li>`).join("");
+  if (path === METIERS_PATH) {
+    return `<ul>${METIERS.map((m) => `<li>${link(metierPath(m.slug), m.heading)} — ${escapeHtml(m.description)}</li>`).join("")}</ul>`;
+  }
+  const metier = findMetier(path.slice(METIERS_PATH.length + 1));
+  if (!metier) return "";
+  const byId = new Map(tools.map((tool) => [tool.id, tool]));
+  const sections = metier.sections.map((section) => {
+    const items = section.tools.map((id) => byId.get(id)).filter((tool): tool is SeoTool => Boolean(tool));
+    return `<h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.text)}</p><ul>${toolItems(items)}</ul>`;
+  }).join("");
+  const limits = `<h2>Ce que DocuSûr ne fait pas</h2><ul>${metier.limits.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
+  const faq = `<h2>Questions fréquentes</h2>${metier.faq.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join("")}`;
+  return `<p>${escapeHtml(metier.intro)}</p>${sections}${limits}${faq}<h2>Autres métiers</h2><ul>${others(metier.slug)}</ul>`;
+}
+
 function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
+  if (route.kind === "page" && (route.path === METIERS_PATH || route.path.startsWith(`${METIERS_PATH}/`))) {
+    return metierBody(route.path, tools);
+  }
   switch (route.kind) {
     case "home":
     case "tools":
@@ -116,7 +139,11 @@ function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
       const suggestions = related.length
         ? `<h2>Outils de la même catégorie (${escapeHtml(tool.category)})</h2><ul>${toolItems(related)}</ul>`
         : "";
-      return `${intro}${toolHelp(tool)}${suggestions}<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;
+      const metiers = METIERS.filter((m) => m.sections.some((section) => section.tools.includes(tool.id)));
+      const usedBy = metiers.length
+        ? `<h2>Par métier</h2><ul>${metiers.map((m) => `<li>${link(metierPath(m.slug), m.heading)}</li>`).join("")}</ul>`
+        : "";
+      return `${intro}${toolHelp(tool)}${suggestions}${usedBy}<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;
     }
     case "not-found":
       return `<p>${link(TOOLS_PATH, "Voir tous les outils")}</p>`;

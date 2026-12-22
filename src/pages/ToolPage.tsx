@@ -31,6 +31,7 @@ import { Breadcrumb } from '@/components/docusur/tool/Breadcrumb';
 import { FavoriteButton } from '@/components/docusur/tool/FavoriteButton';
 import { ToolHelp } from '@/components/docusur/tool/ToolHelp';
 import { toolMeta } from '@/lib/seo/routes';
+import { METIERS, metierPath } from '@/lib/seo/metiers';
 import { toolOfferPrice } from '@/lib/seo/jsonld';
 
 type Stage = 'upload' | 'processing' | 'done' | 'error';
@@ -446,6 +447,20 @@ const ToolPageInner = () => {
             </Link>
           </section>
         )}
+        {(() => {
+          const metiers = METIERS.filter((m) => m.sections.some((section) => section.tools.includes(tool.id)));
+          if (!metiers.length) return null;
+          return (
+            <nav aria-label="Pages métier qui utilisent cet outil" className="mt-8 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Par métier :</span>
+              {metiers.map((m) => (
+                <Link key={m.slug} to={metierPath(m.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 font-semibold text-navy hover:border-primary/40 hover:text-primary">
+                  {m.label}
+                </Link>
+              ))}
+            </nav>
+          );
+        })()}
       </div>
     </div>
   );

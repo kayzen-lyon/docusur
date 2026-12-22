@@ -19,6 +19,11 @@
 
 - [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : Outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
 - [Tous les outils DocuSûr](https://docusur.kayzen-lyon.com/outils) : Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils PDF, images et Office, exécutés dans votre navigateur.
+- [DocuSûr par métier](https://docusur.kayzen-lyon.com/metiers) : Les outils DocuSûr utiles aux RH, cabinets comptables, professionnels de santé et juristes. Traitement dans votre navigateur, sans téléversement.
+- [Outils PDF pour les ressources humaines](https://docusur.kayzen-lyon.com/metiers/rh) : Découper les bulletins de paie, préparer et signer les contrats, caviarder les données personnelles : dans votre navigateur, sans téléversement.
+- [Outils PDF pour les cabinets comptables](https://docusur.kayzen-lyon.com/metiers/comptables) : Rassembler les factures, rendre les scans cherchables par OCR, récupérer les montants en CSV ou Excel : dans votre navigateur, sans téléversement.
+- [Outils PDF pour les professionnels de santé](https://docusur.kayzen-lyon.com/metiers/sante) : Caviarder un compte rendu, masquer un numéro de sécurité sociale, protéger un PDF par mot de passe : dans votre navigateur, rien n'est envoyé.
+- [Outils PDF pour les juristes et les avocats](https://docusur.kayzen-lyon.com/metiers/juristes) : Numéroter les pièces (Bates), signer avec votre certificat, comparer deux versions, anonymiser une décision, dans votre navigateur.
 - [Sécurité : vos fichiers ne quittent pas votre appareil](https://docusur.kayzen-lyon.com/securite) : Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.
 - [Automatisations : enchaînez vos outils](https://docusur.kayzen-lyon.com/automatisations) : Enregistrez un enchaînement d'outils PDF et rejouez-le en un clic : tout s'exécute dans votre navigateur, vos fichiers ne le quittent pas.
 - [Tarifs : gratuit au quotidien, sans limite avec KAYZEN Perso](https://docusur.kayzen-lyon.com/tarifs) : Gratuit : 5 traitements par jour sans compte, 20 avec un compte KAYZEN. KAYZEN Perso lève la limite. Vos fichiers restent sur votre appareil.
@@ -58,7 +63,7 @@
 
 ### Conversion
 
-- [PDF en Word](https://docusur.kayzen-lyon.com/outils/pdf-word) : Texte du PDF dans un .docx, mise en page non conservée.
+- [PDF en Word](https://docusur.kayzen-lyon.com/outils/pdf-word) : Reconstitue le PDF en .docx : titres, tableaux, images.
 - [PDF en PowerPoint](https://docusur.kayzen-lyon.com/outils/pdf-ppt) : Crée un .pptx où chaque page devient une image.
 - [PDF en Excel](https://docusur.kayzen-lyon.com/outils/pdf-excel) : Range le texte d'un PDF en cellules selon sa position.
 - [Word en PDF](https://docusur.kayzen-lyon.com/outils/word-pdf) : Convertit le texte d'un .docx en PDF, sans images.

@@ -12,6 +12,7 @@
  * `@/`, pas d'`enum`, et `import type` pour ce qui n'est qu'un type.
  */
 import { absoluteUrl } from "../site.ts";
+import { METIERS, METIERS_PATH, metierPath } from "./metiers.ts";
 
 export const SITE_NAME = "DocuSûr";
 
@@ -89,6 +90,25 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     priority: 0.9,
     sources: ["src/pages/ToolsPage.tsx", "src/constants/tools.ts"],
   },
+  {
+    path: METIERS_PATH,
+    title: "Outils PDF par métier : RH, compta, santé, droit | DocuSûr",
+    description:
+      "Les outils DocuSûr utiles aux RH, cabinets comptables, professionnels de santé et juristes. Traitement dans votre navigateur, sans téléversement.",
+    heading: "DocuSûr par métier",
+    changefreq: "monthly",
+    priority: 0.7,
+    sources: ["src/pages/MetiersPage.tsx", "src/lib/seo/metiers.ts"],
+  },
+  ...METIERS.map((m): StaticPage => ({
+    path: metierPath(m.slug),
+    title: m.title,
+    description: m.description,
+    heading: m.heading,
+    changefreq: "monthly",
+    priority: 0.7,
+    sources: ["src/pages/MetierPage.tsx", "src/lib/seo/metiers.ts"],
+  })),
   {
     path: "/securite",
     title: "Sécurité : vos fichiers restent sur votre appareil | DocuSûr",

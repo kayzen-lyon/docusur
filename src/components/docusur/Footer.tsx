@@ -4,6 +4,7 @@ import { tools } from "@/constants/tools";
 import { COMPANY, CONTACT_MAILTO } from "@/lib/site";
 import { FEATURED_APPS, GROUP_LINKS } from "@/lib/group";
 import { POPULAR_TOOLS } from "./sections/categories";
+import { METIERS, metierPath } from "@/lib/seo/metiers";
 import { BackToTop } from "./ui/BackToTop";
 import { BrandEmblem } from "./ui/BrandEmblem";
 import { InViewGroup, delayVar } from "./ui/InViewGroup";
@@ -28,6 +29,13 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       ...POPULAR_TOOLS.map((tool) => ({ label: tool.name, to: `/outils/${tool.id}` })),
       { label: `Les ${tools.length} outils`, to: "/outils" },
+    ],
+  },
+  {
+    title: "Par métier",
+    links: [
+      ...METIERS.map((m) => ({ label: m.label, to: metierPath(m.slug) })),
+      { label: "Tous les métiers", to: "/metiers" },
     ],
   },
   {
@@ -176,7 +184,7 @@ export function Footer() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
               {COLUMNS.map((column, index) => (
                 <nav key={column.title} aria-label={column.title} className="rv-pop" style={delayVar(0.16 + index * 0.08)}>
                   <p className={`${GROUP_TITLE} mb-2`}>{column.title}</p>

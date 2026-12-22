@@ -3,14 +3,10 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { tools } from "@/constants/tools";
 import { COMPANY, CONTACT_MAILTO } from "@/lib/site";
 import { FEATURED_APPS, GROUP_LINKS } from "@/lib/group";
-import { isPremiumEnabled } from "@/lib/premium/plans";
 import { POPULAR_TOOLS } from "./sections/categories";
 import { BackToTop } from "./ui/BackToTop";
 import { BrandEmblem } from "./ui/BrandEmblem";
 import { InViewGroup, delayVar } from "./ui/InViewGroup";
-
-// Offre Premium ouverte : lien vers l'espace Premium et intitulé « CGU et CGV ».
-const PREMIUM_ENABLED = isPremiumEnabled();
 
 /* Titres de groupe en casse normale, comme sur www : pas de petites capitales
    espacées sur chaque bloc. */
@@ -41,7 +37,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Automatisations", to: "/automatisations" },
       { label: "Installer l'application", to: "/installer" },
       { label: "Tarifs", to: "/tarifs" },
-      ...(PREMIUM_ENABLED ? [{ label: "Espace Premium", to: "/premium" }] : []),
       { label: "Sécurité", to: "/securite" },
       { label: "À propos", to: "/a-propos" },
     ],
@@ -62,7 +57,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
 const LEGAL_LINKS = [
   { label: "Mentions légales", to: "/mentions-legales" },
   { label: "Confidentialité", to: "/politique-de-confidentialite" },
-  { label: PREMIUM_ENABLED ? "CGU et CGV" : "CGU", to: "/cgv" },
+  { label: "CGU", to: "/cgv" },
   { label: "Licences open source", to: "/licences" },
 ];
 

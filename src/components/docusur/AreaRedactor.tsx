@@ -4,9 +4,6 @@ import { ChevronLeft, ChevronRight, Copy, Download, Eraser, Loader2, Plus, Shiel
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import { checkFileSizes } from "@/lib/pdf/shared";
 import type { RedactionArea } from "@/lib/pdf/area-redact";
-import { usePremium } from "@/hooks/use-premium";
-import { planBlockFor, type PlanBlock } from "@/lib/premium/limits";
-import { UpgradeNotice } from "./premium/UpgradeNotice";
 
 interface AreaRedactorProps {
   /** Appelé quand un PDF censuré a été produit (suivi des outils récemment utilisés). */
@@ -39,18 +36,12 @@ export function AreaRedactor({ onUsed }: AreaRedactorProps) {
   const [announcement, setAnnouncement] = useState("");
   const [result, setResult] = useState<{ blob: Blob; count: number } | null>(null);
   const [dropping, setDropping] = useState(false);
-  const [planBlock, setPlanBlock] = useState<PlanBlock | null>(null);
   const docRef = useRef<PDFDocumentProxy | null>(null);
   const bytesRef = useRef<Uint8Array | null>(null);
   const cache = useRef(new Map<number, PageView>());
   const start = useRef<{ x: number; y: number } | null>(null);
   const nextKey = useRef(0);
   const pdfInput = useRef<HTMLInputElement>(null);
-  const premiumState = usePremium();
-  const planState = useMemo(
-    () => ({ enabled: premiumState.enabled, premium: premiumState.premium || premiumState.loading }),
-    [premiumState.enabled, premiumState.premium, premiumState.loading],
-  );
 
   const dispose = useCallback(() => {
     cache.current.forEach((entry) => URL.revokeObjectURL(entry.url));
@@ -64,15 +55,12 @@ export function AreaRedactor({ onUsed }: AreaRedactorProps) {
   const loadPdf = async (candidate: File | undefined) => {
     if (!candidate) return;
     setError("");
-    setPlanBlock(null);
     if (!/\.pdf$/i.test(candidate.name) && candidate.type !== "application/pdf") {
       setError(`« ${candidate.name} » n'est pas un PDF.`);
       return;
     }
     const sizeError = checkFileSizes([candidate]);
     if (sizeError) { setError(sizeError); return; }
-    const block = planBlockFor("censurer-zones", [candidate], planState);
-    if (block) { setPlanBlock(block); return; }
     setLoading(true);
     try {
       const data = new Uint8Array(await candidate.arrayBuffer());
@@ -213,9 +201,7 @@ export function AreaRedactor({ onUsed }: AreaRedactorProps) {
     }
   };
 
-  const errorBox = planBlock ? (
-    <UpgradeNotice block={planBlock} emphasized />
-  ) : error && (
+  const errorBox = error && (
     <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>
   );
 

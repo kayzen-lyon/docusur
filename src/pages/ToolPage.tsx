@@ -30,11 +30,6 @@ import { AreaRedactor } from '@/components/docusur/AreaRedactor';
 import { Breadcrumb } from '@/components/docusur/tool/Breadcrumb';
 import { FavoriteButton } from '@/components/docusur/tool/FavoriteButton';
 import { ToolHelp } from '@/components/docusur/tool/ToolHelp';
-import { PremiumBadge } from '@/components/docusur/premium/PremiumBadge';
-import { UpgradeNotice } from '@/components/docusur/premium/UpgradeNotice';
-import { usePremium } from '@/hooks/use-premium';
-import { planBlockFor } from '@/lib/premium/limits';
-import { isPremiumOnlyTool } from '@/lib/premium/plans';
 import { toolMeta } from '@/lib/seo/routes';
 import { toolOfferPrice } from '@/lib/seo/jsonld';
 
@@ -107,7 +102,6 @@ const ToolPageInner = () => {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const returnedToForm = useRef(false);
   const reasonId = useId();
-  const planBlockId = useId();
 
   useEffect(() => {
     clearHandoff();
@@ -162,20 +156,10 @@ const ToolPageInner = () => {
     [config, files, options],
   );
 
-  // Plafond de l'offre gratuite qui empêche le lancement. Toujours `null`
-  // quand l'offre Premium est désactivée ou la licence active.
-  const premium = usePremium();
-  const planBlock = useMemo(
-    () => (premium.loading || !id ? null : planBlockFor(id, files, premium, tool?.name)),
-    [premium, id, files, tool],
-  );
-
   const handleProcess = useCallback(async () => {
     if (!id || !tool || !config || !processors[id]) return;
-    // Licence en cours de vérification : on ne lance ni ne bloque à l'aveugle.
-    if (premium.loading) return;
-    // Fichier manquant, limite technique, champ obligatoire, ou plafond de l'offre gratuite.
-    if (getDisabledReason(config, files, options) || planBlock) {
+    // Fichier manquant, limite technique ou champ obligatoire.
+    if (getDisabledReason(config, files, options)) {
       setNudge(true);
       return;
     }
@@ -213,7 +197,7 @@ const ToolPageInner = () => {
       setError(err instanceof Error && err.message ? err.message : 'Une erreur est survenue pendant le traitement.');
       setStage('error');
     }
-  }, [id, tool, config, files, options, premium.loading, planBlock]);
+  }, [id, tool, config, files, options]);
 
   const backToForm = (message: string, keepFiles: boolean) => {
     runId.current += 1;
@@ -270,11 +254,7 @@ const ToolPageInner = () => {
   const persistable = (config.options ?? []).filter(isPersistableOption);
   const differsFromDefaults = persistable.some((option) => options[option.key] !== defaults[option.key]);
   const showOptions = !!config.options && (config.noInput || files.length > 0);
-  // Un outil réservé affiche l'encart d'emblée ; un plafond de taille ou de
-  // nombre ne s'affiche que si rien d'autre (limite technique, champ manquant)
-  // n'empêche déjà le lancement.
-  const showPlanBlock = !!planBlock && (planBlock.kind === 'premium-tool' || !disabledReason);
-  const blocked = !!disabledReason || !!planBlock;
+  const blocked = !!disabledReason;
 
   const resetOptions = () => {
     clearSavedOptions(id);
@@ -308,12 +288,15 @@ const ToolPageInner = () => {
           <div className="min-w-0 flex-1 basis-56">
             <p className={`mb-1 font-display text-xs font-bold uppercase tracking-[0.1em] ${style.text}`}>
               {tool.category}
-              {premium.enabled && isPremiumOnlyTool(tool.id) && (
-                <PremiumBadge className="ml-2 align-middle" srLabel="Outil réservé à l'offre Premium" />
-              )}
             </p>
             <h1 ref={titleRef} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{tool.name}</h1>
             <p className="mt-2 text-muted-foreground">{tool.description}</p>
+            {config?.limitation && (
+              <p role="note" className="mt-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-foreground">
+                <strong className="font-semibold">À savoir avant de lancer : </strong>
+                {config.limitation}
+              </p>
+            )}
           </div>
           <FavoriteButton toolId={tool.id} toolName={tool.name} withLabel />
         </header>
@@ -367,20 +350,19 @@ const ToolPageInner = () => {
                 )}
 
                 <section aria-label="Lancement" className="space-y-3">
-                  {showPlanBlock && planBlock && <UpgradeNotice block={planBlock} id={planBlockId} emphasized={nudge} />}
                   {/* aria-disabled plutôt que disabled : le bouton reste atteignable au
                       clavier et sa raison d'indisponibilité est lue avec lui. */}
                   <button
                     type="button"
                     onClick={handleProcess}
                     aria-disabled={blocked ? true : undefined}
-                    aria-describedby={showPlanBlock ? planBlockId : disabledReason ? reasonId : undefined}
+                    aria-describedby={disabledReason ? reasonId : undefined}
                     aria-keyshortcuts="Control+Enter Meta+Enter"
                     className={`btn btn-lg btn-primary w-full text-lg ${blocked ? 'cursor-not-allowed opacity-50 shadow-none' : ''}`}
                   >
                     Lancer le traitement
                   </button>
-                  {showPlanBlock ? null : disabledReason ? (
+                  {disabledReason ? (
                     <p
                       id={reasonId}
                       role="status"

@@ -6,9 +6,6 @@ import {
   NO_FORM_MESSAGE, asChecked, fillForm, parseFormData, readFormFields, toJson, toXfdf,
   type FieldValue, type FormField, type FormValues,
 } from "@/lib/pdf/form-fill";
-import { usePremium } from "@/hooks/use-premium";
-import { planBlockFor, type PlanBlock } from "@/lib/premium/limits";
-import { UpgradeNotice } from "./premium/UpgradeNotice";
 
 interface FormFillerProps {
   /** Appelé quand un PDF rempli a été produit (suivi des outils récemment utilisés). */
@@ -40,29 +37,20 @@ export function FormFiller({ onUsed }: FormFillerProps) {
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [dropping, setDropping] = useState(false);
-  const [planBlock, setPlanBlock] = useState<PlanBlock | null>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
   const dataInput = useRef<HTMLInputElement>(null);
   const idPrefix = useId();
-  const premiumState = usePremium();
-  const planState = useMemo(
-    () => ({ enabled: premiumState.enabled, premium: premiumState.premium || premiumState.loading }),
-    [premiumState.enabled, premiumState.premium, premiumState.loading],
-  );
 
   const loadPdf = async (candidate: File | undefined) => {
     if (!candidate) return;
     setError("");
     setNotice("");
-    setPlanBlock(null);
     if (!/\.pdf$/i.test(candidate.name) && candidate.type !== "application/pdf") {
       setError(`« ${candidate.name} » n'est pas un PDF.`);
       return;
     }
     const sizeError = checkFileSizes([candidate]);
     if (sizeError) { setError(sizeError); return; }
-    const block = planBlockFor("remplir-formulaire", [candidate], planState);
-    if (block) { setPlanBlock(block); return; }
     setLoading(true);
     try {
       const data = new Uint8Array(await candidate.arrayBuffer());
@@ -130,9 +118,7 @@ export function FormFiller({ onUsed }: FormFillerProps) {
 
   const setValue = (name: string, value: FieldValue) => setValues((current) => ({ ...current, [name]: value }));
 
-  const errorBox = planBlock ? (
-    <UpgradeNotice block={planBlock} emphasized />
-  ) : error && (
+  const errorBox = error && (
     <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>
   );
 

@@ -14,6 +14,16 @@
 3. Vague 3 — Expérience : accessibilité, ergonomie des outils, finitions visuelles.
 4. Vague 4 — Croissance : nouveaux outils, SEO, offre payante réelle.
 
+## État au 22 décembre 2026
+
+Vérifié dans le code (`src/`, `index.html`, textes générés par `scripts/`) :
+
+- **21–25** : plus aucune mention de « AES-256 au repos », « containers », « tmpfs », « infrastructure 100 % française », « Conformité HIPAA », « Labellisé French Tech », statut ESS, « LLM local » ou « IA auto-hébergée ». Les pages Sécurité et À propos ne décrivent que le traitement local et l'hébergeur réel. Seule mention d'AES-256 : le chiffrement de l'outil « Protéger » (qpdf), qui est réel.
+- **26–27, 192–193** : modèle économique tranché. L'offre « DocuSûr Premium » (7 €/mois, 48 €/an, licences, fonctions `api/` de paiement, pages `/premium`, drapeau `VITE_PREMIUM_ENABLED`) est **supprimée** du code. Le seul système d'offre est le compte KAYZEN : quota quotidien gratuit et KAYZEN Perso, communs à DocuSûr, Studio AI et KleanPix (page Tarifs, CGV des applications sur kayzen-lyon.com). La page `/cgv` reste « Conditions générales d'utilisation ».
+- **Textes générés** : `llms.txt` ne dit plus « aucun paiement » ni « aucune ressource d'un autre domaine » (le module du compte KAYZEN vient de compte.kayzen-lyon.com) ; la description de l'accueil n'annonce plus « 75 outils » (il y en a 86).
+- **PDF en Word** : la page de l'outil et sa FAQ disent avant le lancement que la mise en page n'est pas conservée (champ `limitation` de `ToolConfig`).
+- Reste ouvert : `npm run check:prerender` (contenu statique absent de `#root` sur les pages légales) et `npm run check:bundle` (feuille de style 16,8 ko pour un budget de 15 ko) échouaient déjà avant ces changements.
+
 ---
 
 ## A. Fiabilité et exactitude des outils (1–20)

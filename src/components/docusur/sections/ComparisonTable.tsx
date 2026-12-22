@@ -2,10 +2,8 @@ import { Info } from "lucide-react";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { formatFileSize } from "@/lib/pdf/download";
-import { PLAN_LIMITS, PRICES, TECHNICAL_LIMITS, isPremiumEnabled } from "@/lib/premium/plans";
+import { TECHNICAL_LIMITS } from "@/lib/limits";
 
-// Offre Premium ouverte : prix et plafonds lus dans plans.ts. Drapeau absent : lignes d'origine.
-const PREMIUM_ENABLED = isPremiumEnabled();
 
 /**
  * Comparaison limitée à des faits vérifiables sur le fonctionnement :
@@ -35,14 +33,12 @@ const ROWS: { criterion: string; docusur: string; classic: string }[] = [
   },
   {
     criterion: "Prix",
-    docusur: PREMIUM_ENABLED ? `Gratuit avec des plafonds ; Premium à ${PRICES.monthly.label}` : "Gratuit",
+    docusur: "Gratuit",
     classic: "Variable selon le service",
   },
   {
     criterion: "Taille des fichiers",
-    docusur: PREMIUM_ENABLED
-      ? `${formatFileSize(PLAN_LIMITS.free.maxFileBytes)} par fichier en gratuit, ${formatFileSize(TECHNICAL_LIMITS.maxFileBytes)} avec Premium`
-      : "300 Mo par fichier, 600 Mo au total",
+    docusur: `${formatFileSize(TECHNICAL_LIMITS.maxFileBytes)} par fichier, ${formatFileSize(TECHNICAL_LIMITS.maxTotalBytes)} au total`,
     classic: "Variable selon l'offre",
   },
   {

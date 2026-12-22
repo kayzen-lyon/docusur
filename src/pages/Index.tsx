@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
 import { COMPANY, CONTACT_MAILTO } from "@/lib/site";
 import { APPOINTMENT_LABEL, GROUP_LINKS } from "@/lib/group";
-import { PREMIUM_ONLY_TOOLS, isPremiumEnabled } from "@/lib/premium/plans";
 import { ToolCard } from "@/components/docusur/ToolCard";
 import { Faq } from "@/components/docusur/ui/Faq";
 import { Reveal } from "@/components/docusur/ui/Reveal";
@@ -27,13 +26,8 @@ const FamilyStage = lazy(() =>
 
 const HERO_PROOFS = ["Sans compte", "Sans téléversement", "Sans publicité"];
 
-// Offre Premium ouverte (VITE_PREMIUM_ENABLED) : « gratuit » reste vrai, mais
-// avec des plafonds, et un outil est réservé. Drapeau absent : textes d'origine.
-const PREMIUM_ENABLED = isPremiumEnabled();
-const HERO_BADGE = PREMIUM_ENABLED ? "Gratuit avec des plafonds, sans compte" : "Gratuit, sans inscription";
-const HERO_TOOLS = PREMIUM_ENABLED
-  ? `${tools.length} outils, dont ${tools.length - PREMIUM_ONLY_TOOLS.length} gratuits avec des plafonds`
-  : `${tools.length} outils gratuits`;
+const HERO_BADGE = "Gratuit, sans inscription";
+const HERO_TOOLS = `${tools.length} outils gratuits`;
 
 const PILLARS = [
   {

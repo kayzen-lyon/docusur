@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ChevronRight, Copy, Download, Lock, Pencil, Play, Trash2 } from "lucide-react";
+import { ChevronRight, Copy, Download, Pencil, Play, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { tools } from "@/constants/tools";
 import { validateRecipe } from "@/lib/automations/recipe";
@@ -28,8 +28,6 @@ export function StepPills({ recipe }: { recipe: Pick<Recipe, "steps"> }) {
 
 interface RecipeListProps {
   recipes: Recipe[];
-  /** Recettes réservées à Premium : ni lancement ni modification. */
-  locked: Set<string>;
   onRun(recipe: Recipe): void;
   onEdit(recipe: Recipe): void;
   onDuplicate(recipe: Recipe): void;
@@ -37,7 +35,7 @@ interface RecipeListProps {
   onDelete(recipe: Recipe): void;
 }
 
-export function RecipeList({ recipes, locked, onRun, onEdit, onDuplicate, onExport, onDelete }: RecipeListProps) {
+export function RecipeList({ recipes, onRun, onEdit, onDuplicate, onExport, onDelete }: RecipeListProps) {
   const [pending, setPending] = useState<Recipe | null>(null);
   const reasonPrefix = useId();
 
@@ -45,19 +43,12 @@ export function RecipeList({ recipes, locked, onRun, onEdit, onDuplicate, onExpo
     <>
       <ul className="space-y-3">
         {recipes.map((recipe) => {
-          const isLocked = locked.has(recipe.id);
           const issues = validateRecipe(recipe);
           const reasonId = `${reasonPrefix}-${recipe.id}`;
           return (
             <li key={recipe.id} aria-label={recipe.name} className="rounded-2xl border border-border bg-card p-5 shadow-e1">
               <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h3 className="font-display text-lg font-bold text-navy">{recipe.name}</h3>
-                {isLocked && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                    Réservé à Premium
-                  </span>
-                )}
               </div>
               <StepPills recipe={recipe} />
               {issues.length > 0 && (
@@ -67,14 +58,14 @@ export function RecipeList({ recipes, locked, onRun, onEdit, onDuplicate, onExpo
               )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-sm btn-primary min-h-11"
-                  disabled={isLocked || issues.length > 0}
+                  disabled={issues.length > 0}
                   aria-describedby={issues.length > 0 ? reasonId : undefined}
                   onClick={() => onRun(recipe)}>
                   <Play className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   Lancer
                   <span className="sr-only"> {recipe.name}</span>
                 </button>
-                <button type="button" className={ACTION} disabled={isLocked} onClick={() => onEdit(recipe)}>
+                <button type="button" className={ACTION} onClick={() => onEdit(recipe)}>
                   <Pencil className="h-4 w-4" aria-hidden="true" />
                   Modifier<span className="sr-only"> {recipe.name}</span>
                 </button>

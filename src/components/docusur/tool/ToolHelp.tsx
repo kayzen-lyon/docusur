@@ -1,27 +1,15 @@
 import { useMemo } from "react";
 import { ChevronDown } from "lucide-react";
 import type { ToolConfig } from "@/lib/pdf/types";
-import { usePremium } from "@/hooks/use-premium";
-import { isFreePlan } from "@/lib/premium/limits";
-import { effectiveLimits, isPremiumOnlyTool } from "@/lib/premium/plans";
-import { PREMIUM_TOOL_FAQ, buildFaq, buildHowItWorks, type HelpPlan } from "@/lib/ux/tool-help";
+import { buildFaq, buildHowItWorks } from "@/lib/ux/tool-help";
 
 /**
  * « Comment ça marche » et questions fréquentes, déduits de la configuration
- * de l'outil (formats, nombre de fichiers, plafonds, options) et de l'offre
- * en cours quand Premium est proposé.
+ * de l'outil (formats, nombre de fichiers, plafonds techniques, options).
  */
-export function ToolHelp({ config, toolId }: { config: ToolConfig; toolId?: string }) {
-  const { enabled, premium } = usePremium();
-  const plan = useMemo<HelpPlan>(
-    () => ({ limits: effectiveLimits({ enabled, premium }), free: isFreePlan({ enabled, premium }) }),
-    [enabled, premium],
-  );
-  const steps = useMemo(() => buildHowItWorks(config, plan), [config, plan]);
-  const faq = useMemo(() => {
-    const entries = buildFaq(config, plan);
-    return enabled && toolId && isPremiumOnlyTool(toolId) ? [PREMIUM_TOOL_FAQ, ...entries] : entries;
-  }, [config, plan, enabled, toolId]);
+export function ToolHelp({ config }: { config: ToolConfig; toolId?: string }) {
+  const steps = useMemo(() => buildHowItWorks(config), [config]);
+  const faq = useMemo(() => buildFaq(config), [config]);
 
   return (
     <section aria-labelledby="aide-outil" className="mt-14 border-t border-border pt-10">

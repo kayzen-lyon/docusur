@@ -58,4 +58,9 @@ export interface ToolConfig {
   options?: ToolOption[];
   /** Outil générateur : aucun fichier d'entrée requis (ex. QR code, PDF de test). */
   noInput?: boolean;
+  /**
+   * Ce que l'outil ne fait pas, à savoir avant de l'utiliser (ex. mise en page
+   * non conservée). Affiché sur la page de l'outil et repris dans sa FAQ.
+   */
+  limitation?: string;
 }

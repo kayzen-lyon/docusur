@@ -2,9 +2,7 @@
 import { Link } from "react-router-dom";
 import { tools } from "@/constants/tools";
 import { COMPANY, HOST } from "@/lib/site";
-import { PREMIUM_BUILD } from "@/lib/premium/flag";
 import type { FaqEntry } from "../ui/Faq";
-import { HOME_FAQ_PREMIUM, PRICING_FAQ_PREMIUM } from "./faq-premium";
 
 /**
  * Questions fréquentes. Chaque réponse reprend un fait vérifiable dans le
@@ -196,13 +194,6 @@ const PRICING_FAQ_BASE: FaqEntry[] = [
   },
 ];
 
-// Offre Premium ouverte (VITE_PREMIUM_ENABLED) : les réponses qui affirment
-// « gratuit sans quota » ou « aucun paiement » sont remplacées par celles de
-// faq-premium.tsx. Drapeau absent : les listes ci-dessus, telles quelles.
-// `PREMIUM_BUILD` (et non `isPremiumEnabled()`) : évalué à la compilation, il
-// retire faq-premium.tsx du paquet de démarrage quand l'offre est désactivée.
-export const HOME_FAQ: FaqEntry[] = PREMIUM_BUILD
-  ? HOME_FAQ_BASE.map((entry) => HOME_FAQ_PREMIUM[entry.question] ?? entry)
-  : HOME_FAQ_BASE;
+export const HOME_FAQ: FaqEntry[] = HOME_FAQ_BASE;
 
-export const PRICING_FAQ: FaqEntry[] = PREMIUM_BUILD ? PRICING_FAQ_PREMIUM : PRICING_FAQ_BASE;
+export const PRICING_FAQ: FaqEntry[] = PRICING_FAQ_BASE;

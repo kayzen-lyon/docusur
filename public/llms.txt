@@ -1,12 +1,12 @@
 # DocuSûr
 
-> DocuSûr est une boîte à outils gratuite pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte 86 outils. Site en français.
+> DocuSûr est une boîte à outils pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte 86 outils, gratuits dans la limite d'un quota quotidien. Site en français.
 
 ## Fonctionnement et confidentialité
 
 - Les fichiers sont traités dans l'onglet du navigateur (JavaScript et WebAssembly). Ils ne sont pas téléversés : le serveur ne sert que les fichiers du site.
-- Aucun compte n'est demandé et aucun paiement n'est proposé.
-- Aucune ressource n'est chargée depuis un autre domaine : polices, moteurs WebAssembly et données de reconnaissance de texte sont servis par le site.
+- Aucun compte n'est demandé : 5 traitements par jour sans compte, 20 avec un compte KAYZEN gratuit. L'offre KAYZEN Perso, commune à DocuSûr, Studio AI et KleanPix, lève cette limite ; elle est gérée par compte.kayzen-lyon.com. Les fichiers restent traités dans le navigateur dans tous les cas.
+- Polices, moteurs WebAssembly et données de reconnaissance de texte sont servis par le site. Seul le module du compte KAYZEN (quotas et offre KAYZEN Perso) est chargé depuis compte.kayzen-lyon.com ; il ne reçoit jamais les fichiers.
 - Le navigateur conserve uniquement le thème, le cache de l'application et un historique des noms de fichiers traités, effacé au bout d'une heure.
 - L'application est installable (PWA). Les pages restent consultables hors connexion ; les moteurs les plus lourds (reconnaissance de texte, par exemple) le sont après une première utilisation en ligne.
 
@@ -17,17 +17,17 @@
 
 ## Pages
 
-- [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : 75 outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
+- [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : Outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
 - [Tous les outils DocuSûr](https://docusur.kayzen-lyon.com/outils) : Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils PDF, images et Office, exécutés dans votre navigateur.
 - [Sécurité : vos fichiers ne quittent pas votre appareil](https://docusur.kayzen-lyon.com/securite) : Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.
 - [Automatisations : enchaînez vos outils](https://docusur.kayzen-lyon.com/automatisations) : Enregistrez un enchaînement d'outils PDF et rejouez-le en un clic : tout s'exécute dans votre navigateur, vos fichiers ne le quittent pas.
-- [Tarifs : gratuit, sans compte](https://docusur.kayzen-lyon.com/tarifs) : DocuSûr est gratuit et sans inscription. Aucun paiement n'est proposé sur le site.
+- [Tarifs : gratuit au quotidien, sans limite avec KAYZEN Perso](https://docusur.kayzen-lyon.com/tarifs) : Gratuit : 5 traitements par jour sans compte, 20 avec un compte KAYZEN. KAYZEN Perso lève la limite. Vos fichiers restent sur votre appareil.
 - [À propos de DocuSûr](https://docusur.kayzen-lyon.com/a-propos) : DocuSûr est conçu et édité par KAYZEN, agence web pour la France et l'Europe. Un principe : vos documents restent chez vous.
 - [Installer DocuSûr](https://docusur.kayzen-lyon.com/installer) : DocuSûr pour Windows et Android, installation sur Mac, iPhone et iPad. Tout fonctionne sans connexion : vos documents restent sur votre appareil.
 - [Licences open source](https://docusur.kayzen-lyon.com/licences) : Les bibliothèques open source sur lesquelles DocuSûr s'appuie, et leurs licences.
 - [Politique de confidentialité](https://docusur.kayzen-lyon.com/politique-de-confidentialite) : Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure restent sur votre appareil.
 - [Mentions légales](https://docusur.kayzen-lyon.com/mentions-legales) : Éditeur, directeur de la publication et hébergeur du site DocuSûr.
-- [Conditions générales d'utilisation](https://docusur.kayzen-lyon.com/cgv) : Conditions d'utilisation du service DocuSûr : accès gratuit, fonctionnement local, limites des outils.
+- [Conditions générales d'utilisation](https://docusur.kayzen-lyon.com/cgv) : Conditions d'utilisation de DocuSûr : accès gratuit avec quota quotidien, KAYZEN Perso, fonctionnement local, limites des outils.
 
 ## Outils
 
@@ -58,7 +58,7 @@
 
 ### Conversion
 
-- [PDF en Word](https://docusur.kayzen-lyon.com/outils/pdf-word) : Place le texte d'un PDF dans un .docx, sans mise en page.
+- [PDF en Word](https://docusur.kayzen-lyon.com/outils/pdf-word) : Texte du PDF dans un .docx, mise en page non conservée.
 - [PDF en PowerPoint](https://docusur.kayzen-lyon.com/outils/pdf-ppt) : Crée un .pptx où chaque page devient une image.
 - [PDF en Excel](https://docusur.kayzen-lyon.com/outils/pdf-excel) : Range le texte d'un PDF en cellules selon sa position.
 - [Word en PDF](https://docusur.kayzen-lyon.com/outils/word-pdf) : Convertit le texte d'un .docx en PDF, sans images.

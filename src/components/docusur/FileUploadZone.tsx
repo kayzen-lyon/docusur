@@ -4,9 +4,7 @@ import type { ToolConfig } from '@/lib/pdf/types';
 import { formatAcceptList, intakeFiles, maxFilesOf } from '@/lib/ux/file-intake';
 import { describeFileCount, limitsSentence } from '@/lib/ux/tool-help';
 import { usePageFileDrop } from '@/hooks/use-page-file-drop';
-import { usePremium } from '@/hooks/use-premium';
-import { isFreePlan } from '@/lib/premium/limits';
-import { effectiveLimits } from '@/lib/premium/plans';
+import { TECHNICAL_LIMITS } from '@/lib/limits';
 import { FileList } from './tool/FileList';
 
 interface FileUploadZoneProps {
@@ -32,12 +30,8 @@ export const FileUploadZone = ({ config, files, onFilesChange }: FileUploadZoneP
   const formats = formatAcceptList(config.accept);
   const max = maxFilesOf(config);
   const full = config.multiple && files.length >= max;
-  // Plafonds annoncés : ceux de l'offre en cours. Offre désactivée ou licence
-  // active, ce sont les limites techniques, comme avant.
-  const { enabled, premium, loading } = usePremium();
-  const planState = { enabled, premium: premium || loading };
-  const planLimits = effectiveLimits(planState);
-  const freePlan = isFreePlan(planState);
+  // Plafonds annoncés : les limites techniques du navigateur.
+  const planLimits = TECHNICAL_LIMITS;
 
   // Point d'entrée unique : sélection, dépôt sur la page et collage passent
   // tous par le même contrôle de type et de nombre.
@@ -125,7 +119,6 @@ export const FileUploadZone = ({ config, files, onFilesChange }: FileUploadZoneP
               {describeFileCount(config, planLimits.maxFilesPerTask)}
               {' · '}
               {limitsSentence(planLimits)}
-              {freePlan ? ' (offre gratuite)' : ''}
             </span>
           </span>
         </span>

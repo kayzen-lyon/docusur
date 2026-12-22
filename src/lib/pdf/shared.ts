@@ -6,7 +6,7 @@
 
 import type { PDFDocument, PDFFont, PDFPage, PDFPageDrawTextOptions } from 'pdf-lib';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
-import { TECHNICAL_LIMITS, type PlanLimits } from '@/lib/premium/plans';
+import { TECHNICAL_LIMITS, type PlanLimits } from '@/lib/limits';
 
 // ───────────────────────── Fichiers ─────────────────────────
 
@@ -43,8 +43,7 @@ export function sniffImageType(bytes: Uint8Array): 'png' | 'jpeg' | 'other' {
 /**
  * Au-delà, le traitement dans l'onglet sature la mémoire du navigateur.
  * Ces limites techniques ont une source unique : `TECHNICAL_LIMITS`
- * (lib/premium/plans.ts). Les plafonds de l'offre gratuite, plus bas, sont
- * contrôlés à part (lib/premium/limits.ts).
+ * (lib/limits.ts).
  */
 export const MAX_FILE_BYTES = TECHNICAL_LIMITS.maxFileBytes;
 export const MAX_TOTAL_BYTES = TECHNICAL_LIMITS.maxTotalBytes;

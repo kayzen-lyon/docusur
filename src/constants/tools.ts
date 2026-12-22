@@ -28,7 +28,7 @@ export const tools: Tool[] = [
   { id: "fusionner", name: "Fusionner PDF", description: "Réunit plusieurs PDF en un seul, avec signets au besoin.", icon: FileText, color: "text-trust-blue", category: "Gestion" },
   { id: "diviser", name: "Diviser PDF", description: "Découpe un PDF par page, par plages ou toutes les N pages.", icon: Scissors, color: "text-trust-blue", category: "Gestion" },
   { id: "compresser", name: "Compresser PDF", description: "Allège un PDF, sans perte ou en convertissant en images.", icon: FileArchive, color: "text-bright-red", category: "Gestion" },
-  { id: "pdf-word", name: "PDF en Word", description: "Place le texte d'un PDF dans un .docx, sans mise en page.", icon: FileText, color: "text-trust-blue", category: "Conversion" },
+  { id: "pdf-word", name: "PDF en Word", description: "Texte du PDF dans un .docx, mise en page non conservée.", icon: FileText, color: "text-trust-blue", category: "Conversion" },
   { id: "pdf-ppt", name: "PDF en PowerPoint", description: "Crée un .pptx où chaque page devient une image.", icon: FileText, color: "text-trust-blue", category: "Conversion" },
   { id: "pdf-excel", name: "PDF en Excel", description: "Range le texte d'un PDF en cellules selon sa position.", icon: FileText, color: "text-emerald", category: "Conversion" },
   { id: "word-pdf", name: "Word en PDF", description: "Convertit le texte d'un .docx en PDF, sans images.", icon: FileText, color: "text-trust-blue", category: "Conversion" },

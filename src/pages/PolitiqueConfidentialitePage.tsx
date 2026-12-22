@@ -1,7 +1,5 @@
 import { COMPANY, HOST } from "@/lib/site";
 import { LegalLayout, type LegalSection } from "@/components/docusur/ui/LegalLayout";
-import { isPremiumEnabled } from "@/lib/premium/plans";
-import { PRIVACY_PREMIUM_UPDATED, licenceStorageItem, withPremiumPrivacy } from "./legal/confidentialite-premium";
 
 const P = "text-muted-foreground leading-relaxed text-[15px]";
 const LIST = "list-disc pl-5 text-muted-foreground text-[15px] leading-relaxed space-y-2 marker:text-primary";
@@ -58,7 +56,6 @@ const SECTIONS: LegalSection[] = [
             <strong className={STRONG}>Cache de l'application :</strong> les fichiers du site et les moteurs de
             traitement, pour le fonctionnement hors ligne.
           </li>
-          {isPremiumEnabled() && licenceStorageItem()}
         </ul>
       </>
     ),
@@ -145,15 +142,12 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-// Offre Premium ouverte : une section sur le paiement et la licence s'ajoute.
-// Drapeau absent : la page reste exactement celle ci-dessus.
-const PREMIUM = isPremiumEnabled();
-const PAGE_SECTIONS = PREMIUM ? withPremiumPrivacy(SECTIONS) : SECTIONS;
+const PAGE_SECTIONS = SECTIONS;
 
 const PolitiqueConfidentialitePage = () => (
   <LegalLayout
     title="Politique de confidentialité"
-    updated={PREMIUM ? PRIVACY_PREMIUM_UPDATED : "13 novembre 2026"}
+    updated="13 novembre 2026"
     intro={
       <p>
         Cette politique décrit comment {COMPANY.legalName}, éditeur de DocuSûr, traite vos données personnelles

@@ -8,19 +8,15 @@ import { toolConfigs } from "@/lib/pdf/tool-config";
 import { useFavorites, useRecents } from "@/hooks/use-tool-prefs";
 import { categoryStyle } from "@/lib/ux/category-style";
 import { buildSearchIndex, searchTools } from "@/lib/ux/search";
-import { isPremiumEnabled, isPremiumOnlyTool } from "@/lib/premium/plans";
-import { PremiumBadge } from "./premium/PremiumBadge";
 
 const SEARCH_INDEX = buildSearchIndex(
   tools,
   Object.fromEntries(Object.entries(toolConfigs).map(([id, config]) => [id, config.accept])),
 );
-const PREMIUM_ENABLED = isPremiumEnabled();
 const PAGES = [
   { path: "/outils", label: "Tous les outils" },
   { path: "/securite", label: "Sécurité" },
   { path: "/tarifs", label: "Tarifs" },
-  ...(PREMIUM_ENABLED ? [{ path: "/premium", label: "Espace Premium" }] : []),
   { path: "/installer", label: "Installer l'application" },
   { path: "/a-propos", label: "À propos" },
 ];
@@ -36,14 +32,7 @@ function ToolItem({ tool, prefix, onSelect }: { tool: Tool; prefix: string; onSe
         <tool.icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        {PREMIUM_ENABLED && isPremiumOnlyTool(tool.id) ? (
-          <span className="flex items-center gap-2">
-            <span className="min-w-0 truncate font-semibold">{tool.name}</span>
-            <PremiumBadge className="shrink-0" srLabel="Outil réservé à l'offre Premium" />
-          </span>
-        ) : (
-          <span className="block truncate font-semibold">{tool.name}</span>
-        )}
+        <span className="block truncate font-semibold">{tool.name}</span>
         <span className="block truncate text-xs text-muted-foreground">{tool.description}</span>
       </span>
       <span className="hidden shrink-0 text-xs text-muted-foreground sm:block">{tool.category}</span>

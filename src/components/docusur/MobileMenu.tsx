@@ -3,16 +3,12 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Clock, Search, X } from "lucide-react";
 import { AGENCY_LINKS, APPOINTMENT_LABEL, FEATURED_APPS, GROUP_LINKS, QUOTE_LABEL } from "@/lib/group";
-import { isPremiumEnabled } from "@/lib/premium/plans";
 import { POPULAR_TOOLS } from "./sections/categories";
-
-const PREMIUM_ENABLED = isPremiumEnabled();
 
 const PILLS = [
   { to: "/outils", label: "Tous les outils" },
   { to: "/automatisations", label: "Automatisations" },
   { to: "/tarifs", label: "Tarifs" },
-  ...(PREMIUM_ENABLED ? [{ to: "/premium", label: "Espace Premium" }] : []),
   { to: "/securite", label: "Sécurité" },
   { to: "/a-propos", label: "À propos" },
   { to: "/installer", label: "Installer" },

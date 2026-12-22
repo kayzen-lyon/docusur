@@ -4,19 +4,14 @@ import { FileUploadZone } from "@/components/docusur/FileUploadZone";
 import { ProcessingView } from "@/components/docusur/ProcessingView";
 import { ToolOptions } from "@/components/docusur/ToolOptions";
 import { tools } from "@/constants/tools";
-import { usePremium } from "@/hooks/use-premium";
-import { recipeRunBlock } from "@/lib/automations/limits";
 import { sensitiveFields, validateRecipe } from "@/lib/automations/recipe";
 import { runRecipe, type FileOutcome, type RunProgress } from "@/lib/automations/runner";
 import type { Recipe, RunMode, Secrets } from "@/lib/automations/types";
 import type { ProcessedFile, ProcessedResult, ToolConfig, ToolOption } from "@/lib/pdf/types";
 import { toolConfigs } from "@/lib/pdf/tool-config";
-import { isFreePlan } from "@/lib/premium/limits";
-import { AUTOMATION_LIMITS } from "@/lib/premium/plans";
 
 interface RecipeRunnerProps {
   recipe: Recipe;
-  locked: boolean;
   /** Appelé après une exécution ayant produit au moins un fichier. */
   onDone: (id: string) => void;
   onBack: () => void;
@@ -54,8 +49,7 @@ function stepNotes(outcomes: FileOutcome[], mode: RunMode): string[] {
   );
 }
 
-export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }: RecipeRunnerProps) {
-  const { enabled, premium, loading } = usePremium();
+export function RecipeRunner({ recipe, onDone, onBack, run = runRecipe }: RecipeRunnerProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [mode, setMode] = useState<RunMode>(() =>
     toolConfigs[recipe.steps[0]?.toolId ?? ""]?.multiple === true ? "together" : "separate",
@@ -97,41 +91,24 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
     return Array.from(byStep.entries());
   }, [fields, recipe]);
 
-  const planState = { enabled, premium: premium || loading };
-  // Offre gratuite : la zone annonce le plafond propre aux automatisations.
-  const freeCap = isFreePlan(planState) ? AUTOMATION_LIMITS.free.maxFilesPerRun : undefined;
   const zoneConfig: ToolConfig = useMemo(
-    () => ({
-      accept: firstConfig?.accept ?? recipe.input,
-      multiple: true,
-      available: true,
-      ...(freeCap !== undefined ? { maxFiles: freeCap } : {}),
-    }),
-    [firstConfig, recipe.input, freeCap],
+    () => ({ accept: firstConfig?.accept ?? recipe.input, multiple: true, available: true }),
+    [firstConfig, recipe.input],
   );
-
-  const block = files.length > 0 ? recipeRunBlock(recipe, files, planState, new Set(locked ? [recipe.id] : [])) : null;
-  // Une recette verrouillée est signalée même avant d'ajouter un fichier.
-  const lockBlock = locked ? recipeRunBlock(recipe, [], planState, new Set([recipe.id])) : null;
-  const shownBlock = block ?? lockBlock;
 
   const missingSecret = fields.some(({ stepIndex, option }) => {
     if (!option.required) return false;
     const value = secrets[stepIndex]?.[option.key];
     return value === undefined || String(value).trim() === "";
   });
-  const canLaunch = files.length > 0 && !shownBlock && !missingSecret && !invalid && !loading && phase === "ready";
+  const canLaunch = files.length > 0 && !missingSecret && !invalid && phase === "ready";
   const reason = invalid
     ? issues[0].message
-    : shownBlock
-      ? `${shownBlock.title}. ${shownBlock.message}`
-      : files.length === 0
-        ? "Ajoutez au moins un fichier."
-        : missingSecret
-          ? "Renseignez les informations demandées."
-          : loading
-            ? "Vérification de la licence en cours…"
-            : null;
+    : files.length === 0
+      ? "Ajoutez au moins un fichier."
+      : missingSecret
+        ? "Renseignez les informations demandées."
+        : null;
 
   const resetToReady = useCallback((keepFiles: boolean) => {
     setPhase("ready");
@@ -286,12 +263,6 @@ export function RecipeRunner({ recipe, locked, onDone, onBack, run = runRecipe }
         {invalid && (
           <p role="alert" className="mt-6 rounded-2xl border border-bright-red/40 bg-bright-red/5 px-4 py-3 text-sm text-navy">
             Cette automatisation ne peut pas être lancée : {issues.map((issue) => issue.message).join(" ")}
-          </p>
-        )}
-
-        {shownBlock && (
-          <p role="alert" className="mt-6 rounded-2xl border border-bright-red/40 bg-bright-red/5 px-4 py-3 text-sm text-navy">
-            <strong>{shownBlock.title}.</strong> {shownBlock.message}
           </p>
         )}
 

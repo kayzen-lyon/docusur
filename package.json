@@ -15,7 +15,6 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "typecheck:api": "tsc --noEmit -p tsconfig.api.json",
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "typecheck:strict": "node scripts/typecheck-strict.mjs",
     "check:prerender": "node scripts/check-prerender.mjs",

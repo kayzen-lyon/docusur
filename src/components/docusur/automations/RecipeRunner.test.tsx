@@ -6,8 +6,6 @@ import { createRecipe } from '@/lib/automations/recipe';
 import type { RunReport } from '@/lib/automations/runner';
 import type { Recipe } from '@/lib/automations/types';
 
-const premium = vi.hoisted(() => ({ state: { enabled: true, premium: false, loading: false } }));
-vi.mock('@/hooks/use-premium', () => ({ usePremium: () => premium.state }));
 
 import { RecipeRunner } from './RecipeRunner';
 
@@ -37,11 +35,11 @@ const done = (...names: string[]): RunReport['outcomes'][number] => ({
   notes: [],
 });
 
-function render(recipe: Recipe, run = vi.fn(), locked = false, onDone = vi.fn(), onBack = vi.fn()) {
+function render(recipe: Recipe, run = vi.fn(), onDone = vi.fn(), onBack = vi.fn()) {
   act(() => {
     root.render(
       <MemoryRouter>
-        <RecipeRunner recipe={recipe} locked={locked} run={run} onDone={onDone} onBack={onBack} />
+        <RecipeRunner recipe={recipe} run={run} onDone={onDone} onBack={onBack} />
       </MemoryRouter>,
     );
   });
@@ -71,7 +69,6 @@ async function launch() {
 }
 
 beforeEach(() => {
-  premium.state = { enabled: true, premium: false, loading: false };
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -131,20 +128,6 @@ describe('RecipeRunner', () => {
     await launch();
     click(button(/Recommencer|Traiter d.autres|Nouveau/));
     expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe('');
-  });
-
-  it('offre gratuite : la zone annonce le plafond de 3 fichiers de l’automatisation', async () => {
-    render(withSteps('.pdf', { toolId: 'compresser', options: {} }));
-    await addFiles(pdf('a.pdf'), pdf('b.pdf'), pdf('c.pdf'), pdf('d.pdf'));
-    expect(document.body.textContent).toContain('jusqu\'à 3 fichiers');
-    expect(document.body.textContent).not.toContain('jusqu\'à 10 fichiers');
-  });
-
-  it('une recette verrouillée ne peut pas être lancée', async () => {
-    render(withSteps('.pdf', { toolId: 'compresser', options: {} }), vi.fn(), true);
-    await addFiles(pdf('a.pdf'));
-    expect(document.body.textContent).toContain('Automatisation réservée à Premium');
-    expect(button('Lancer').disabled).toBe(true);
   });
 
   it('rapport avec un échec : fichiers réussis et message en français', async () => {
@@ -256,14 +239,6 @@ describe('RecipeRunner', () => {
     expect(button('Lancer').disabled).toBe(true);
     expect(document.body.textContent).toContain("Cet outil n'est pas utilisable dans une recette.");
     expect(run).not.toHaveBeenCalled();
-  });
-
-  it('licence en cours de chargement : « Lancer » désactivé', async () => {
-    premium.state = { enabled: true, premium: false, loading: true };
-    render(withSteps('.pdf', { toolId: 'compresser', options: {} }));
-    await addFiles(pdf('a.pdf'));
-    expect(button('Lancer').disabled).toBe(true);
-    premium.state = { enabled: true, premium: false, loading: false };
   });
 
   it('explique pourquoi « Lancer » est désactivé (aria-describedby)', async () => {

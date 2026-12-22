@@ -29,8 +29,6 @@ const { parseToolsSource } = await import('../../src/lib/seo/tools-source.ts');
 export const tools = parseToolsSource(readFileSync(join(ROOT, 'src', 'constants', 'tools.ts'), 'utf8'));
 
 export const { allRoutes, notFoundRoute, groupByCategory, STATIC_PAGES, SITE_NAME } = routes;
-// Offre Premium : le drapeau VITE_PREMIUM_ENABLED est lu ici dans process.env.
-export const { isPaidTool, privateRoutes, seoPremiumEnabled } = routes;
 export const { renderPage, renderShell, JSONLD_MARKER, FALLBACK_MARKER } = html;
 export const { structuredDataFor, toolOfferPrice } = jsonld;
 export const { SITE_URL, COMPANY, absoluteUrl } = site;

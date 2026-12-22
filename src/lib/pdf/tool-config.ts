@@ -208,7 +208,13 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'number', key: 'margin', label: 'Marge autour de l\'image (pt)', min: 0, max: 200, defaultValue: 0 },
     ]
   },
-  'pdf-word': { accept: '.pdf', multiple: false, available: true },
+  'pdf-word': {
+    accept: '.pdf',
+    multiple: false,
+    available: true,
+    limitation:
+      "La mise en page n'est pas conservée : seul le texte est repris, une ligne du PDF par paragraphe, avec un saut de page entre les pages. Colonnes, tableaux, images, polices et couleurs ne sont pas reproduits. Un PDF numérisé doit d'abord passer par l'OCR.",
+  },
   'pdf-ppt': { accept: '.pdf', multiple: false, available: true },
   'pdf-excel': { accept: '.pdf', multiple: false, available: true },
   'word-pdf': { accept: '.docx', multiple: false, available: true },

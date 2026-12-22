@@ -6,8 +6,6 @@ import { createRecipe } from '@/lib/automations/recipe';
 import { STORAGE_KEY } from '@/lib/automations/storage';
 import type { Recipe } from '@/lib/automations/types';
 
-const premium = vi.hoisted(() => ({ state: { enabled: true, premium: false, loading: false } }));
-vi.mock('@/hooks/use-premium', () => ({ usePremium: () => premium.state }));
 
 import AutomationsPage from './AutomationsPage';
 
@@ -53,7 +51,6 @@ function item(name: string): HTMLElement {
 
 beforeEach(() => {
   localStorage.clear();
-  premium.state = { enabled: true, premium: false, loading: false };
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -75,32 +72,21 @@ describe('AutomationsPage', () => {
     expect(button('Nouvelle automatisation')).toBeTruthy();
   });
 
-  it('offre gratuite, 2 recettes : la plus ancienne est réservée à Premium, Lancer désactivé, Exporter actif', () => {
+  it('plusieurs recettes : toutes peuvent être lancées et modifiées, sans plafond propre à DocuSûr', () => {
     seed([recipe('Récente', 2000), recipe('Ancienne', 1000)]);
     renderPage();
-    const old = item('Ancienne');
-    expect(text(old)).toContain('Réservé à Premium');
-    expect(button(/Lancer/, old).disabled).toBe(true);
-    expect(button(/Modifier/, old).disabled).toBe(true);
-    expect(button(/Exporter/, old).disabled).toBe(false);
-
-    const recent = item('Récente');
-    expect(text(recent)).not.toContain('Réservé à Premium');
-    expect(button(/Lancer/, recent).disabled).toBe(false);
+    for (const name of ['Ancienne', 'Récente']) {
+      const card = item(name);
+      expect(text(card)).not.toContain('Réservé');
+      expect(button(/Lancer/, card).disabled).toBe(false);
+      expect(button(/Modifier/, card).disabled).toBe(false);
+    }
   });
 
   it("stockage corrompu : affiche l'avertissement", () => {
     localStorage.setItem(STORAGE_KEY, '{pas du json');
     renderPage();
     expect(text(container.querySelector('[role="alert"]')!)).toContain('illisibles');
-  });
-
-  it("offre gratuite pleine : « Nouvelle automatisation » montre le plafond au lieu d'ouvrir l'éditeur", () => {
-    seed([recipe('Unique', 1000)]);
-    renderPage();
-    click(button('Nouvelle automatisation'));
-    expect(text(container.querySelector('[role="alert"]')!)).toContain("Plafond de l'offre gratuite");
-    expect(container.querySelector('h1')?.textContent).toBe('Automatisations');
   });
 
   it('« Copier dans mes automatisations » enregistre le modèle', () => {
@@ -184,37 +170,12 @@ describe('AutomationsPage', () => {
     expect(item("Venue d'ailleurs")).toBeTruthy();
   });
 
-  it('licence en cours de chargement : aucun plafond gratuit ne verrouille les recettes', () => {
-    premium.state = { enabled: true, premium: false, loading: true };
-    seed([recipe('Récente', 2000), recipe('Ancienne', 1000)]);
-    renderPage();
-    expect(button(/Lancer/, item('Ancienne')).disabled).toBe(false);
-  });
-
   it('recette invalide : Lancer désactivé avec la raison visible', () => {
     seed([{ ...createRecipe('Vide', '.pdf', 1000), steps: [] }]);
     renderPage();
     const launch = button(/Lancer/, item('Vide'));
     expect(launch.disabled).toBe(true);
     expect(document.getElementById(launch.getAttribute('aria-describedby') ?? '')?.textContent).toContain('Ajoutez au moins une étape.');
-  });
-
-  it('enregistrer une nouvelle recette revérifie le plafond (autre onglet)', () => {
-    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-    Element.prototype.scrollIntoView = () => {};
-    renderPage();
-    click(button('Nouvelle automatisation'));
-    click(button('Ajouter une étape'));
-    click(document.querySelector<HTMLElement>('[cmdk-item]')!);
-    seed([recipe('Venue d\'ailleurs', 1000)]);
-    act(() => {
-      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
-    });
-    click(button('Enregistrer'));
-    expect(container.querySelector('h1')?.textContent).toBe('Nouvelle automatisation');
-    expect(text(container)).toContain("Plafond de l'offre gratuite");
-    expect(localStorage.getItem(STORAGE_KEY)).not.toContain('Nouvelle automatisation');
-    vi.unstubAllGlobals();
   });
 
   describe('import', () => {

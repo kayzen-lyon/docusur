@@ -1,7 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronDown, Clock, Menu, Search, X } from "lucide-react";
-import { isPremiumEnabled } from "@/lib/premium/plans";
 import { MegaMenu, type MegaPanel } from "./MegaMenu";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -9,11 +8,6 @@ import { SessionHistory } from "./SessionHistory";
 import { ContactCardButton } from "./contact/ContactCardButton";
 import { BrandEmblem } from "./ui/BrandEmblem";
 import { ThemeToggle } from "./ThemeToggle";
-
-// Pastille « Premium » : chargée à part, et seulement si l'offre est ouverte,
-// pour que la vérification de licence ne pèse pas sur la première visite.
-const PREMIUM_ENABLED = isPremiumEnabled();
-const PremiumHeaderLink = lazy(() => import("./premium/PremiumHeaderLink"));
 
 const NAV_LINKS = [
   { to: "/automatisations", label: "Automatisations" },
@@ -255,11 +249,6 @@ export function Header() {
             <ContactCardButton />
             <LanguageSwitcher />
             <ThemeToggle />
-            {PREMIUM_ENABLED && (
-              <Suspense fallback={null}>
-                <PremiumHeaderLink />
-              </Suspense>
-            )}
             <button
               type="button"
               className={`${ICON_BUTTON} !text-foreground lg:hidden`}

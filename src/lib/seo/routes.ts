@@ -11,24 +11,9 @@
  * sans compiler). Donc : imports relatifs avec l'extension `.ts`, pas d'alias
  * `@/`, pas d'`enum`, et `import type` pour ce qui n'est qu'un type.
  */
-import { PREMIUM_ONLY_TOOLS, PRICES } from "../premium/plans.ts";
 import { absoluteUrl } from "../site.ts";
 
 export const SITE_NAME = "DocuSûr";
-
-/**
- * L'offre Premium est-elle ouverte ? Même drapeau que `isPremiumEnabled()`
- * (lib/premium/plans.ts), lu aux deux endroits où ce fichier s'exécute :
- * `import.meta.env` dans l'application (Vite), `process.env` dans les scripts
- * de build (Node). Drapeau absent : toutes les métadonnées sont inchangées.
- */
-export function seoPremiumEnabled(): boolean {
-  const fromVite: unknown = import.meta.env?.VITE_PREMIUM_ENABLED;
-  const node = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
-  return (fromVite ?? node?.env?.VITE_PREMIUM_ENABLED) === "true";
-}
-
-const PREMIUM = seoPremiumEnabled();
 
 /** Mode d'emploi et questions fréquentes d'un outil, déduits de sa configuration. */
 export interface ToolHelpContent {
@@ -60,8 +45,7 @@ export interface StaticPage {
   sources: string[];
 }
 
-/** `private` : page de l'application non indexée (espace Premium), hors sitemap. */
-export type RouteKind = "home" | "tools" | "tool" | "page" | "private" | "not-found";
+export type RouteKind = "home" | "tools" | "tool" | "page" | "not-found";
 
 export interface ResolvedRoute {
   kind: RouteKind;
@@ -83,9 +67,7 @@ export interface ResolvedRoute {
 const HOME: StaticPage = {
   path: "/",
   title: "DocuSûr : outils PDF, images et Office 100 % locaux",
-  description: PREMIUM
-    ? "75 outils pour vos PDF, images et fichiers Office, gratuits avec des plafonds : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur."
-    : "75 outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.",
+  description: "Outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.",
   heading: "DocuSûr, la boîte à outils documents qui traite tout sur votre appareil",
   changefreq: "weekly",
   priority: 1,
@@ -126,25 +108,16 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     priority: 0.6,
     sources: ["src/pages/AutomationsPage.tsx", "src/lib/automations/templates.ts"],
   },
-  PREMIUM
-    ? {
-        path: "/tarifs",
-        title: "Tarifs — gratuit avec des plafonds, ou Premium | DocuSûr",
-        description: `Offre gratuite avec des plafonds, ou Premium à ${PRICES.monthly.label} (${PRICES.yearly.label}) : plafonds levés et reconnaissance de texte. Sans compte ; vos fichiers restent sur votre appareil.`,
-        heading: "Tarifs : gratuit avec des plafonds, ou Premium",
-        changefreq: "monthly",
-        priority: 0.5,
-        sources: ["src/pages/TarifsPremiumPage.tsx", "src/lib/premium/plans.ts"],
-      }
-    : {
-        path: "/tarifs",
-        title: "Tarifs — gratuit, sans compte | DocuSûr",
-        description: "DocuSûr est gratuit et sans inscription. Aucun paiement n'est proposé sur le site.",
-        heading: "Tarifs : gratuit, sans compte",
-        changefreq: "monthly",
-        priority: 0.5,
-        sources: ["src/pages/TarifsPage.tsx"],
-      },
+  {
+    path: "/tarifs",
+    title: "Tarifs — gratuit, ou KAYZEN Perso sans limite | DocuSûr",
+    description:
+      "Gratuit : 5 traitements par jour sans compte, 20 avec un compte KAYZEN. KAYZEN Perso lève la limite. Vos fichiers restent sur votre appareil.",
+    heading: "Tarifs : gratuit au quotidien, sans limite avec KAYZEN Perso",
+    changefreq: "monthly",
+    priority: 0.5,
+    sources: ["src/pages/TarifsPage.tsx"],
+  },
   {
     path: "/a-propos",
     title: "À propos : des outils qui gardent vos fichiers | DocuSûr",
@@ -176,9 +149,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   {
     path: "/politique-de-confidentialite",
     title: "Politique de confidentialité | DocuSûr",
-    description: PREMIUM
-      ? "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; réglages, historique d'une heure et clé de licence restent sur votre appareil. Paiement Premium traité par Stripe."
-      : "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure restent sur votre appareil.",
+    description: "Ce que DocuSûr enregistre, et où : vos fichiers restent dans votre navigateur ; seuls vos réglages et un historique d'une heure restent sur votre appareil.",
     heading: "Politique de confidentialité",
     changefreq: "yearly",
     priority: 0.3,
@@ -193,56 +164,16 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     priority: 0.2,
     sources: ["src/pages/MentionsLegalesPage.tsx", "src/lib/site.ts"],
   },
-  PREMIUM
-    ? {
-        path: "/cgv",
-        title: "Conditions générales d'utilisation et de vente | DocuSûr",
-        description:
-          "Conditions d'utilisation et de vente de DocuSûr : offre gratuite, abonnement Premium, prix, résiliation, droit de rétractation, fonctionnement local.",
-        heading: "Conditions générales d'utilisation et de vente",
-        changefreq: "yearly",
-        priority: 0.2,
-        sources: ["src/pages/CgvPage.tsx", "src/pages/legal/cgv-vente.tsx"],
-      }
-    : {
-        path: "/cgv",
-        title: "Conditions générales d'utilisation | DocuSûr",
-        description: "Conditions d'utilisation du service DocuSûr : accès gratuit, fonctionnement local, limites des outils.",
-        heading: "Conditions générales d'utilisation",
-        changefreq: "yearly",
-        priority: 0.2,
-        sources: ["src/pages/CgvPage.tsx"],
-      },
+  {
+    path: "/cgv",
+    title: "Conditions générales d'utilisation | DocuSûr",
+    description: "Conditions d'utilisation de DocuSûr : accès gratuit avec quota quotidien, KAYZEN Perso, fonctionnement local, limites des outils.",
+    heading: "Conditions générales d'utilisation",
+    changefreq: "yearly",
+    priority: 0.2,
+    sources: ["src/pages/CgvPage.tsx"],
+  },
 ];
-
-/** Pages de l'espace Premium : servies, jamais indexées, absentes du sitemap. */
-export interface PrivatePage {
-  path: string;
-  title: string;
-  description: string;
-  heading: string;
-}
-
-export const PREMIUM_PATH = "/premium";
-export const PREMIUM_ACTIVATION_PATH = "/premium/activation";
-
-/** Vide quand l'offre est désactivée : ces adresses sont alors des pages introuvables. */
-export const PRIVATE_PAGES: readonly PrivatePage[] = PREMIUM
-  ? [
-      {
-        path: PREMIUM_PATH,
-        title: "Espace Premium | DocuSûr",
-        description: "État de votre licence Premium sur cet appareil, activation par clé de licence et gestion de l'abonnement.",
-        heading: "Espace Premium",
-      },
-      {
-        path: PREMIUM_ACTIVATION_PATH,
-        title: "Activation de Premium | DocuSûr",
-        description: "Activation de votre licence Premium après le paiement.",
-        heading: "Activation de Premium",
-      },
-    ]
-  : [];
 
 export const DEFAULT_META = { title: HOME.title, description: HOME.description };
 
@@ -266,21 +197,13 @@ export function toolPath(id: string): string {
   return `${TOOLS_PATH}/${id}`;
 }
 
-/** Vrai si l'outil est réservé à Premium ET que l'offre est ouverte. */
-export function isPaidTool(tool: Pick<SeoTool, "id">): boolean {
-  return PREMIUM && PREMIUM_ONLY_TOOLS.includes(tool.id);
-}
-
 /** Phrase sur le prix d'un outil, dans le contenu statique de sa page. */
-export function toolPricingSentence(tool: Pick<SeoTool, "id">): string {
-  if (!PREMIUM) return "Gratuit, sans compte.";
-  return isPaidTool(tool) ? "Outil réservé à l'offre Premium, sans compte." : "Gratuit avec des plafonds, sans compte.";
+export function toolPricingSentence(_tool: Pick<SeoTool, "id">): string {
+  return "Gratuit, sans compte, dans la limite du quota quotidien.";
 }
 
-function toolDescriptionSuffix(tool: SeoTool): string {
-  const local = "Traitement dans votre navigateur, sans téléversement";
-  if (!PREMIUM) return `${local}, gratuit.`;
-  return isPaidTool(tool) ? `${local}. Réservé à l'offre Premium.` : `${local}. Gratuit avec des plafonds.`;
+function toolDescriptionSuffix(): string {
+  return "Traitement dans votre navigateur, sans téléversement, gratuit.";
 }
 
 /** Premier titre qui tient en 60 caractères (au-delà, les moteurs le tronquent). */
@@ -291,10 +214,10 @@ function fitTitle(candidates: string[]): string {
 /** Titre et description d'une page d'outil. */
 export function toolMeta(tool: SeoTool): { title: string; description: string } {
   // Les mots des recherches réelles : « gratuit » (s'il est vrai) et « sans téléversement ».
-  const qualifier = isPaidTool(tool) ? "sans téléversement" : "gratuit, sans téléversement";
+  const qualifier = "gratuit, sans téléversement";
   return {
     title: fitTitle([`${tool.name} — ${qualifier} | ${SITE_NAME}`, `${tool.name} — sans téléversement | ${SITE_NAME}`, `${tool.name} | ${SITE_NAME}`]),
-    description: `${tool.name} : ${tool.description} ${toolDescriptionSuffix(tool)}`,
+    description: `${tool.name} : ${tool.description} ${toolDescriptionSuffix()}`,
   };
 }
 
@@ -331,27 +254,6 @@ function fromTool(tool: SeoTool): ResolvedRoute {
   };
 }
 
-function fromPrivatePage(page: PrivatePage): ResolvedRoute {
-  return {
-    kind: "private",
-    path: page.path,
-    url: absoluteUrl(page.path),
-    title: page.title,
-    description: page.description,
-    heading: page.heading,
-    robots: NOINDEX,
-    indexable: false,
-    changefreq: "yearly",
-    priority: 0,
-    sources: [],
-  };
-}
-
-/** Pages servies mais non indexées (espace Premium) ; vide si l'offre est désactivée. */
-export function privateRoutes(): ResolvedRoute[] {
-  return PRIVATE_PAGES.map(fromPrivatePage);
-}
-
 /** Route « introuvable » : jamais indexée, absente du sitemap. */
 export function notFoundRoute(pathname = "/404"): ResolvedRoute {
   const path = normalizePath(pathname);
@@ -376,8 +278,6 @@ export function resolveRoute(pathname: string, tools: readonly SeoTool[]): Resol
   const path = normalizePath(pathname);
   const page = STATIC_PAGES.find((candidate) => candidate.path === path);
   if (page) return fromStaticPage(page);
-  const privatePage = PRIVATE_PAGES.find((candidate) => candidate.path === path);
-  if (privatePage) return fromPrivatePage(privatePage);
 
   const prefix = `${TOOLS_PATH}/`;
   if (path.startsWith(prefix)) {

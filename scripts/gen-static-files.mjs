@@ -8,21 +8,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  COMPANY, PUBLIC, SITE_NAME, STATIC_PAGES, SITE_URL, absoluteUrl, groupByCategory, isPaidTool, seoPremiumEnabled, tools,
+  COMPANY, PUBLIC, SITE_NAME, STATIC_PAGES, SITE_URL, absoluteUrl, groupByCategory, tools,
 } from './lib/seo-data.mjs';
 
 const groups = groupByCategory(tools);
 
-// Offre Premium ouverte (VITE_PREMIUM_ENABLED=true) : le résumé ne doit plus
-// dire « gratuite » sans nuance ni « aucun paiement ». Drapeau absent : texte inchangé.
-const premium = seoPremiumEnabled();
-const freeTools = tools.filter((tool) => !isPaidTool(tool)).length;
-const summary = premium
-  ? `${SITE_NAME} est une boîte à outils pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte ${tools.length} outils, dont ${freeTools} utilisables gratuitement avec des plafonds ; une offre Premium payante lève ces plafonds et ouvre la reconnaissance de texte. Site en français.`
-  : `${SITE_NAME} est une boîte à outils gratuite pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte ${tools.length} outils. Site en français.`;
-const accountLine = premium
-  ? "- Aucun compte n'est demandé. L'offre Premium se règle chez Stripe et s'active par une clé de licence ; les fichiers restent traités dans le navigateur, y compris avec Premium."
-  : "- Aucun compte n'est demandé et aucun paiement n'est proposé.";
+const summary = `${SITE_NAME} est une boîte à outils pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte ${tools.length} outils, gratuits dans la limite d'un quota quotidien. Site en français.`;
+const accountLine =
+  "- Aucun compte n'est demandé : 5 traitements par jour sans compte, 20 avec un compte KAYZEN gratuit. L'offre KAYZEN Perso, commune à DocuSûr, Studio AI et KleanPix, lève cette limite ; elle est gérée par compte.kayzen-lyon.com. Les fichiers restent traités dans le navigateur dans tous les cas.";
 
 const llms = `# ${SITE_NAME}
 
@@ -32,8 +25,8 @@ const llms = `# ${SITE_NAME}
 
 - Les fichiers sont traités dans l'onglet du navigateur (JavaScript et WebAssembly). Ils ne sont pas téléversés : le serveur ne sert que les fichiers du site.
 ${accountLine}
-- Aucune ressource n'est chargée depuis un autre domaine : polices, moteurs WebAssembly et données de reconnaissance de texte sont servis par le site.
-- Le navigateur conserve uniquement le thème, le cache de l'application${premium ? ', la clé de licence Premium des abonnés' : ''} et un historique des noms de fichiers traités, effacé au bout d'une heure.
+- Polices, moteurs WebAssembly et données de reconnaissance de texte sont servis par le site. Seul le module du compte KAYZEN (quotas et offre KAYZEN Perso) est chargé depuis compte.kayzen-lyon.com ; il ne reçoit jamais les fichiers.
+- Le navigateur conserve uniquement le thème, le cache de l'application et un historique des noms de fichiers traités, effacé au bout d'une heure.
 - L'application est installable (PWA). Les pages restent consultables hors connexion ; les moteurs les plus lourds (reconnaissance de texte, par exemple) le sont après une première utilisation en ligne.
 
 ## Éditeur

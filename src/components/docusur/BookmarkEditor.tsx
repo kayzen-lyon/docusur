@@ -3,9 +3,6 @@ import { ArrowDown, ArrowUp, ClipboardPaste, Download, FileDown, IndentDecrease,
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import { checkFileSizes } from "@/lib/pdf/shared";
 import { bookmarksToText, normalizeBookmarks, parseBookmarkText, readBookmarks, writeBookmarks, type Bookmark } from "@/lib/pdf/bookmarks";
-import { usePremium } from "@/hooks/use-premium";
-import { planBlockFor, type PlanBlock } from "@/lib/premium/limits";
-import { UpgradeNotice } from "./premium/UpgradeNotice";
 
 interface BookmarkEditorProps {
   /** Appelé quand un PDF a été produit (suivi des outils récemment utilisés). */
@@ -33,30 +30,21 @@ export function BookmarkEditor({ onUsed }: BookmarkEditorProps) {
   const [announcement, setAnnouncement] = useState("");
   const [result, setResult] = useState<{ blob: Blob; count: number } | null>(null);
   const [dropping, setDropping] = useState(false);
-  const [planBlock, setPlanBlock] = useState<PlanBlock | null>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
   const nextKey = useRef(0);
   const idPrefix = useId();
-  const premiumState = usePremium();
-  const planState = useMemo(
-    () => ({ enabled: premiumState.enabled, premium: premiumState.premium || premiumState.loading }),
-    [premiumState.enabled, premiumState.premium, premiumState.loading],
-  );
 
   const withKeys = (list: Bookmark[]): Row[] => list.map((b) => ({ ...b, key: nextKey.current++ }));
 
   const loadPdf = async (candidate: File | undefined) => {
     if (!candidate) return;
     setError("");
-    setPlanBlock(null);
     if (!/\.pdf$/i.test(candidate.name) && candidate.type !== "application/pdf") {
       setError(`« ${candidate.name} » n'est pas un PDF.`);
       return;
     }
     const sizeError = checkFileSizes([candidate]);
     if (sizeError) { setError(sizeError); return; }
-    const block = planBlockFor("signets", [candidate], planState);
-    if (block) { setPlanBlock(block); return; }
     setLoading(true);
     try {
       const data = new Uint8Array(await candidate.arrayBuffer());
@@ -127,9 +115,7 @@ export function BookmarkEditor({ onUsed }: BookmarkEditorProps) {
     }
   };
 
-  const errorBox = planBlock ? (
-    <UpgradeNotice block={planBlock} emphasized />
-  ) : error && (
+  const errorBox = error && (
     <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>
   );
 

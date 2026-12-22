@@ -5,9 +5,7 @@ import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
 import { RecipeEditor } from "@/components/docusur/automations/RecipeEditor";
 import { RecipeRunner } from "@/components/docusur/automations/RecipeRunner";
 import { RecipeList, StepPills } from "@/components/docusur/automations/RecipeList";
-import { usePremium } from "@/hooks/use-premium";
 import { READ_ONLY_MESSAGE, useRecipes } from "@/hooks/use-recipes";
-import { canCreateRecipe, lockedRecipeIds } from "@/lib/automations/limits";
 import { createRecipe } from "@/lib/automations/recipe";
 import { exportRecipe } from "@/lib/automations/storage";
 import { TEMPLATES, type RecipeTemplate } from "@/lib/automations/templates";
@@ -23,9 +21,6 @@ function fromTemplate(template: RecipeTemplate): Recipe {
 }
 
 export default function AutomationsPage() {
-  const { enabled, premium: licensed, loading } = usePremium();
-  // Pendant le chargement de la licence, on n'applique pas les plafonds gratuits.
-  const premium = { enabled, premium: licensed || loading };
   const { recipes, warning, readOnly, save, remove, markUsed, importText, reset } = useRecipes();
   const [resetOpen, setResetOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
@@ -33,14 +28,8 @@ export default function AutomationsPage() {
   const [editError, setEditError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const locked = lockedRecipeIds(recipes, premium);
-  const block = canCreateRecipe(recipes, premium);
-
-  const showBlock = () => block && setNotice({ tone: "error", text: `${block.title}. ${block.message}` });
-
   const create = () => {
     if (readOnly) return setNotice({ tone: "error", text: READ_ONLY_MESSAGE });
-    if (block) return showBlock();
     openEditor(createRecipe("Nouvelle automatisation", ".pdf"));
   };
 
@@ -51,10 +40,6 @@ export default function AutomationsPage() {
   };
 
   const saveEdited = (recipe: Recipe) => {
-    // Un autre onglet a pu enregistrer une recette depuis l'ouverture de l'éditeur.
-    if (!recipes.some((r) => r.id === recipe.id) && block) {
-      return setEditError(`${block.title}. ${block.message}`);
-    }
     const error = save(recipe);
     if (error) return setEditError(error);
     setNotice({ tone: "info", text: `« ${recipe.name} » a été enregistrée.` });
@@ -62,14 +47,12 @@ export default function AutomationsPage() {
   };
 
   const duplicate = (recipe: Recipe) => {
-    if (block) return showBlock();
     const now = Date.now();
     const error = save({ ...recipe, id: crypto.randomUUID(), name: `${recipe.name} (copie)`, createdAt: now, lastUsedAt: now });
     setNotice(error ? { tone: "error", text: error } : { tone: "info", text: `« ${recipe.name} » a été dupliquée.` });
   };
 
   const copyTemplate = (template: RecipeTemplate) => {
-    if (block) return showBlock();
     const error = save(fromTemplate(template));
     setNotice(error ? { tone: "error", text: error } : { tone: "info", text: `« ${template.name} » a été ajoutée à vos automatisations.` });
   };
@@ -111,7 +94,6 @@ export default function AutomationsPage() {
       <RecipeRunner
         key={running.id}
         recipe={running}
-        locked={locked.has(running.id)}
         // Un modèle lancé via « Utiliser » n'est pas enregistré : rien à marquer.
         onDone={(id) => recipes.some((r) => r.id === id) && markUsed(id)}
         onBack={() => setView({ kind: "list" })}
@@ -212,7 +194,6 @@ export default function AutomationsPage() {
         ) : (
           <RecipeList
             recipes={recipes}
-            locked={locked}
             onRun={(recipe) => setView({ kind: "run", recipe })}
             onEdit={openEditor}
             onDuplicate={duplicate}

@@ -2,7 +2,7 @@
 // nombre, et recherche des outils capables de reprendre un résultat.
 
 import type { ToolConfig } from '@/lib/pdf/types';
-import { TECHNICAL_LIMITS } from '@/lib/premium/plans';
+import { TECHNICAL_LIMITS } from '@/lib/limits';
 
 export const DEFAULT_MAX_FILES = 50;
 
@@ -32,8 +32,7 @@ export function formatAcceptList(accept: string): string {
 
 /**
  * Nombre de fichiers que l'outil accepte, borné par la limite technique
- * commune. Le plafond de l'offre gratuite, plus bas, n'est pas appliqué à
- * l'ajout mais au lancement (lib/premium/limits.ts), avec une explication.
+ * commune.
  */
 export function maxFilesOf(config: IntakeConfig): number {
   if (!config.multiple) return 1;

@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
 import { COMPANY } from "@/lib/site";
 import { LegalLayout, type LegalSection } from "@/components/docusur/ui/LegalLayout";
-import { isPremiumEnabled } from "@/lib/premium/plans";
-import { SALE_TITLE, SALE_UPDATED, withSaleSections } from "./legal/cgv-vente";
 
 const P = "text-muted-foreground leading-relaxed text-[15px]";
 
@@ -102,14 +100,8 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-// Offre Premium ouverte : les articles de vente s'ajoutent et la page devient
-// « conditions générales d'utilisation et de vente ». Drapeau absent : la page
-// reste exactement celle ci-dessus.
-const CgvPage = () =>
-  isPremiumEnabled() ? (
-    <LegalLayout title={SALE_TITLE} updated={SALE_UPDATED} sections={withSaleSections(SECTIONS)} />
-  ) : (
-    <LegalLayout title="Conditions générales d'utilisation" updated="13 novembre 2026" sections={SECTIONS} />
-  );
+const CgvPage = () => (
+  <LegalLayout title="Conditions générales d'utilisation" updated="13 novembre 2026" sections={SECTIONS} />
+);
 
 export default CgvPage;

@@ -6,7 +6,7 @@
 import { checkFileSizes } from '@/lib/pdf/shared';
 import { formatFileSize } from '@/lib/pdf/download';
 import type { ToolConfig, ToolOption } from '@/lib/pdf/types';
-import { TECHNICAL_LIMITS, type PlanLimits } from '@/lib/premium/plans';
+import { TECHNICAL_LIMITS, type PlanLimits } from '@/lib/limits';
 import { formatAcceptList, maxFilesOf } from './file-intake';
 import { isOptionVisible, isPersistableOption, type OptionValues } from './option-persistence';
 
@@ -52,8 +52,7 @@ export function getDisabledReason(
 
 /**
  * « 1 fichier », « de 2 à 20 fichiers », « jusqu'à 50 fichiers ».
- * `planMax` : plafond de l'offre en cours (10 fichiers en gratuit), qui
- * s'ajoute à celui de l'outil.
+ * `planMax` : plafond technique, qui s'ajoute à celui de l'outil.
  */
 export function describeFileCount(config: ToolConfig, planMax: number = TECHNICAL_LIMITS.maxFilesPerTask): string {
   if (!config.multiple) return '1 fichier';
@@ -63,19 +62,17 @@ export function describeFileCount(config: ToolConfig, planMax: number = TECHNICA
   return min > 1 ? `de ${min} à ${max} fichiers` : `jusqu'à ${max} fichiers`;
 }
 
-/** Plafonds de taille de l'offre en cours ; par défaut, les limites techniques. */
+/** Plafonds de taille ; par défaut, les limites techniques. */
 export function limitsSentence(limits: PlanLimits = TECHNICAL_LIMITS): string {
   return `${formatFileSize(limits.maxFileBytes)} par fichier et ${formatFileSize(limits.maxTotalBytes)} au total`;
 }
 
-/** Offre en cours pour les textes d'aide. Absent : offre désactivée, limites techniques seules. */
+/** Plafonds utilisés par les textes d'aide : les limites techniques. */
 export interface HelpPlan {
   limits: PlanLimits;
-  /** Vrai quand ce sont les plafonds de l'offre gratuite qui s'appliquent. */
-  free: boolean;
 }
 
-const TECHNICAL_PLAN: HelpPlan = { limits: TECHNICAL_LIMITS, free: false };
+const TECHNICAL_PLAN: HelpPlan = { limits: TECHNICAL_LIMITS };
 
 /** Étapes d'utilisation, dans l'ordre. */
 export function buildHowItWorks(config: ToolConfig, plan: HelpPlan = TECHNICAL_PLAN): string[] {
@@ -103,18 +100,14 @@ export interface FaqEntry {
 }
 
 function sizeAnswer(plan: HelpPlan): string {
-  if (!plan.free) return `${limitsSentence(plan.limits)}. Au-delà, le navigateur manque de mémoire.`;
-  return `Avec l'offre gratuite : ${limitsSentence(plan.limits)}. Avec Premium : ${limitsSentence(TECHNICAL_LIMITS)} ; au-delà, le navigateur manque de mémoire.`;
+  return `${limitsSentence(plan.limits)}. Au-delà, le navigateur manque de mémoire.`;
 }
-
-export const PREMIUM_TOOL_FAQ: FaqEntry = {
-  question: 'Cet outil est-il gratuit ?',
-  answer:
-    "Non : il fait partie de l'offre Premium. Tous les autres outils restent utilisables gratuitement, dans la limite des plafonds de l'offre gratuite. Dans les deux cas, le traitement a lieu dans votre navigateur.",
-};
 
 export function buildFaq(config: ToolConfig, plan: HelpPlan = TECHNICAL_PLAN): FaqEntry[] {
   const faq: FaqEntry[] = [];
+  if (config.limitation) {
+    faq.push({ question: 'Que ne fait pas cet outil ?', answer: config.limitation });
+  }
   if (!config.noInput) {
     const formats = formatAcceptList(config.accept);
     faq.push({

@@ -71,7 +71,7 @@ export const heicToJpg: ProcessorFn = async (files, onProgress, options) => {
     blobs = await heicToJpegBlobs(files[0], quality);
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('Le module de conversion')) throw err;
-    throw new Error(`« ${files[0].name} » n'a pas pu être décodé : ce n'est pas une photo HEIC/HEIF lisible, ou sa variante n'est pas prise en charge.`);
+    throw new Error(`« ${files[0].name} » n'a pas pu être décodé : ce n'est pas une photo HEIC/HEIF lisible, ou sa variante n'est pas prise en charge.`, { cause: err });
   }
   onProgress(100, 'Terminé !');
   // Une séquence HEIC (rafale, Live Photo) contient plusieurs images : toutes sont rendues.

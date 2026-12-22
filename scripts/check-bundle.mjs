@@ -18,6 +18,15 @@
 // 13 décembre 2026 (2) : la palette de commandes (Ctrl+K), qui embarquait la
 // configuration complète des outils, est chargée à sa première ouverture :
 // entrée ramenée de 62,0 à 47,8 ko, JavaScript initial de 180,4 à 166,2 ko.
+// 22 décembre 2026 : CSS relevé de 15 à 17 ko. La feuille mesurait 16,8 ko : depuis
+// la mesure du 14 novembre (12,3 ko) sont arrivés l'accueil « immersif » repris de
+// kayzen-lyon.com, l'alignement sur la charte KAYZEN (thème sombre, en-tête, pied
+// de page), le module du compte KAYZEN et les pages Automatisations et Métiers.
+// Les styles de la scène « Familles » de l'accueil, chargée à la demande, sont
+// sortis de la feuille commune (family-stage.css, -0,6 ko) : 16,2 ko. Le reste est
+// fait des utilitaires Tailwind partagés par toutes les pages ; aller sous 15 ko
+// demanderait de retirer des éléments de la charte. Essayé sans gain : minification
+// lightningcss (-0,1 ko). Marge laissée volontairement faible (≈ 5 %).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -29,7 +38,7 @@ const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const BUDGETS_KB = {
   entry: Number(process.env.BUDGET_ENTRY_KB ?? 62),
   initialJs: Number(process.env.BUDGET_INITIAL_JS_KB ?? 195),
-  css: Number(process.env.BUDGET_CSS_KB ?? 15),
+  css: Number(process.env.BUDGET_CSS_KB ?? 17),
 };
 
 const shellPath = join(DIST, 'app-shell.html');

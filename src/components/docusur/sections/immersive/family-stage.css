@@ -1,0 +1,53 @@
+/* Scène « Familles d'outils » de l'accueil (préfixe « ap- », voir immersive.css).
+   Séparée de immersive.css : elle n'est importée que par FamilyStage, chargé à la
+   demande, et n'alourdit donc pas la feuille de style de chaque page. */
+.ap-apps{
+  --ap-bg:hsl(var(--background)); --ap-muted:hsl(var(--muted-foreground)); --ap-line:hsl(var(--border));
+  --ap-card:hsl(var(--card)); --ap-sunken:hsl(var(--surface-sunken)); --ap-brick:hsl(var(--primary));
+  --ap-deep:hsl(var(--navy-deep)); --ap-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.ap-wrap{width:min(80rem,100% - 2rem);margin-inline:auto}
+@media (min-width:768px){.ap-wrap{width:min(80rem,100% - 3rem)}}
+.ap-link{justify-self:start;display:inline-flex;align-items:center;min-height:2.75rem;font-family:Outfit,system-ui,sans-serif;font-size:.875rem;font-weight:700;color:var(--ap-brick);text-decoration:underline;text-underline-offset:4px}
+.ap-browser{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:var(--ap-sunken);border-bottom:1px solid var(--ap-line)}
+.ap-browser i{width:9px;height:9px;border-radius:50%;background:var(--ap-line)}
+.ap-browser span{margin-left:10px;font:500 .7rem var(--ap-mono);color:var(--ap-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-kind{display:flex;align-items:center;gap:.5rem;font-family:Outfit,system-ui,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ap-muted);margin:0}
+.ap-apps{background:var(--ap-sunken);border-block:1px solid var(--ap-line);padding-block:var(--section-y)}
+.ap-apps-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(2rem,4vw,4.5rem);align-items:start;margin-top:3rem}
+.ap-stage{position:sticky;top:calc(var(--topbanner-h) + var(--header-h) + 1.5rem);display:grid;gap:.9rem}
+.ap-stage-frame{border:1px solid var(--ap-line);border-radius:1.25rem;overflow:hidden;background:var(--ap-card)}
+.ap-stage-media{aspect-ratio:16/9;background:var(--ap-card)}
+.ap-stage-media img{display:block;width:100%;height:100%;animation:ap-in .45s ease both}
+@keyframes ap-in{from{opacity:0;transform:scale(1.015)}}
+.ap-stage-foot{margin:0;font:500 .8rem var(--ap-mono);color:var(--ap-muted)}
+.ap-stage-foot b{color:var(--ap-brick);font-size:1rem}
+.ap-apps-list{list-style:none;margin:0;padding:4vh 0 14vh;display:grid;gap:0}
+.ap-app{padding:2rem 0 2rem 1.5rem;border-left:3px solid var(--ap-line);display:grid;gap:.7rem;transition:border-color .35s ease}
+.ap-app.on{border-left-color:var(--ap-brick)}
+.ap-app h3{font-size:clamp(1.9rem,3.3vw,3rem);letter-spacing:-.04em;line-height:1;margin:0}
+.ap-app-desc{color:var(--ap-muted);margin:0;max-width:44ch}
+.ap-app-tools{list-style:none;margin:0 -.5rem;padding:0}
+.ap-app-thumb{display:none}
+.ap-all{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;overflow:hidden;border-radius:1rem;padding:1.75rem;margin-top:1rem}
+
+/* ── Sous 1024 px : même bascule que la grille du site (lg) ── */
+@media (max-width:1023.98px){
+  .ap-apps-grid{grid-template-columns:1fr;margin-top:2.5rem}
+  .ap-stage{display:none}
+  .ap-apps-list{padding:0;gap:1rem}
+  .ap-app{opacity:1;border:1px solid var(--ap-line);border-radius:1.25rem;background:var(--ap-card);padding:0 0 1.25rem;overflow:hidden}
+  .ap-app.on{border-left-color:var(--ap-line)}
+  .ap-app>*:not(.ap-app-thumb){margin-inline:1.25rem}
+  .ap-app>.ap-app-tools{margin-inline:.75rem}
+  .ap-app-thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;border-bottom:1px solid var(--ap-line)}
+  .ap-all{align-items:flex-end}
+}
+@media (prefers-reduced-motion:reduce){
+  .ap-stage-media img{animation:none}
+  .ap-app{transition:none}
+}
+@media print{
+  .ap-stage{display:none}
+  .ap-app{opacity:1}
+}

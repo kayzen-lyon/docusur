@@ -9,7 +9,7 @@ import { tools } from "@/constants/tools";
 import { SITE_URL } from "@/lib/site";
 import { SectionHeading } from "@/components/docusur/ui/SectionHeading";
 import { TOOL_CATEGORIES } from "@/components/docusur/sections/categories";
-import "./immersive.css";
+import "./family-stage.css";
 
 /* Catalogue filtré par famille, dans l'ordre des familles de constants/tools.ts
    (captures prises sur le site en ligne par `node scripts/capture-site.mjs`). */

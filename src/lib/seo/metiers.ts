@@ -148,7 +148,7 @@ export const METIERS: readonly Metier[] = [
       "Caviarder un compte rendu, masquer un numéro de sécurité sociale, protéger un PDF par mot de passe : dans votre navigateur, rien n'est envoyé.",
     heading: "Outils PDF pour les professionnels de santé",
     intro:
-      "Un compte rendu, une ordonnance ou un courrier de liaison ne devraient pas transiter par un service en ligne pour être modifiés. Avec DocuSûr, rien n'est envoyé : " + LOCAL.charAt(0).toLowerCase() + LOCAL.slice(1),
+      "Un compte rendu, une ordonnance ou un courrier de liaison ne devraient pas transiter par un service en ligne pour être modifiés. Avec DocuSûr, rien n'est envoyé. " + LOCAL,
     sections: [
       {
         title: "Caviarder avant de partager",

@@ -38,6 +38,21 @@ function readJsonLd(file, html) {
   }
 }
 
+/** Texte du premier H1 de la page, balises retirées et entités décodées. */
+function h1Text(html) {
+  const match = html.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/);
+  if (!match) return null;
+  return match[1]
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 const routes = allRoutes(tools);
 const seenTitles = new Map();
 
@@ -54,7 +69,9 @@ for (const route of routes) {
   for (const tag of ['<title>', 'rel="canonical"', 'name="description"', 'name="robots"', 'property="og:title"', 'application/ld+json']) {
     if (count(html, tag) !== 1) fail(`${file} : « ${tag} » présent ${count(html, tag)} fois au lieu d'une`);
   }
-  if (!html.includes(FALLBACK_MARKER) || !html.includes(`<h1>${escapeHtml(route.heading)}</h1>`)) {
+  // Le titre H1 peut porter des classes (pages légales rendues par la vraie page,
+  // dont React échappe l'apostrophe en &#x27;) : on compare son texte, pas son balisage.
+  if (!html.includes(FALLBACK_MARKER) || h1Text(html) !== route.heading) {
     fail(`${file} : contenu statique (h1) absent de #root`);
   }
   if (count(html, '<main') !== 1 || !html.includes('<a href="#contenu"') || !html.includes('<main id="contenu"')) {

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import CgvPage from "@/pages/CgvPage";
 import LicencesPage from "@/pages/LicencesPage";
 import MentionsLegalesPage from "@/pages/MentionsLegalesPage";

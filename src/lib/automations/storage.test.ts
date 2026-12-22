@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createRecipe } from './recipe';
-import { STORAGE_KEY, exportRecipe, loadRecipes, parseRecipeFile, saveRecipes } from './storage';
+import {
+  STORAGE_KEY, describeMerge, exportAllRecipes, exportRecipe, loadRecipes, mergeRecipes, parseRecipeFile, parseRecipesFile, saveRecipes,
+} from './storage';
 import type { Recipe } from './types';
 
 function recipeOf(name: string, steps: Recipe['steps']): Recipe {
@@ -125,5 +127,63 @@ describe('parseRecipeFile', () => {
     expect(a.options).toEqual({});
     expect(b.options).toEqual({ text: 'DRAFT', repeat: 'mosaique' });
     expect(c.options).toEqual({ opacity: 40 });
+  });
+});
+
+describe('sauvegarde complète (autre appareil)', () => {
+  const a = { ...recipeOf('Compresser', [{ toolId: 'compresser', options: { level: 'moyen' } }]), id: 'a', createdAt: 100, lastUsedAt: 500 };
+  const b = { ...recipeOf('Protéger', [{ toolId: 'proteger', options: { password: 'secret' } }]), id: 'b', createdAt: 200, lastUsedAt: 300 };
+
+  it('exporte toutes les recettes avec leur historique, sans mot de passe, dans un fichier daté', async () => {
+    const { blob, filename } = exportAllRecipes([a, b], new Date(2026, 11, 22));
+    expect(filename).toBe('docusur-automatisations-2026-12-22.json');
+    const text = await blob.text();
+    expect(text).not.toContain('secret');
+    const parsed = parseRecipesFile(text);
+    expect('recipes' in parsed && parsed.recipes.map((r) => [r.id, r.name, r.createdAt, r.lastUsedAt])).toEqual([
+      ['a', 'Compresser', 100, 500],
+      ['b', 'Protéger', 200, 300],
+    ]);
+  });
+
+  it('aller-retour : un autre appareil vide retrouve tout', async () => {
+    const text = await exportAllRecipes([a, b]).blob.text();
+    const parsed = parseRecipesFile(text);
+    if ('error' in parsed) throw new Error(parsed.error);
+    const { recipes, report } = mergeRecipes([], parsed.recipes);
+    expect(recipes.map((r) => r.name)).toEqual(['Compresser', 'Protéger']);
+    expect(report).toEqual({ added: 2, unchanged: 0, copies: 0 });
+    saveRecipes(recipes);
+    expect(loadRecipes().recipes).toHaveLength(2);
+  });
+
+  it('ne duplique pas une recette identique et garde la dernière utilisation la plus récente', () => {
+    const { recipes, report } = mergeRecipes([a], [{ ...a, lastUsedAt: 900 }]);
+    expect(recipes).toHaveLength(1);
+    expect(recipes[0]!.lastUsedAt).toBe(900);
+    expect(report).toEqual({ added: 0, unchanged: 1, copies: 0 });
+  });
+
+  it("n'écrase jamais : même identifiant mais contenu modifié → ajoutée en copie", () => {
+    const modified = { ...a, name: 'Compresser fort', steps: [{ toolId: 'compresser', options: { level: 'extreme' } }] };
+    const { recipes, report } = mergeRecipes([a], [modified]);
+    expect(recipes.map((r) => r.name)).toEqual(['Compresser', 'Compresser fort (importée)']);
+    expect(recipes[1]!.id).not.toBe('a');
+    expect(report).toEqual({ added: 0, unchanged: 0, copies: 1 });
+  });
+
+  it('accepte aussi le fichier d’une seule recette exportée', async () => {
+    const parsed = parseRecipesFile(await exportRecipe(a).blob.text());
+    expect('recipes' in parsed && parsed.recipes).toHaveLength(1);
+  });
+
+  it('refuse en bloc un fichier qui contient un outil inconnu', () => {
+    const doc = JSON.stringify({ version: 1, recipes: [a, { ...b, steps: [{ toolId: 'inexistant', options: {} }] }] });
+    expect(parseRecipesFile(doc)).toEqual({ error: "Ce fichier utilise un outil inconnu : « inexistant ». Rien n'a été importé." });
+  });
+
+  it('compte rendu en français', () => {
+    expect(describeMerge({ added: 2, unchanged: 1, copies: 0 })).toBe('2 automatisations importées, 1 déjà présente.');
+    expect(describeMerge({ added: 0, unchanged: 0, copies: 0 })).toBe('Rien à importer.');
   });
 });

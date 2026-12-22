@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STORAGE_KEY, loadRecipes, parseRecipeFile, saveRecipes } from '@/lib/automations/storage';
+import { STORAGE_KEY, describeMerge, loadRecipes, mergeRecipes, parseRecipesFile, saveRecipes } from '@/lib/automations/storage';
 import type { Recipe } from '@/lib/automations/types';
 
 export const READ_ONLY_MESSAGE =
@@ -17,8 +17,11 @@ export interface UseRecipes {
   save(recipe: Recipe): string | null;
   remove(id: string): string | null;
   markUsed(id: string): string | null;
-  /** Importe le texte d'un fichier. */
-  importText(text: string): string | null;
+  /**
+   * Importe le texte d'un fichier : une recette exportée seule, ou la
+   * sauvegarde de toutes les recettes d'un autre appareil. Rien n'est écrasé.
+   */
+  importText(text: string): { error: string } | { message: string };
   /** Efface les données illisibles et lève la lecture seule. */
   reset(): void;
 }
@@ -89,10 +92,12 @@ export function useRecipes(): UseRecipes {
   );
 
   const importText = useCallback(
-    (text: string): string | null => {
-      const parsed = parseRecipeFile(text);
-      if ('error' in parsed) return parsed.error;
-      return commit([...current.current, parsed.recipe]);
+    (text: string): { error: string } | { message: string } => {
+      const parsed = parseRecipesFile(text);
+      if ('error' in parsed) return parsed;
+      const { recipes: merged, report } = mergeRecipes(current.current, parsed.recipes);
+      const error = commit(merged);
+      return error ? { error } : { message: describeMerge(report) };
     },
     [commit],
   );

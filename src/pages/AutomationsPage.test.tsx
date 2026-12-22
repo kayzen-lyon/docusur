@@ -202,15 +202,59 @@ describe('AutomationsPage', () => {
       const doc = JSON.stringify({ version: 1, recipes: [recipe('Importée', 1)] });
       await pick(doc);
       expect(item('Importée')).toBeTruthy();
-      expect(text(container)).toContain('Automatisation importée.');
+      expect(text(container)).toContain('1 automatisation importée.');
       expect(localStorage.getItem(STORAGE_KEY)).toContain('Importée');
     });
 
     it('invalide : affiche le message et n\'enregistre rien', async () => {
       renderPage();
       await pick('pas du json');
-      expect(text(container.querySelector('[role="alert"]')!)).toContain("n'est pas une recette DocuSûr valide");
+      expect(text(container.querySelector('[role="alert"]')!)).toContain("n'est pas un fichier d'automatisations DocuSûr valide");
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    });
+  });
+
+  describe('sauvegarde vers un autre appareil', () => {
+    it('« Tout exporter » est désactivé sans automatisation', () => {
+      renderPage();
+      expect(button('Tout exporter').disabled).toBe(true);
+    });
+
+    it('« Tout exporter » télécharge un fichier daté et le confirme', async () => {
+      const created: Blob[] = [];
+      const originalCreate = URL.createObjectURL;
+      const originalRevoke = URL.revokeObjectURL;
+      URL.createObjectURL = vi.fn((blob: Blob) => { created.push(blob); return 'blob:test'; }) as typeof URL.createObjectURL;
+      URL.revokeObjectURL = vi.fn();
+      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+      try {
+        seed([recipe('Une', 5), recipe('Deux', 6)]);
+        renderPage();
+        click(button('Tout exporter'));
+        expect(text(container)).toMatch(/2 automatisations sauvegardées dans « docusur-automatisations-\d{4}-\d{2}-\d{2}\.json »/);
+        expect(created).toHaveLength(1);
+        const saved = JSON.parse(await created[0]!.text()) as { recipes: Recipe[] };
+        expect(saved.recipes.map((r) => r.name)).toEqual(['Une', 'Deux']);
+      } finally {
+        URL.createObjectURL = originalCreate;
+        URL.revokeObjectURL = originalRevoke;
+        clickSpy.mockRestore();
+      }
+    });
+
+    it('importer la sauvegarde : ajoute les nouvelles, ne duplique pas les présentes', async () => {
+      const present = recipe('Présente', 5);
+      seed([present]);
+      renderPage();
+      const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const backup = JSON.stringify({ version: 1, recipes: [present, recipe('Nouvelle A', 7), recipe('Nouvelle B', 8)] });
+      Object.defineProperty(input, 'files', { value: [{ text: () => Promise.resolve(backup) }], configurable: true });
+      await act(async () => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(text(container)).toContain('2 automatisations importées, 1 déjà présente.');
+      expect(item('Nouvelle A')).toBeTruthy();
+      expect(document.querySelectorAll('li[aria-label="Présente"]')).toHaveLength(1);
     });
   });
 

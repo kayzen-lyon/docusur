@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, Plus, Copy, Play } from "lucide-react";
+import { Upload, Download, Plus, Copy, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
 import { RecipeEditor } from "@/components/docusur/automations/RecipeEditor";
@@ -7,7 +7,7 @@ import { RecipeRunner } from "@/components/docusur/automations/RecipeRunner";
 import { RecipeList, StepPills } from "@/components/docusur/automations/RecipeList";
 import { READ_ONLY_MESSAGE, useRecipes } from "@/hooks/use-recipes";
 import { createRecipe } from "@/lib/automations/recipe";
-import { exportRecipe } from "@/lib/automations/storage";
+import { exportAllRecipes, exportRecipe } from "@/lib/automations/storage";
 import { TEMPLATES, type RecipeTemplate } from "@/lib/automations/templates";
 import type { Recipe } from "@/lib/automations/types";
 import { downloadBlob } from "@/lib/pdf/download";
@@ -62,6 +62,15 @@ export default function AutomationsPage() {
     downloadBlob(blob, filename);
   };
 
+  const exportAll = () => {
+    const { blob, filename } = exportAllRecipes(recipes);
+    downloadBlob(blob, filename);
+    setNotice({
+      tone: "info",
+      text: `${recipes.length === 1 ? "1 automatisation sauvegardée" : `${recipes.length} automatisations sauvegardées`} dans « ${filename} ». Importez ce fichier sur un autre appareil pour les y retrouver.`,
+    });
+  };
+
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     let content: string | null;
@@ -70,8 +79,8 @@ export default function AutomationsPage() {
     } catch {
       content = null;
     }
-    const error = content === null ? "Ce fichier n'a pas pu être lu." : importText(content);
-    setNotice(error ? { tone: "error", text: error } : { tone: "info", text: "Automatisation importée." });
+    const result = content === null ? { error: "Ce fichier n'a pas pu être lu." } : importText(content);
+    setNotice("error" in result ? { tone: "error", text: result.error } : { tone: "info", text: result.message });
     if (fileInput.current) fileInput.current.value = "";
   };
 
@@ -122,16 +131,26 @@ export default function AutomationsPage() {
             <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
             Importer
           </button>
+          <button type="button" className="btn btn-md btn-outline" onClick={exportAll} disabled={recipes.length === 0}>
+            <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+            Tout exporter
+          </button>
           <input
             ref={fileInput}
             type="file"
-            accept=".json"
+            accept=".json,application/json"
             className="sr-only"
             tabIndex={-1}
-            aria-label="Importer une automatisation (.docusur.json)"
+            aria-label="Importer des automatisations (fichier .json)"
             onChange={(event) => void importFile(event.target.files?.[0])}
           />
         </div>
+        <p className="measure mt-4 text-sm text-muted-foreground">
+          Vos automatisations sont enregistrées dans ce navigateur seulement. Pour les retrouver sur un autre appareil,
+          « Tout exporter » crée un fichier avec toutes vos automatisations et leur historique d'utilisation ; importez-le
+          sur l'autre appareil. Aucun serveur n'intervient. Une automatisation déjà présente n'est pas dupliquée, et rien
+          n'est écrasé.
+        </p>
       </header>
 
       {warning && (

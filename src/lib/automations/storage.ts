@@ -128,3 +128,83 @@ export function parseRecipeFile(text: string, now: number = Date.now()): { recip
   if (!first) return { error: "Ce fichier ne contient aucune recette." };
   return { recipe: { ...first, id: crypto.randomUUID(), createdAt: now, lastUsedAt: 0 } };
 }
+
+// ---------------------------------------------------------------------------
+// Sauvegarde complète : toutes les recettes, avec leur historique (création,
+// dernière utilisation), dans un fichier à importer sur un autre appareil.
+// Aucun serveur : le fichier passe par le disque, une clé USB, un courriel…
+// ---------------------------------------------------------------------------
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+export function exportAllRecipes(recipes: Recipe[], now: Date = new Date()): { blob: Blob; filename: string } {
+  const date = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  return {
+    blob: new Blob([serialize(recipes)], { type: 'application/json' }),
+    filename: `docusur-automatisations-${date}.json`,
+  };
+}
+
+/** Lit un fichier d'une ou plusieurs recettes, identifiants et dates conservés. */
+export function parseRecipesFile(text: string): { recipes: Recipe[] } | { error: string } {
+  const parsed = parseDocument(text);
+  if ('error' in parsed) {
+    if (parsed.error === 'unknown-tool') return { error: `Ce fichier utilise un outil inconnu : « ${parsed.toolId} ». Rien n'a été importé.` };
+    if (parsed.error === 'not-automatable') return { error: `Ce fichier utilise un outil qui ne peut pas être automatisé : « ${parsed.toolId} ». Rien n'a été importé.` };
+    if (parsed.error === 'newer') return { error: 'Ce fichier a été créé avec une version plus récente de DocuSûr.' };
+    return { error: "Ce fichier n'est pas un fichier d'automatisations DocuSûr valide." };
+  }
+  if (!parsed.recipes.length) return { error: 'Ce fichier ne contient aucune automatisation.' };
+  return { recipes: parsed.recipes };
+}
+
+export interface MergeReport {
+  /** Nouvelles recettes ajoutées. */
+  added: number;
+  /** Déjà présentes à l'identique (seul l'historique d'utilisation est mis à jour). */
+  unchanged: number;
+  /** Même identifiant mais contenu différent : ajoutées en copie, rien n'est écrasé. */
+  copies: number;
+}
+
+const contentKey = (r: Recipe) => JSON.stringify([r.name, r.input, r.steps.map((s) => [s.toolId, storableOptions(s.toolId, s.options)])]);
+
+/**
+ * Fusionne des recettes importées avec celles de l'appareil, sans jamais rien
+ * écraser ni perdre : une recette identique n'est pas dupliquée (sa date de
+ * dernière utilisation devient la plus récente des deux), une recette de même
+ * identifiant mais modifiée est ajoutée en copie.
+ */
+export function mergeRecipes(existing: Recipe[], incoming: Recipe[]): { recipes: Recipe[]; report: MergeReport } {
+  const result = existing.map((r) => ({ ...r }));
+  const report: MergeReport = { added: 0, unchanged: 0, copies: 0 };
+  for (const recipe of incoming) {
+    const key = contentKey(recipe);
+    const same = result.find((r) => contentKey(r) === key);
+    if (same) {
+      same.lastUsedAt = Math.max(same.lastUsedAt, recipe.lastUsedAt);
+      same.createdAt = Math.min(same.createdAt || recipe.createdAt, recipe.createdAt || same.createdAt);
+      report.unchanged++;
+      continue;
+    }
+    if (result.some((r) => r.id === recipe.id)) {
+      result.push({ ...recipe, id: crypto.randomUUID(), name: `${recipe.name} (importée)` });
+      report.copies++;
+      continue;
+    }
+    result.push({ ...recipe });
+    report.added++;
+  }
+  return { recipes: result, report };
+}
+
+/** Phrase de compte rendu d'un import. */
+export function describeMerge(report: MergeReport): string {
+  const parts: string[] = [];
+  if (report.added) parts.push(report.added === 1 ? '1 automatisation importée' : `${report.added} automatisations importées`);
+  if (report.copies) parts.push(report.copies === 1
+    ? "1 ajoutée en copie (elle diffère de celle de même origine sur cet appareil)"
+    : `${report.copies} ajoutées en copie (elles diffèrent de celles de même origine sur cet appareil)`);
+  if (report.unchanged) parts.push(report.unchanged === 1 ? '1 déjà présente' : `${report.unchanged} déjà présentes`);
+  return parts.length ? `${parts.join(', ')}.` : 'Rien à importer.';
+}

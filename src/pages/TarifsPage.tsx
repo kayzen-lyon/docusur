@@ -153,7 +153,7 @@ export default function TarifsPage() {
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         <span>
           Tous les traitements sont effectués localement dans votre navigateur. Vos fichiers ne quittent pas votre
-          appareil. Prix TTC, TVA non applicable, art. 293 B du CGI. Paiement par Stripe ; achats, factures et
+          appareil. Prix TTC, TVA non applicable, art. 293 B du CGI (art. L. 233-3 du CIBS à partir du 1er janvier 2027). Paiement par Stripe ; achats, factures et
           résiliation dans votre espace client.
         </span>
       </p>

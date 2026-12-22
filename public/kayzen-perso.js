@@ -140,7 +140,7 @@
     fermer.addEventListener("click", function () { fenetre.close(); });
     actions.appendChild(fermer);
     fenetre.appendChild(actions);
-    fenetre.appendChild(element("p", "kzp-mention", "Prix TTC. TVA non applicable, art. 293 B du CGI."));
+    fenetre.appendChild(element("p", "kzp-mention", "Prix TTC. " + (Date.now() >= Date.UTC(2026, 11, 31, 23) ? "TVA non applicable, art. L. 233-3 du CIBS." : "TVA non applicable, art. 293 B du CGI.")));
     d.body.appendChild(fenetre);
     if (typeof fenetre.showModal === "function") fenetre.showModal(); else fenetre.setAttribute("open", "");
     bPayer.focus();

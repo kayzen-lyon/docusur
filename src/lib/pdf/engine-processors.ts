@@ -7,7 +7,7 @@ import { isNativeApp } from '../native';
 import {
   loadPdfLib, withPdfJsDoc, isPdfFile, pdfBlob, formatBytes, outputName, baseName, textOption, flagOption,
   resolvePageSelection, renderPdfPage, canvasToBlob, releaseCanvas, yieldToEventLoop, pauseEvery,
-  buildEncryptArgs, passwordStrength, looksEncrypted, xmlSafeText, ENCRYPTED_PDF_MESSAGE,
+  buildEncryptArgs, passwordStrength, looksEncrypted, ENCRYPTED_PDF_MESSAGE,
 } from './shared';
 
 // ==================== COMPRESSION ====================
@@ -288,52 +288,42 @@ export const pdfToPptxReal: ProcessorFn = async (files, onProgress) => {
   };
 };
 
-// ==================== PDF → WORD (vrai .docx) ====================
+// ==================== PDF → WORD (vrai .docx, mise en page reconstituée) ====================
+// MuPDF lit le texte avec ses polices et ses positions, les images et les
+// filets ; pdf-word-layout en déduit paragraphes, titres, alignements,
+// colonnes et tableaux ; pdf-word-docx écrit le .docx. Rien ne quitte l'appareil.
 export const pdfToWordReal: ProcessorFn = async (files, onProgress) => {
-  onProgress(10, 'Extraction du texte…');
-  const { Document, Packer, Paragraph, TextRun } = await import('docx');
-  const paragraphs: InstanceType<typeof Paragraph>[] = [];
-  let textLines = 0;
-  await withPdfJsDoc(files[0], async (doc) => {
-    for (let i = 0; i < doc.numPages; i++) {
-      onProgress(10 + (i / doc.numPages) * 70, `Page ${i + 1}/${doc.numPages}…`);
-      const page = await doc.getPage(i + 1);
-      const content = await page.getTextContent();
-      // Regroupe les items par position Y pour reconstituer les lignes
-      const lines: Record<number, { x: number; str: string; h: number }[]> = {};
-      for (const item of content.items as { str: string; transform: number[]; height: number }[]) {
-        if (!item.str) continue;
-        const y = Math.round(item.transform[5]);
-        (lines[y] ||= []).push({ x: item.transform[4], str: item.str, h: item.height || 11 });
-      }
-      const ys = Object.keys(lines).map(Number).sort((a, b) => b - a);
-      for (const y of ys) {
-        const parts = lines[y].sort((a, b) => a.x - b.x);
-        // Le texte vient du PDF : les caractères interdits en XML sont retirés
-        // (la bibliothèque docx échappe elle-même & < >).
-        const text = xmlSafeText(parts.map((p) => p.str).join('')).trim();
-        if (!text) continue;
-        const size = Math.min(72, Math.round(parts[0].h || 11));
-        paragraphs.push(new Paragraph({
-          children: [new TextRun({ text, bold: size >= 16, size: Math.max(18, size * 2) })],
-        }));
-        textLines++;
-      }
-      if (i < doc.numPages - 1) paragraphs.push(new Paragraph({ text: '', pageBreakBefore: true }));
-      page.cleanup();
+  onProgress(5, 'Chargement du moteur…');
+  const [{ extractPdfPages }, { layoutDocument }, { buildDocx }] = await Promise.all([
+    import('./pdf-word-extract'), import('./pdf-word-layout'), import('./pdf-word-docx'),
+  ]);
+  const bytes = new Uint8Array(await files[0].arrayBuffer());
+  const pages = await extractPdfPages(bytes, {
+    onPage: async (i, total) => {
+      onProgress(10 + (i / total) * 65, `Lecture de la page ${i + 1}/${total}…`);
       await pauseEvery(i);
-    }
+    },
   });
+  const textLines = pages.reduce((n, p) => n + p.lines.length, 0);
   if (textLines === 0) {
     throw new Error("Aucun texte trouvé : ce PDF est probablement numérisé. Passez-le d'abord par l'outil OCR.");
   }
-  onProgress(85, 'Génération du document Word…');
-  const document = new Document({ sections: [{ children: paragraphs }] });
-  const blob = await Packer.toBlob(document);
+  onProgress(78, 'Reconstitution de la mise en page…');
+  const layouts = layoutDocument(pages);
+  onProgress(88, 'Génération du document Word…');
+  const { blob, stats } = await buildDocx(layouts);
   onProgress(100, 'Terminé !');
+  const parts = [
+    `${stats.pages} page(s)`,
+    `${stats.paragraphs} paragraphe(s)`,
+    stats.headings ? `${stats.headings} titre(s)` : '',
+    stats.tables ? `${stats.tables} tableau(x)` : '',
+    stats.images ? `${stats.images} image(s)` : '',
+    stats.columnRegions ? `${stats.columnRegions} zone(s) en deux colonnes` : '',
+  ].filter(Boolean);
   return {
     files: [{ blob, filename: outputName(files[0], '', 'docx') }],
-    message: `Texte du PDF placé dans un document Word modifiable (${textLines} lignes). La mise en page, les colonnes, les tableaux et les images ne sont pas reproduits.`,
+    message: `Document Word reconstitué : ${parts.join(', ')}. Relisez-le : les polices absentes de votre poste sont remplacées, et une page chargée peut déborder sur la suivante.`,
   };
 };
 

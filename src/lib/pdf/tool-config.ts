@@ -213,7 +213,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
     multiple: false,
     available: true,
     limitation:
-      "La mise en page n'est pas conservée : seul le texte est repris, une ligne du PDF par paragraphe, avec un saut de page entre les pages. Colonnes, tableaux, images, polices et couleurs ne sont pas reproduits. Un PDF numérisé doit d'abord passer par l'OCR.",
+      "Conservés : le texte complet dans l'ordre de lecture, les paragraphes, les titres (styles Titre 1 à 3), les polices (famille, taille, gras, italique, couleur), les alignements et retraits, les colonnes simples (deux colonnes), les tableaux reconnus par l'alignement du texte (avec leurs bordures si le PDF en trace), les images incorporées, les en-têtes et pieds de page répétés, le format de chaque page et ses sauts de page. Non conservés : les fonds, formes et dessins vectoriels (graphiques, icônes, encadrés colorés ; un texte clair posé sur un fond sombre passe donc en noir), les cellules fusionnées, les mises en page à plus de deux colonnes, les zones de texte superposées et les formulaires. Les polices absentes de votre poste sont remplacées par une police proche : une page très remplie peut alors déborder sur la suivante. Un PDF numérisé doit d'abord passer par l'OCR.",
   },
   'pdf-ppt': { accept: '.pdf', multiple: false, available: true },
   'pdf-excel': { accept: '.pdf', multiple: false, available: true },

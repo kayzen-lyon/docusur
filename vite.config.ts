@@ -213,7 +213,7 @@ export default defineConfig({
         // l'installation ; leur nom haché permet un cache définitif à l'usage.
         globIgnores: [
           "tess/**", "tessdata/**", "**/*.wasm", "assets/pdf.worker*", "fonts/DejaVu*", "og-image.jpg",
-          "assets/heic2any*", "assets/xlsx*", "assets/pptxgen*", "assets/jsQR*",
+          "assets/heic2any*", "heic-frame/**", "assets/xlsx*", "assets/pptxgen*", "assets/jsQR*",
           SW_CLEANUP_FILE, "placeholder.svg",
         ],
         // Le plus gros fichier précaché pèse environ 700 ko : au-delà de
@@ -227,7 +227,7 @@ export default defineConfig({
         // chemin terminé par une extension (sitemap.xml, robots.txt, llms.txt…) ;
         // aucune route de l'application n'en porte.
         navigateFallbackDenylist: [
-          /^\/api\//, /^\/assets\//, /^\/tess/, /^\/fonts\//, /^\/\.well-known\//, /\/[^/]+\.[a-z0-9]+$/i,
+          /^\/api\//, /^\/heic-frame/, /^\/assets\//, /^\/tess/, /^\/fonts\//, /^\/\.well-known\//, /\/[^/]+\.[a-z0-9]+$/i,
         ],
         runtimeCaching: [
           {

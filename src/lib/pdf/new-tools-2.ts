@@ -62,15 +62,17 @@ export const imageConvert: ProcessorFn = async (files, onProgress, options) => {
 
 export const heicToJpg: ProcessorFn = async (files, onProgress, options) => {
   onProgress(20, 'Décodage HEIC…');
-  const heic2any = (await import('heic2any')).default;
+  // Décodage dans un cadre isolé (voir heic-frame-client.ts) : heic2any exige
+  // `unsafe-eval`, que la politique de sécurité de la page n'accorde pas.
+  const { heicToJpegBlobs } = await import('./heic-frame-client');
   const quality = numberOption(options, 'quality', 92, 10, 100) / 100;
-  let out: Blob | Blob[];
+  let blobs: Blob[];
   try {
-    out = await heic2any({ blob: files[0], toType: 'image/jpeg', quality });
-  } catch {
+    blobs = await heicToJpegBlobs(files[0], quality);
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith('Le module de conversion')) throw err;
     throw new Error(`« ${files[0].name} » n'a pas pu être décodé : ce n'est pas une photo HEIC/HEIF lisible, ou sa variante n'est pas prise en charge.`);
   }
-  const blobs = Array.isArray(out) ? out : [out];
   onProgress(100, 'Terminé !');
   // Une séquence HEIC (rafale, Live Photo) contient plusieurs images : toutes sont rendues.
   return {

@@ -104,9 +104,11 @@
       var url = r && r.corps && (r.corps.url || r.corps.adresse);
       if (url && /^https:\/\//.test(url)) { location.href = url; return; }
       if (viaScript) return;
-      bouton.disabled = false;
-      bouton.textContent = "Réessayer le paiement";
-      annoncer("Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant.");
+      // Pas de session de paiement (visiteur non connecté, API indisponible) : page de
+      // paiement du compte KAYZEN, qui fait d'abord se connecter puis ouvre Stripe.
+      location.href = API + "/payer?offre=" + encodeURIComponent(OFFRE) + "&periode=mois&retour=" + encodeURIComponent(location.href);
+    }, function () {
+      location.href = API + "/payer?offre=" + encodeURIComponent(OFFRE) + "&periode=mois&retour=" + encodeURIComponent(location.href);
     });
   }
 
@@ -207,7 +209,6 @@
   }
 
   function prixCatalogue() {
-    var cibles = d.querySelectorAll("[data-kz-prix]");
     fetch(API + "/offres.json", { credentials: "omit" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (cat) {
       if (!cat) return;
       var liste = Array.isArray(cat) ? cat : cat.offres || [];
@@ -219,21 +220,45 @@
         if (typeof p === "string") p = parseFloat(p.replace(",", "."));
         if (typeof p === "number" && p > 0 && p < 1000) {
           PRIX = p > 100 && Math.round(p) === p ? p / 100 : p; // centimes tolérés
-          for (var i = 0; i < cibles.length; i++) cibles[i].textContent = prixTexte();
+          prixConnu = true;
+          appliquerPrix();
+          suivrePrix();
         }
       });
     }, function () { /* prix affiché par défaut */ });
   }
 
+  /* Prix du catalogue reporté sur les [data-kz-prix], y compris ceux affichés après une
+     navigation interne (sites en React) : on n'écrit que si le texte diffère. */
+  var prixConnu = false;
+  function appliquerPrix() {
+    if (!prixConnu) return;
+    var cibles = d.querySelectorAll("[data-kz-prix]"), texte = prixTexte();
+    for (var i = 0; i < cibles.length; i++) if (cibles[i].textContent !== texte) cibles[i].textContent = texte;
+  }
+  var observateur = null, prixPlanifie = false;
+  function suivrePrix() {
+    if (observateur || typeof MutationObserver !== "function" || !d.body) return;
+    observateur = new MutationObserver(function () {
+      if (prixPlanifie) return;
+      prixPlanifie = true;
+      setTimeout(function () { prixPlanifie = false; appliquerPrix(); }, 50);
+    });
+    observateur.observe(d.body, { childList: true, subtree: true });
+  }
+
   function demarrer() {
-    // Boutons « Passer à KAYZEN Perso » des pages Tarifs.
-    var boutons = d.querySelectorAll("[data-kz-payer]");
-    for (var i = 0; i < boutons.length; i++) boutons[i].addEventListener("click", function (e) { payer(e.currentTarget); });
+    // Boutons « Passer à KAYZEN Perso » : écoute déléguée sur le document, pour que les
+    // boutons affichés après une navigation interne (Next.js) marchent aussi.
+    d.addEventListener("click", function (e) {
+      var cible = e.target && e.target.closest ? e.target.closest("[data-kz-payer]") : null;
+      if (cible && !cible.disabled) { e.preventDefault(); payer(cible); }
+    });
     apresAchat();
     prixCatalogue();
     lireEtat();
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 
-  w.KayzenPerso = { essai: essai, essaiLot: essaiLot, etat: function () { return lireEtat(); }, proposer: function (r) { return lireEtat().then(function (e) { proposer(r || "lot", !!(e && e.connecte)); }); }, offre: OFFRE };
+  w.KayzenPerso = { essai: essai, essaiLot: essaiLot, payer: function (b) { payer(b); }, etat: function () { return lireEtat(); }, proposer: function (r) { return lireEtat().then(function (e) { proposer(r || "lot", !!(e && e.connecte)); }); }, offre: OFFRE };
 })();

@@ -23,8 +23,8 @@ export function TopBanner() {
             className="relative inline-flex !min-h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold-bright px-2.5 py-0.5 font-display font-bold text-navy-deep transition-colors after:absolute after:-inset-y-1.5 after:inset-x-0 hover:bg-white"
           >
             <span>−{PROMO.percent} %</span>
-            <span className="hidden md:inline">Tarifs · {PROMO.endsLabel}</span>
-            <span className="sr-only md:hidden">Tarifs · {PROMO.endsLabel}</span>
+            <span className="hidden md:inline">Création de sites · {PROMO.endsLabel}</span>
+            <span className="sr-only md:hidden">Création de sites · {PROMO.endsLabel}</span>
           </a>
         )}
         <span className="truncate text-white/85">

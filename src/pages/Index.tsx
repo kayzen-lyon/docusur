@@ -64,7 +64,8 @@ const Index = () => {
         <div className="ap-hero-copy">
           <p className="ap-eyebrow">{HERO_BADGE} · Une application KAYZEN</p>
           <h1 id="hero-title">
-            La boîte à outils pour vos documents, <span className="ap-accent">qui ne les envoie nulle part.</span>
+            Convertissez, fusionnez et compressez vos PDF, images et documents Office,{" "}
+            <span className="ap-accent">sans les envoyer sur internet.</span>
           </h1>
           <p className="ap-lead">
             PDF, images, Word, Excel, PowerPoint : fusionnez, convertissez, compressez, numérisez et protégez vos

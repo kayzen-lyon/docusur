@@ -76,7 +76,7 @@ export function MegaMenu({ panel, currentPath, onClose, onMouseEnter, onMouseLea
             </div>
             <div role="group" aria-label="Applications KAYZEN">
               <p className={GROUP_TITLE}>Applications KAYZEN</p>
-              <ul className="grid grid-cols-3 gap-x-5 gap-y-4">
+              <ul className="grid grid-cols-4 gap-x-4 gap-y-4">
                 {FEATURED_APPS.map((app) => (
                   <li key={app.id}>
                     <a href={app.href} target="_blank" rel="noopener noreferrer" className="group block">

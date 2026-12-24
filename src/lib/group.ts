@@ -62,8 +62,10 @@ const app = (id: string, name: string, href: string, thumb: string, blurb: strin
   blurb,
 });
 
-/** Les six applications phares, dans l'ordre de www (pied de page). */
+/** Les huit applications phares, dans l'ordre de www (pied de page). */
 export const FEATURED_APPS: readonly GroupApp[] = [
+  app("email", "Em@il by KAYZEN", withRef("https://email.kayzen-lyon.com/"), "/apps/email.webp", "Messagerie sécurisée pour Windows, version de test"),
+  app("uptosell", "UptoSell", withRef("https://uptosell.kayzen-lyon.com/"), "/apps/uptosell.webp", "Prospection B2B, chaque message validé"),
   app("juris", "JURIS LIMEN", withRef("https://juris.kayzen-lyon.com/"), "/apps/juris.webp", "Assistant juridique"),
   app("crm", "KAYZEN CRM", withRef("https://crm.kayzen-lyon.com/"), "/apps/crm.webp", "Relation client installée par KAYZEN"),
   app("inbox", "KAYZEN Inbox", withRef("https://www.kayzen-lyon.com/portfolio/kayzen-inbox"), "/apps/inbox.webp", "Tri de boîte mail, en développement"),

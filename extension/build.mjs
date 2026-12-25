@@ -12,7 +12,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
 const DIST = join(ROOT, "dist");
 const OUT = join(HERE, "release");
-const { version } = JSON.parse(readFileSync(join(ROOT, "desktop", "package.json"), "utf8"));
+const { version } = JSON.parse(readFileSync(join(ROOT, "src-tauri", "tauri.conf.json"), "utf8"));
 
 // Inutiles dans une extension : pages prérendues pour le référencement,
 // service worker du site, fichiers propres à l'hébergement.

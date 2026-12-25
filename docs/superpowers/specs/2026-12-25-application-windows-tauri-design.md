@@ -1,7 +1,7 @@
 # Application Windows en Tauri 2 et Rust — conception
 
 Date : 25 décembre 2026. Statut : validée ; **étape 1 réalisée, publiée en version 1.1.0** ;
-**étape 2 réalisée, version 1.2.0 prête, non publiée**.
+**étape 2 réalisée, publiée en version 1.2.0**.
 Choix déjà validé par Tarek : Tauri + Rust, plutôt que Flutter + Rust.
 
 ## Intention

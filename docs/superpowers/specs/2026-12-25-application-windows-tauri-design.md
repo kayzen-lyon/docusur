@@ -111,7 +111,7 @@ avec un rapport de 200 pages et un scan de 8 pages.
 | Reconnaître le texte, scan | 15,2 s | 3,9 s | Rust |
 | Censurer, rapport | 1,2 à 2,0 s | 1,0 à 1,1 s | Rust |
 | Extraire 100 pages | 0,8 s | 0,4 à 0,7 s | Rust |
-| Diviser en 200 fichiers | la page s'arrête (3 essais sur 3) | 3,1 à 3,8 s | Rust |
+| Diviser en 200 fichiers | la page s'arrête (2 essais sur 2) | 3,1 à 3,8 s | Rust |
 | Compresser sans perte, rapport | 0,7 à 0,9 s | 0,7 à 0,9 s | site |
 | Compresser sans perte, scan | 0,1 à 0,2 s | 0,6 à 0,9 s | site |
 | Fusionner 3 documents | 0,9 à 1,0 s | 1,4 à 1,6 s | site |

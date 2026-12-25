@@ -6,9 +6,7 @@
  * (Node lit ce fichier TypeScript directement) : uniquement des constantes,
  * sans import ni syntaxe propre à TypeScript hors annotations effaçables.
  *
- * Adresse : celle des LOCAUX (6 rue de Bourgogne), comme la fiche Google de
- * KAYZEN. Le siège (6 rue Pierre Termier) reste réservé aux pages légales
- * (src/lib/site.ts) — même règle que sur kayzen-lyon.com.
+ * Adresse : celle du siège, 6 rue Pierre Termier.
  */
 
 /** Fiche Google de KAYZEN, par son CID : identifiant stable de l'établissement. */
@@ -21,12 +19,10 @@ export const CONTACT_CARD = {
   email: "contact@kayzen-lyon.fr",
   phoneDisplay: "04 87 77 68 61",
   phoneE164: "+33487776861",
-  street: "6 rue de Bourgogne",
+  street: "6 rue Pierre Termier",
   postalCode: "69009",
   city: "Lyon",
   country: "France",
-  latitude: 45.7758039,
-  longitude: 4.8051837,
   hours: "Lun – Ven, 9 h – 19 h",
   agencyUrl: "https://www.kayzen-lyon.com",
   siteUrl: "https://docusur.kayzen-lyon.com",
@@ -77,7 +73,6 @@ export function buildVcard(): string {
     `URL;TYPE=WORK:${c.agencyUrl}`,
     `URL:${c.siteUrl}`,
     `ADR;TYPE=WORK:;;${escapeVcard(c.street)};${escapeVcard(c.city)};;${c.postalCode};${escapeVcard(c.country)}`,
-    `GEO:${c.latitude};${c.longitude}`,
     `NOTE:${escapeVcard(`DocuSûr : la boîte à outils documents qui traite vos fichiers dans le navigateur. ${c.hours}.`)}`,
     "END:VCARD",
   ];

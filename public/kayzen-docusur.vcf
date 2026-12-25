@@ -8,7 +8,6 @@ TEL;TYPE=WORK,VOICE:+33487776861
 EMAIL;TYPE=WORK,INTERNET:contact@kayzen-lyon.fr
 URL;TYPE=WORK:https://www.kayzen-lyon.com
 URL:https://docusur.kayzen-lyon.com
-ADR;TYPE=WORK:;;6 rue de Bourgogne;Lyon;;69009;France
-GEO:45.7758039;4.8051837
+ADR;TYPE=WORK:;;6 rue Pierre Termier;Lyon;;69009;France
 NOTE:DocuSûr : la boîte à outils documents qui traite vos fichiers dans le navigateur. Lun – Ven\, 9 h – 19 h.
 END:VCARD

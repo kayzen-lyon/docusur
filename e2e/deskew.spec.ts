@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument, StandardFonts, degrees } from "pdf-lib";
-import { collectExternalRequests, collectPageErrors, collectUploads } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, test } from "./helpers";
 
 // Page de texte inclinée de 3° dans le sens horaire, comme un scan posé de travers.
 async function tiltedPage(): Promise<Buffer> {

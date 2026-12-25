@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDict, PDFDocument, PDFName, PDFNumber } from "pdf-lib";
-import { collectExternalRequests, collectPageErrors, collectUploads, makePdf } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, makePdf, test } from "./helpers";
 
 // Les signets se créent dans l'onglet : le PDF ne part nulle part.
 test("Signets : table des matières collée, PDF avec un plan à deux niveaux", async ({ page, context, baseURL }) => {

@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers";
 
 // Application Android : mêmes écrans que dans l'APK, dans un navigateur de la
 // taille d'un téléphone. La « caméra » filme une feuille posée de travers.

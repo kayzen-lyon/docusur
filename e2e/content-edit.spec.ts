@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { collectExternalRequests, collectPageErrors, collectUploads } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, test } from "./helpers";
 
 // PNG 2×1 (rouge, bleu).
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAEElEQVR4nGP4z8DAwMDAAAAHAQH/7FYi5wAAAABJRU5ErkJggg==", "base64");

@@ -2,17 +2,17 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-interface HeaderRule {
-  source: string;
-  headers: { key: string; value: string }[];
-}
+// Le site est servi par Cloudflare avec public/_headers ; `vite preview` rejoue
+// vercel.json. Comparer les deux vérifie, avant tout déploiement, que la
+// politique testée est bien celle qui est publiée.
+const lines = readFileSync(join(process.cwd(), "public/_headers"), "utf8").split(/\r?\n/);
+const start = lines.indexOf("/*") + 1;
+const published = lines.slice(start, lines.indexOf("", start)).map((line) => {
+  const separator = line.indexOf(":");
+  return { key: line.slice(0, separator).trim(), value: line.slice(separator + 1).trim() };
+});
 
-// `vite preview` rejoue les en-têtes de vercel.json : ce test vérifie donc,
-// avant tout déploiement, que la politique publiée est bien celle attendue.
-const vercel = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8")) as { headers: HeaderRule[] };
-const published = vercel.headers.find((rule) => rule.source === "/(.*)")?.headers ?? [];
-
-test("les en-têtes de sécurité de vercel.json sont servis sur chaque page", async ({ request }) => {
+test("les en-têtes de sécurité publiés sont servis sur chaque page", async ({ request }) => {
   expect(published.length).toBeGreaterThan(5);
   for (const path of ["/", "/outils/fusionner", "/cette-page-n-existe-pas"]) {
     const headers = (await request.get(path)).headers();
@@ -25,7 +25,7 @@ test("les en-têtes de sécurité de vercel.json sont servis sur chaque page", a
   }
 });
 
-test("la politique de sécurité du contenu interdit scripts tiers, objets et encadrement", async ({ request }) => {
+test("la politique de sécurité du contenu n'admet que le script du compte, ni objets ni encadrement", async ({ request }) => {
   const csp = (await request.get("/")).headers()["content-security-policy"];
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("object-src 'none'");
@@ -34,7 +34,7 @@ test("la politique de sécurité du contenu interdit scripts tiers, objets et en
   const scriptSrc = /script-src ([^;]+)/.exec(csp)?.[1] ?? "";
   expect(scriptSrc).not.toContain("'unsafe-inline'");
   expect(scriptSrc).not.toContain("'unsafe-eval'");
-  expect(scriptSrc).not.toMatch(/https?:/);
+  expect(scriptSrc.match(/https?:\S+/g)).toEqual(["https://compte.kayzen-lyon.com"]);
 });
 
 test("la politique publiée garde HSTS et upgrade-insecure-requests pour la production", () => {

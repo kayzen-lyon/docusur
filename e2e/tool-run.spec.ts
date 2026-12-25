@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { readFile } from "node:fs/promises";
-import { collectExternalRequests, collectPageErrors, collectUploads, makePdf } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, makePdf, test } from "./helpers";
 
 // La promesse centrale du produit : un fichier traité ne quitte pas l'onglet.
 // Ce test fusionne deux PDF fabriqués ici même, vérifie le fichier obtenu, et

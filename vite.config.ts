@@ -18,7 +18,7 @@ const vercelConfig = JSON.parse(readFileSync(path.resolve(__dirname, "vercel.jso
 // `upgrade-insecure-requests` ferait réclamer en HTTPS, selon le navigateur,
 // des fichiers que `localhost` ne sert qu'en HTTP.
 const securityHeaders = Object.fromEntries(
-  (vercelConfig.headers.find((rule) => rule.source === "/(.*)")?.headers ?? [])
+  (vercelConfig.headers.find((rule) => rule.source === "/((?!heic-frame).*)")?.headers ?? [])
     .filter((h) => h.key !== "Strict-Transport-Security")
     .map((h) => [h.key, h.key === "Content-Security-Policy" ? h.value.replace(/;\s*upgrade-insecure-requests/, "") : h.value]),
 );

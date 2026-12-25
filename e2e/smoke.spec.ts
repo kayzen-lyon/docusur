@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { collectPageErrors } from "./helpers";
+import { expect } from "@playwright/test";
+import { collectPageErrors, test } from "./helpers";
 
 test.describe("pages principales", () => {
   test("l'accueil s'affiche avec un titre principal, sans erreur dans la console", async ({ page }) => {
@@ -58,10 +58,10 @@ test.describe("pages principales", () => {
 test.describe("HTML statique, tel que le reçoit un robot sans JavaScript", () => {
   test("chaque route a son propre titre, sa canonique et un contenu lisible", async ({ request }) => {
     const cases = [
-      { path: "/", canonical: "https://docusur.kayzen-lyon.com/", text: "DocuSûr" },
-      { path: "/outils", canonical: "https://docusur.kayzen-lyon.com/outils", text: 'href="/outils/fusionner"' },
-      { path: "/outils/fusionner", canonical: "https://docusur.kayzen-lyon.com/outils/fusionner", text: "SoftwareApplication" },
-      { path: "/mentions-legales", canonical: "https://docusur.kayzen-lyon.com/mentions-legales", text: "<h1>Mentions légales</h1>" },
+      { path: "/", canonical: "https://docusur.kayzen-lyon.com/", text: /DocuSûr/ },
+      { path: "/outils", canonical: "https://docusur.kayzen-lyon.com/outils", text: /href="\/outils\/fusionner"/ },
+      { path: "/outils/fusionner", canonical: "https://docusur.kayzen-lyon.com/outils/fusionner", text: /SoftwareApplication/ },
+      { path: "/mentions-legales", canonical: "https://docusur.kayzen-lyon.com/mentions-legales", text: /<h1[^>]*>Mentions légales<\/h1>/ },
     ];
     for (const { path, canonical, text } of cases) {
       const response = await request.get(path);
@@ -69,7 +69,7 @@ test.describe("HTML statique, tel que le reçoit un robot sans JavaScript", () =
       const html = await response.text();
       expect(html, path).toContain(`<link rel="canonical" href="${canonical}" />`);
       expect(html, path).toContain('data-prerender="fallback"');
-      expect(html, path).toContain(text);
+      expect(html, path).toMatch(text);
     }
   });
 

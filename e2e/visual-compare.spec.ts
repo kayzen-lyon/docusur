@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
-import { collectExternalRequests, collectPageErrors, collectUploads, makePdf } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, makePdf, test } from "./helpers";
 
 test("Comparaison visuelle : une page modifiée sur deux, résultat d'une page, documents identiques signalés", async ({ page, context, baseURL }) => {
   const external = collectExternalRequests(context, baseURL ?? "http://localhost:4173");

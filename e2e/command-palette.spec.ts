@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { collectPageErrors } from "./helpers";
+import { expect } from "@playwright/test";
+import { collectPageErrors, test } from "./helpers";
 
 // La palette est chargée à sa première ouverture : le raccourci et le bouton
 // de l'en-tête doivent l'ouvrir dès la première fois.

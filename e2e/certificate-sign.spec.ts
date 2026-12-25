@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { collectExternalRequests, collectPageErrors, collectUploads, makePdf } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, makePdf, test } from "./helpers";
 
 // La signature se calcule dans l'onglet : node-forge et @signpdf sont chargés
 // à la demande, et ni le PDF ni le certificat ne partent vers un serveur.

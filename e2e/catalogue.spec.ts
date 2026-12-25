@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { PDFDocument } from "pdf-lib";
 
 async function pdfFile(name: string) {

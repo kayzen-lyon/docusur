@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { collectExternalRequests, collectPageErrors, collectUploads } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, test } from "./helpers";
 
 async function letter(): Promise<Buffer> {
   const doc = await PDFDocument.create();

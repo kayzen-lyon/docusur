@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { readFile } from "node:fs/promises";
-import { collectExternalRequests, collectPageErrors, collectUploads, makePdf } from "./helpers";
+import { collectExternalRequests, collectPageErrors, collectUploads, makePdf, test } from "./helpers";
 
 const STORAGE_KEY = "docusur:automatisations";
 // Valeur jetable : elle ne doit jamais atterrir dans le stockage du navigateur.

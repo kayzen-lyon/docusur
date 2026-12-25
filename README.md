@@ -47,7 +47,7 @@ Les applications réutilisent le site construit (`npm run build`, dossier `dist`
 |---|---|---|
 | Windows (Tauri, Rust requis) | `npm run windows` | `src-tauri/target/release/bundle/nsis/` |
 | Extensions Chrome et Firefox | `node extension/build.mjs` | `extension/release/docusur-chrome.zip`, `docusur-firefox.zip` |
-| Android (Capacitor) | `cd mobile && npm install && npx cap sync android`, puis `gradlew assembleRelease` dans `mobile/android` | APK non signé, à signer avec `apksigner` |
+| Android (Capacitor) | `cd mobile && npm install && npx cap sync android`, puis `gradlew assembleRelease` dans `mobile/android` | APK non signé, à aligner avec `zipalign` puis à signer avec `mobile/signer.ps1` |
 
 La clé de signature Android n'est pas dans le dépôt : sans elle, une nouvelle version ne
 pourrait pas remplacer l'application déjà installée.

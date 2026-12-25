@@ -28,3 +28,4 @@ src-tauri/app
 src-tauri/.outils
 extension/release
 mobile/node_modules
+mobile/release

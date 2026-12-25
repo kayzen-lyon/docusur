@@ -125,7 +125,7 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     path: "/securite",
     title: "Sécurité : vos fichiers restent sur votre appareil | DocuSûr",
     description:
-      "Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement, sans compte ni traceur. Ce qui est conservé, et ce qui ne l'est pas.",
+      "Comment DocuSûr traite vos documents : dans votre navigateur, sans téléversement et sans compte. Ce qui est conservé, et ce qui ne l'est pas.",
     heading: "Sécurité : vos fichiers ne quittent pas votre appareil",
     changefreq: "monthly",
     priority: 0.6,

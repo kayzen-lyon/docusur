@@ -146,8 +146,9 @@ export const SECURITY_FAQ: FaqEntry[] = [
     question: "DocuSûr dépose-t-il des cookies ?",
     answer: (
       <p>
-        Aucun cookie publicitaire, aucun outil de mesure d'audience tiers. Seuls vos réglages et l'historique
-        récent sont enregistrés dans le stockage local de votre navigateur.
+        Aucun cookie publicitaire, aucun outil de mesure d'audience tiers. Vos réglages et l'historique récent sont
+        enregistrés dans le stockage local de votre navigateur. Les visites du site sont comptées avec notre propre
+        outil, sans cookie ni adresse IP enregistrée ; vous pouvez le refuser sur la page Confidentialité.
       </p>
     ),
   },

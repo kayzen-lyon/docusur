@@ -23,9 +23,9 @@ const PILLARS = [
   },
   {
     icon: EyeOff,
-    title: "Ni compte, ni traceur",
+    title: "Ni compte, ni publicité",
     description:
-      "Aucune inscription, aucun outil de mesure d'audience tiers, aucun cookie publicitaire.",
+      "Aucune inscription, aucun cookie publicitaire, aucun traceur tiers. Les visites du site sont comptées sans adresse IP.",
   },
 ];
 

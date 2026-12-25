@@ -1,4 +1,5 @@
 import { COMPANY, HOST } from "@/lib/site";
+import { RefusStatistiques } from "@/components/docusur/RefusStatistiques";
 import { LegalLayout, type LegalSection } from "@/components/docusur/ui/LegalLayout";
 
 const P = "text-muted-foreground leading-relaxed text-[15px]";
@@ -39,8 +40,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <>
         <p className={`${P} mb-4`}>
-          DocuSûr n'utilise aucun cookie publicitaire ni outil de mesure d'audience tiers. Les seules informations
-          enregistrées le sont sur votre appareil :
+          DocuSûr n'utilise aucun cookie publicitaire ni outil de mesure d'audience tiers. Voici ce qui est
+          enregistré sur votre appareil :
         </p>
         <ul className={LIST}>
           <li>
@@ -56,13 +57,17 @@ const SECTIONS: LegalSection[] = [
             <strong className={STRONG}>Cache de l'application :</strong> les fichiers du site et les moteurs de
             traitement, pour le fonctionnement hors ligne.
           </li>
+          <li>
+            <strong className={STRONG}>Refus des statistiques :</strong> si vous refusez la mesure des visites (section
+            10), ce choix est retenu (clé « sillage-refus »).
+          </li>
         </ul>
       </>
     ),
   },
   {
     id: "base-legale",
-    title: "4. Base légale",
+    title: "4. Base légale de ces enregistrements",
     content: (
       <p className={P}>
         Ces enregistrements sont strictement nécessaires au service que vous demandez : ils sont à ce titre
@@ -88,8 +93,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p className={P}>
         Les fichiers que vous traitez ne font l'objet d'aucun transfert. Le site lui-même est servi par {HOST.name},
-        dont l'infrastructure se situe aux États-Unis : les seules données techniques de connexion (adresse IP,
-        journaux de service) y sont traitées, encadrées par les clauses contractuelles types de la Commission
+        dont l'infrastructure se situe aux États-Unis : les données techniques de connexion (adresse IP,
+        journaux de service) et les statistiques de fréquentation (section 10) y sont traitées, encadrées par les clauses contractuelles types de la Commission
         européenne.
       </p>
     ),
@@ -140,6 +145,29 @@ const SECTIONS: LegalSection[] = [
       </p>
     ),
   },
+  {
+    id: "statistiques",
+    title: "10. Statistiques de fréquentation du site",
+    content: (
+      <div className="space-y-4">
+        <p className={P}>
+          Pour savoir combien de personnes viennent et ce qu'elles lisent, nous utilisons Sillage, un outil de mesure créé et exploité par KAYZEN. Pour chaque page vue, il enregistre : la date, la page, la ville approximative et le réseau d'accès à Internet (l'opérateur, par exemple), déduits par Cloudflare, le type d'appareil, le navigateur et le système, le temps passé, la part de page parcourue, le site de provenance et la campagne d'un lien. Il compte aussi les téléchargements, les clics vers un autre site, un e-mail ou un numéro de téléphone, et les formulaires envoyés ou abandonnés, jamais ce que vous y écrivez. Il retient aussi les mots tapés dans la recherche d'outils. Vos fichiers, leurs noms et leur contenu ne sont jamais transmis.
+        </p>
+        <p className={P}>
+          Votre adresse IP n'est pas enregistrée dans ces statistiques et aucun cookie n'est déposé. Pour relier les pages vues dans une même journée, notre serveur calcule une empreinte à partir de votre adresse IP et de votre navigateur, avec une clé tirée au hasard chaque jour et effacée le lendemain. Cette empreinte ne permet pas de vous suivre d'un jour à l'autre ni d'un site à l'autre.
+        </p>
+        <p className={P}>
+          Base légale : notre intérêt légitime à mesurer la fréquentation du site (article 6.1.f du RGPD). Ces données sont conservées 13 mois, puis effacées ; les totaux par jour, sans empreinte, sont gardés 25 mois. Elles sont hébergées par Cloudflare et ne sont ni vendues ni utilisées pour la publicité.
+        </p>
+        <p className={P}>
+          Vous pouvez refuser cette mesure ici. Votre choix est gardé dans ce navigateur (clé « sillage-refus » du stockage local), et le signal « Global Privacy Control » est aussi respecté.
+        </p>
+        <div className={P}>
+          <RefusStatistiques />
+        </div>
+      </div>
+    ),
+  },
 ];
 
 const PAGE_SECTIONS = SECTIONS;
@@ -147,7 +175,7 @@ const PAGE_SECTIONS = SECTIONS;
 const PolitiqueConfidentialitePage = () => (
   <LegalLayout
     title="Politique de confidentialité"
-    updated="13 novembre 2026"
+    updated="25 décembre 2026"
     intro={
       <p>
         Cette politique décrit comment {COMPANY.legalName}, éditeur de DocuSûr, traite vos données personnelles

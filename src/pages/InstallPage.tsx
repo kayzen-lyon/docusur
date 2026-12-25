@@ -26,7 +26,7 @@ const PLATFORMS: Platform[] = [
       "Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ».",
       "DocuSûr apparaît dans le menu Démarrer et sur le Bureau.",
     ],
-    download: { href: WINDOWS_DOWNLOAD, label: "Télécharger pour Windows", note: "Windows 10 et 11, 64 bits · 160 Mo" },
+    download: { href: WINDOWS_DOWNLOAD, label: "Télécharger pour Windows", note: "Windows 10 et 11, 64 bits · 28 Mo" },
   },
   {
     icon: Laptop,

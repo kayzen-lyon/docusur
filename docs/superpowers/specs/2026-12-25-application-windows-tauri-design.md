@@ -1,6 +1,6 @@
 # Application Windows en Tauri 2 et Rust — conception
 
-Date : 25 décembre 2026. Statut : validée ; **étape 1 réalisée, non publiée**.
+Date : 25 décembre 2026. Statut : validée ; **étape 1 réalisée, publiée en version 1.1.0**.
 Choix déjà validé par Tarek : Tauri + Rust, plutôt que Flutter + Rust.
 
 ## Intention
@@ -91,7 +91,7 @@ Relevées le 25 décembre 2026 sur le même poste (Windows 10, 16 Go), médiane 
 
 L'ouverture est plus lente d'environ 0,2 s : c'est le démarrage de WebView2, et
 quatre réglages essayés n'y changent rien de net. La page, elle, s'affiche plus vite
-(0,10 s contre 0,14 s). La règle ci-dessous demande donc une décision avant publication.
+(0,10 s contre 0,14 s). Tarek a validé la publication malgré cet écart.
 
 Deux défauts d'Electron sont corrigés : la conversion HEIC, bloquée par la politique
 de sécurité, et l'appareil photo, toujours refusé. Les favoris et réglages de la

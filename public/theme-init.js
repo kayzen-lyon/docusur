@@ -20,6 +20,11 @@
       if (a11y.oled) root.classList.add("oled");
     }
   } catch (e) {}
+  // Application Android : la page occupe tout l'écran, barres du système comprises.
+  if (window.Capacitor) {
+    var vue = document.querySelector('meta[name="viewport"]');
+    if (vue) vue.setAttribute("content", "width=device-width, initial-scale=1.0, viewport-fit=cover");
+  }
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", dark ? "#0b1626" : "#ffffff");
 })();

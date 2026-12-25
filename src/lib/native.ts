@@ -10,4 +10,4 @@ export function isDesktopApp(): boolean {
 }
 
 /** Où se fait le traitement, dans les mots de l'utilisateur. */
-export const LIEU_TRAITEMENT = isDesktopApp() ? 'sur votre ordinateur' : 'dans votre navigateur';
+export const LIEU_TRAITEMENT = isDesktopApp() ? 'sur votre ordinateur' : isNativeApp() ? 'sur votre appareil' : 'dans votre navigateur';

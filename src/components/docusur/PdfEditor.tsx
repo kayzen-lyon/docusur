@@ -1,3 +1,4 @@
+import { LIEU_TRAITEMENT } from "@/lib/native";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import {
@@ -671,7 +672,7 @@ export function PdfEditor({ onUsed, initialFile }: PdfEditorProps) {
           <span className="font-display text-lg font-bold text-navy" role={loading ? "status" : undefined}>
             {loading ? "Ouverture du PDF…" : "Déposez un PDF à modifier, ou cliquez pour le choisir"}
           </span>
-          {!loading && <span className="text-sm text-muted-foreground">PDF uniquement · le fichier reste dans votre navigateur</span>}
+          {!loading && <span className="text-sm text-muted-foreground">PDF uniquement · le fichier reste {LIEU_TRAITEMENT}</span>}
         </button>
         {fileInput}
         {errorBox}

@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/native";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -41,8 +42,8 @@ export function ContinueWith({ names, getFiles, currentToolId }: ContinueWithPro
     <section aria-labelledby="continuer-titre" className="rounded-xl bg-secondary p-4">
       <h3 id="continuer-titre" className="text-base">Continuer avec un autre outil</h3>
       <p className="mb-3 mt-1 text-xs text-muted-foreground">
-        {names.length > 1 ? `Les ${names.length} fichiers obtenus sont transmis` : "Le fichier obtenu est transmis"} directement, sans quitter
-        l'onglet.
+        {names.length > 1 ? `Les ${names.length} fichiers obtenus sont transmis` : "Le fichier obtenu est transmis"} directement
+        {isNativeApp() ? "." : ", sans quitter l'onglet."}
       </p>
       <ul className="flex flex-wrap gap-2">
         {visible.map((tool) => (

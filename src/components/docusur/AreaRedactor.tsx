@@ -1,3 +1,4 @@
+import { LIEU_TRAITEMENT } from "@/lib/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { ChevronLeft, ChevronRight, Copy, Download, Eraser, Loader2, Plus, ShieldCheck, Upload } from "lucide-react";
@@ -260,7 +261,7 @@ export function AreaRedactor({ onUsed, initialFile }: AreaRedactorProps) {
           <span className="font-display text-lg font-bold text-navy" role={loading ? "status" : undefined}>
             {loading ? "Ouverture du PDF…" : "Déposez un PDF à censurer, ou cliquez pour le choisir"}
           </span>
-          {!loading && <span className="text-sm text-muted-foreground">Le fichier reste dans votre navigateur</span>}
+          {!loading && <span className="text-sm text-muted-foreground">Le fichier reste {LIEU_TRAITEMENT}</span>}
         </button>
         {pdfPicker}
         {errorBox}

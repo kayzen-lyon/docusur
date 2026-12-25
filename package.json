@@ -20,6 +20,7 @@
     "check:prerender": "node scripts/check-prerender.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "check:ocr": "node scripts/verify-ocr-assets.mjs",
+    "android": "npm run prebuild && vite build && cd mobile && npx cap sync android",
     "windows": "npm run build && node scripts/avec-moteur.mjs tauri build",
     "windows:test": "node scripts/preparer-bureau.mjs && node scripts/avec-moteur.mjs cargo test --release --workspace --manifest-path src-tauri/Cargo.toml"
   },

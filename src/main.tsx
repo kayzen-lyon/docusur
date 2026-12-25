@@ -3,7 +3,7 @@ import App from "./App.tsx";
 import "./index.css";
 import "./styles/polish.css";
 import "./styles/chrome.css";
-import { isDesktopApp } from "./lib/native";
+import { isDesktopApp, isNativeApp } from "./lib/native";
 import { purgeExpired } from "./lib/session-history";
 
 // L'historique récent est annoncé comme conservé une heure : la purge doit
@@ -20,5 +20,6 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 if (isDesktopApp()) document.documentElement.classList.add("bureau");
+if (isNativeApp()) document.documentElement.classList.add("mobile");
 
 createRoot(document.getElementById("root")!).render(<App />);

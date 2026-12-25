@@ -3,7 +3,7 @@
 import type { ProcessorFn, ProcessedResult } from './types';
 import { openPdf, savePdf, redactTerms } from './mupdf-engine';
 import { runQpdf, QpdfError } from './qpdf-engine';
-import { isNativeApp } from '../native';
+import { creerMoteurOcr } from './ocr-worker';
 import {
   loadPdfLib, withPdfJsDoc, isPdfFile, pdfBlob, formatBytes, outputName, baseName, textOption, flagOption,
   resolvePageSelection, renderPdfPage, canvasToBlob, releaseCanvas, yieldToEventLoop, pauseEvery,
@@ -330,7 +330,6 @@ export const pdfToWordReal: ProcessorFn = async (files, onProgress) => {
 // ==================== OCR toutes pages + PDF cherchable ====================
 export const ocrSearchable: ProcessorFn = async (files, onProgress, options) => {
   onProgress(3, 'Chargement du moteur OCR (auto-hébergé)…');
-  const Tesseract = await import('tesseract.js');
   const { PDFDocument } = await loadPdfLib();
   const file = files[0];
 
@@ -361,17 +360,7 @@ export const ocrSearchable: ProcessorFn = async (files, onProgress, options) => 
   };
 
   onProgress(15, 'Initialisation du moteur (langues locales)…');
-  const worker = await Tesseract.createWorker('fra+eng', 1, {
-    workerPath: '/tess/worker.min.js',
-    corePath: '/tess',
-    langPath: '/tessdata',
-    // L'APK Android décompresse les .gz à la construction : les données y
-    // sont servies sous « fra.traineddata ».
-    gzip: !isNativeApp(),
-    // Worker lancé depuis son fichier, pas depuis un blob : les extensions de
-    // navigateur refusent qu'un worker « blob » charge leurs fichiers.
-    workerBlobURL: false,
-  });
+  const worker = await creerMoteurOcr();
   // Le moteur est arrêté même si une page échoue : sinon le worker (plusieurs
   // dizaines de Mo) restait en mémoire.
   try {

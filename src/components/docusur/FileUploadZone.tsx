@@ -4,6 +4,7 @@ import type { ToolConfig } from '@/lib/pdf/types';
 import { formatAcceptList, intakeFiles, maxFilesOf } from '@/lib/ux/file-intake';
 import { describeFileCount, limitsSentence } from '@/lib/ux/tool-help';
 import { usePageFileDrop } from '@/hooks/use-page-file-drop';
+import { isNativeApp } from '@/lib/native';
 import { TECHNICAL_LIMITS } from '@/lib/limits';
 import { FileList } from './tool/FileList';
 
@@ -74,7 +75,9 @@ export const FileUploadZone = ({ config, files, onFilesChange }: FileUploadZoneP
       ? `Limite de ${max} fichiers atteinte`
       : files.length > 0
         ? config.multiple ? 'Ajouter d’autres fichiers' : 'Remplacer le fichier'
-        : config.multiple ? 'Déposez vos fichiers ici' : 'Déposez votre fichier ici';
+        : isNativeApp()
+          ? config.multiple ? 'Choisir des fichiers' : 'Choisir un fichier'
+          : config.multiple ? 'Déposez vos fichiers ici' : 'Déposez votre fichier ici';
 
   return (
     <div className="space-y-4">
@@ -112,13 +115,12 @@ export const FileUploadZone = ({ config, files, onFilesChange }: FileUploadZoneP
         <span className="block">
           <span className={`mb-1 block font-display font-bold text-navy ${files.length > 0 ? 'text-base' : 'text-xl'}`}>{title}</span>
           <span id={helpId} className="block text-sm text-muted-foreground">
-            Cliquez pour parcourir, glissez sur la page ou collez (Ctrl/⌘ + V)
+            {!isNativeApp() && 'Cliquez pour parcourir, glissez sur la page ou collez (Ctrl/⌘ + V)'}
             <span className="mt-1 block">
               {formats === 'tous les types de fichiers' ? 'Tous les types de fichiers' : formats}
               {' · '}
               {describeFileCount(config, planLimits.maxFilesPerTask)}
-              {' · '}
-              {limitsSentence(planLimits)}
+              {!isNativeApp() && ` · ${limitsSentence(planLimits)}`}
             </span>
           </span>
         </span>

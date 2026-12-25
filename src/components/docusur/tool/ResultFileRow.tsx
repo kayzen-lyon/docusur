@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Download, Eye, FileText, Loader2, Pencil } from "lucide-react";
+import { isNativeApp } from "@/lib/native";
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import type { ProcessedFile } from "@/lib/pdf/types";
 import { renameKeepingExtension, splitFilename } from "@/lib/ux/filename";
@@ -25,6 +26,9 @@ const isImageResult = (file: ProcessedFile) =>
 
 const isPdfResult = (file: ProcessedFile) =>
   (file.blob.type === "application/pdf" || /\.pdf$/i.test(file.filename)) && file.blob.size <= PDF_PREVIEW_MAX_BYTES;
+
+/** Sur Android, le fichier va dans Documents/DocuSûr : rien n'est téléchargé. */
+const ENREGISTRER = isNativeApp() ? "Enregistrer" : "Télécharger";
 
 const SMALL_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50";
@@ -183,10 +187,10 @@ export function ResultFileRow({ file, name, onRename }: ResultFileRowProps) {
             <button
               type="button"
               onClick={() => downloadBlob(file.blob, name)}
-              aria-label={`Télécharger ${name}`}
+              aria-label={`${ENREGISTRER} ${name}`}
               className="btn btn-primary h-11 px-5 text-sm"
             >
-              <Download className="h-4 w-4" aria-hidden="true" /> Télécharger
+              <Download className="h-4 w-4" aria-hidden="true" /> {ENREGISTRER}
             </button>
           </div>
         )}

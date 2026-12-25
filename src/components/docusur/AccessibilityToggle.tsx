@@ -1,31 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Accessibility, Eye, Moon, Type, ZoomIn, ZoomOut } from "lucide-react";
+import { SIZE_LABELS, useA11ySettings } from "@/hooks/use-a11y-settings";
 import { useThemeMode } from "./ThemeToggle";
-
-interface A11ySettings {
-  /** 0 = normal, 1 = grand, 2 = très grand. */
-  fontSize: number;
-  highContrast: boolean;
-  dyslexicFont: boolean;
-  oled: boolean;
-}
-
-const DEFAULTS: A11ySettings = { fontSize: 0, highContrast: false, dyslexicFont: false, oled: false };
-const SIZES = ["100%", "112%", "125%"];
-const SIZE_LABELS = ["Normal", "Grand", "Très grand"];
-
-/** Clé et format repris par public/theme-init.js, qui applique ces réglages avant le premier rendu. */
-const STORAGE_KEY = "docusur-a11y";
-
-function readSettings(): A11ySettings {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return { ...DEFAULTS, ...JSON.parse(stored) };
-  } catch {
-    // Stockage indisponible (navigation privée) : réglages par défaut.
-  }
-  return DEFAULTS;
-}
 
 const TOGGLE = "flex w-full min-h-11 items-center gap-3 rounded-xl border p-3 text-left text-sm font-semibold transition-colors";
 
@@ -36,27 +12,11 @@ const TOGGLE = "flex w-full min-h-11 items-center gap-3 rounded-xl border p-3 te
  */
 export function AccessibilityToggle() {
   const [open, setOpen] = useState(false);
-  const [settings, setSettings] = useState<A11ySettings>(readSettings);
+  const { settings, update, reset } = useA11ySettings();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   // Le noir pur ne s'applique que sous `.dark` : en thème clair, le bouton est désactivé.
   const oledAvailable = useThemeMode() === "dark";
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    } catch {
-      // Stockage indisponible : le réglage vaut pour la session.
-    }
-    const root = document.documentElement;
-    root.style.fontSize = SIZES[settings.fontSize] ?? "100%";
-    root.classList.toggle("high-contrast", settings.highContrast);
-    root.classList.toggle("dyslexic-font", settings.dyslexicFont);
-    root.classList.toggle("oled", settings.oled);
-  }, [settings]);
-
-  const update = <K extends keyof A11ySettings>(key: K, value: A11ySettings[K]) =>
-    setSettings((current) => ({ ...current, [key]: value }));
 
   // Échap et clic extérieur ferment le panneau.
   useEffect(() => {
@@ -176,7 +136,7 @@ export function AccessibilityToggle() {
 
           <button
             type="button"
-            onClick={() => setSettings(DEFAULTS)}
+            onClick={reset}
             className="min-h-11 w-full text-center text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
           >
             Réinitialiser

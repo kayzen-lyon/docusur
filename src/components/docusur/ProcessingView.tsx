@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileArchive, Loader2, ShieldCheck } from 'lucide-react';
+import { LIEU_TRAITEMENT } from '@/lib/native';
 import { useWindowProgress } from '@/hooks/use-window-progress';
 import { downloadBlob, formatFileSize } from '@/lib/pdf/download';
 import type { ProcessedResult } from '@/lib/pdf/types';
@@ -94,7 +95,7 @@ function ProgressPanel({ progress, status, onCancel }: Pick<ProcessingViewProps,
       </div>
       <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 text-emerald" aria-hidden="true" />
-        Traitement dans votre navigateur : aucun fichier n'est téléversé.
+        Traitement {LIEU_TRAITEMENT} : aucun fichier n'est téléversé.
       </p>
       {onCancel && (
         <div className="space-y-2">

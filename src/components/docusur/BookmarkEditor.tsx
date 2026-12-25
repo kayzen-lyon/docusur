@@ -1,3 +1,4 @@
+import { LIEU_TRAITEMENT } from "@/lib/native";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ClipboardPaste, Download, FileDown, IndentDecrease, IndentIncrease, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
@@ -173,7 +174,7 @@ export function BookmarkEditor({ onUsed, initialFile }: BookmarkEditorProps) {
           <span className="font-display text-lg font-bold text-navy" role={loading ? "status" : undefined}>
             {loading ? "Lecture des signets…" : "Déposez un PDF, ou cliquez pour le choisir"}
           </span>
-          {!loading && <span className="text-sm text-muted-foreground">Le fichier reste dans votre navigateur</span>}
+          {!loading && <span className="text-sm text-muted-foreground">Le fichier reste {LIEU_TRAITEMENT}</span>}
         </button>
         {pdfPicker}
         {errorBox}

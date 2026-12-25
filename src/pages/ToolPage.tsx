@@ -1,4 +1,4 @@
-import { LIEU_TRAITEMENT } from '@/lib/native';
+import { isNativeApp, LIEU_TRAITEMENT } from '@/lib/native';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Hourglass, RotateCcw, ShieldCheck } from 'lucide-react';
@@ -29,6 +29,7 @@ import { PdfEditor } from '@/components/docusur/PdfEditor';
 import { FormFiller } from '@/components/docusur/FormFiller';
 import { BookmarkEditor } from '@/components/docusur/BookmarkEditor';
 import { AreaRedactor } from '@/components/docusur/AreaRedactor';
+import { BarreHaut } from '@/components/docusur/mobile/BarreHaut';
 import { Breadcrumb } from '@/components/docusur/tool/Breadcrumb';
 import { ToolCard } from '@/components/docusur/ToolCard';
 import { FavoriteButton } from '@/components/docusur/tool/FavoriteButton';
@@ -40,6 +41,9 @@ import { toolOfferPrice } from '@/lib/seo/jsonld';
 type Stage = 'upload' | 'processing' | 'done' | 'error';
 
 const CUSTOM_TOOLS = new Set(['scanner-camera', 'editeur-pdf', 'remplir-formulaire', 'signets', 'censurer-zones']);
+
+// Application Android : l'outil seul, sans fil d'Ariane, aide ni liens du site.
+const MOBILE = isNativeApp();
 
 const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? '');
 
@@ -283,8 +287,15 @@ const ToolPageInner = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background py-6 sm:py-10">
+    <div className={MOBILE ? 'pb-4' : 'min-h-screen bg-background py-6 sm:py-10'}>
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        {MOBILE ? (
+          <>
+            <BarreHaut titre={tool.name} retour><FavoriteButton toolId={tool.id} toolName={tool.name} className="-mr-2" /></BarreHaut>
+            <p className="mb-4 text-muted-foreground">{tool.description}</p>
+            {config.limitation && <p role="note" className="mb-4 rounded-xl bg-primary/5 px-4 py-3 text-sm">{config.limitation}</p>}
+          </>
+        ) : (<>
         <Breadcrumb
           items={[
             { label: 'Accueil', to: '/' },
@@ -313,6 +324,7 @@ const ToolPageInner = () => {
           </div>
           <FavoriteButton toolId={tool.id} toolName={tool.name} withLabel />
         </header>
+        </>)}
 
         {!config.available ? (
           <div className="card-surface space-y-3 p-8 text-center">
@@ -337,7 +349,7 @@ const ToolPageInner = () => {
               <div className="space-y-6">
                 {handedOff > 0 && files.length > 0 && (
                   <p className="rounded-xl bg-secondary px-4 py-3 text-sm text-foreground">
-                    {handedOff > 1 ? `${handedOff} fichiers repris` : `« ${files[0].name} » repris`} sans quitter l'onglet.
+                    {handedOff > 1 ? `${handedOff} fichiers repris` : `« ${files[0].name} » repris`}{MOBILE ? '.' : " sans quitter l'onglet."}
                   </p>
                 )}
 
@@ -362,7 +374,7 @@ const ToolPageInner = () => {
                   </section>
                 )}
 
-                <section aria-label="Lancement" className="space-y-3">
+                <section aria-label="Lancement" className={MOBILE ? 'lancement-mobile space-y-2' : 'space-y-3'}>
                   {/* aria-disabled plutôt que disabled : le bouton reste atteignable au
                       clavier et sa raison d'indisponibilité est lue avec lui. */}
                   <button
@@ -383,14 +395,14 @@ const ToolPageInner = () => {
                     >
                       {disabledReason}
                     </p>
-                  ) : (
+                  ) : !MOBILE && (
                     <p className="hidden text-center text-xs text-muted-foreground sm:block">
                       Raccourci : <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-sans font-semibold">{isApple ? '⌘' : 'Ctrl'}</kbd>
                       {' + '}
                       <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-sans font-semibold">Entrée</kbd>
                     </p>
                   )}
-                  <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
+                  {!MOBILE && <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>
                       Traitement {LIEU_TRAITEMENT} : vos fichiers ne sont pas téléversés.{' '}
@@ -398,7 +410,7 @@ const ToolPageInner = () => {
                         Comment ça marche
                       </Link>
                     </span>
-                  </p>
+                  </p>}
                 </section>
               </div>
             )}
@@ -426,11 +438,11 @@ const ToolPageInner = () => {
               <p aria-hidden="true" className="mt-4 text-center text-sm text-muted-foreground">{notice}</p>
             )}
 
-            <ToolHelp config={config} toolId={id} />
+            {!MOBILE && <ToolHelp config={config} toolId={id} />}
           </>
         )}
 
-        {relatedTools.length > 0 && (
+        {!MOBILE && relatedTools.length > 0 && (
           <section aria-labelledby="outils-proches" className="mt-14 border-t border-border pt-10">
             <h2 id="outils-proches" className="mb-5 text-2xl">Outils de la même famille</h2>
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
@@ -450,7 +462,7 @@ const ToolPageInner = () => {
         )}
         {(() => {
           const metiers = METIERS.filter((m) => m.sections.some((section) => section.tools.includes(tool.id)));
-          if (!metiers.length) return null;
+          if (MOBILE || !metiers.length) return null;
           return (
             <nav aria-label="Pages métier qui utilisent cet outil" className="mt-8 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-foreground">Par métier :</span>

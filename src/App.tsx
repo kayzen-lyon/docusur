@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/docusur/ErrorBoundary";
 import { Layout } from "@/components/docusur/Layout";
 import { FAMILIES } from "@/lib/seo/families";
-import { isDesktopApp } from "@/lib/native";
+import { isDesktopApp, isNativeApp } from "@/lib/native";
 import Index from "./pages/Index";
 
 // L'accueil est chargé d'emblée ; les autres pages le sont à la demande,
@@ -28,6 +28,9 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 // Barre de titre, menu du clic droit… : seulement dans l'application Windows.
 const Bureau = isDesktopApp() ? lazy(() => import("@/components/docusur/bureau/Bureau")) : null;
 
+// Application Android : ses propres écrans, sans l'habillage du site.
+const AppMobile = isNativeApp() ? lazy(() => import("@/components/docusur/mobile/AppMobile")) : null;
+
 const App = () => (
   // `reducedMotion="user"` : les animations respectent le réglage
   // « réduire les animations » du système, y compris celles en boucle.
@@ -38,6 +41,7 @@ const App = () => (
         {Bureau && <Suspense fallback={null}><Bureau /></Suspense>}
         <ErrorBoundary>
           <Suspense fallback={null}>
+            {AppMobile ? <AppMobile /> : (
             <Routes>
               <Route path="/" element={<Layout />}>
                 {/* L'accueil présente le site : l'application installée s'ouvre sur les outils. */}
@@ -61,6 +65,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
+            )}
           </Suspense>
         </ErrorBoundary>
       </BrowserRouter>

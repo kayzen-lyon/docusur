@@ -58,6 +58,18 @@ describe("caviardage MuPDF", () => {
     expect(await textOf(result)).not.toContain("ZQX7");
   });
 
+  it("censure un terme quelles que soient ses majuscules", async () => {
+    const doc = await openPdf(await pdfWith(["Dupont", "DUPONT", "dupont", "voisin"]));
+    const report = await redactTerms(doc, ["dupont"]);
+    const result = savePdf(doc, "garbage=compact");
+    doc.destroy();
+
+    expect(report.incomplete).toBe(false);
+    const text = await textOf(result);
+    expect(text).not.toMatch(/dupont/i);
+    expect(text).toContain("voisin");
+  });
+
   it("ne signale rien quand le terme est absent", async () => {
     const doc = await openPdf(await pdfWith(["Bonjour"]));
     const pages: number[] = [];

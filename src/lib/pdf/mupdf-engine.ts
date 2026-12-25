@@ -34,6 +34,8 @@ export async function openPdf(bytes: ArrayBuffer | Uint8Array): Promise<MuDoc> {
 
 // MuPDF renvoie au plus 500 résultats par recherche : on recommence tant qu'il en trouve.
 const MAX_ROUNDS = 20;
+/** Depuis MuPDF 1.28, la recherche distingue par défaut les majuscules : « dupont » laisserait « Dupont » lisible. */
+const SEARCH_OPTIONS = 'ignore-case';
 /** Seuls les pixels couverts d'une image sont noircis ; l'image entière n'est pas retirée. */
 const REDACT_IMAGE_PIXELS = 2;
 
@@ -65,7 +67,7 @@ export async function redactTerms(
       for (let round = 0; round < MAX_ROUNDS; round++) {
         let found = 0;
         for (const term of terms) {
-          for (const quads of page.search(term, '')) {
+          for (const quads of page.search(term, SEARCH_OPTIONS)) {
             if (!quads.length) continue;
             page.createAnnotation("Redact").setQuadPoints(quads);
             found++;

@@ -1,6 +1,6 @@
 [package]
 name = "docusur"
-version = "1.1.0"
+version = "1.2.0"
 description = "DocuSûr pour Windows : tous les outils PDF, hors ligne, sur votre ordinateur."
 authors = ["KAYZEN EI"]
 license = "AGPL-3.0-or-later"
@@ -12,10 +12,15 @@ publish = false
 tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
+flate2 = "1"
+moteur = { path = "crates/moteur" }
 percent-encoding = "2.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 tauri = { version = "2.13", features = [] }
 tauri-plugin-opener = "2.7"
 tauri-plugin-single-instance = "2.5"
+tauri-plugin-window-state = "2.5"
 
 [profile.release]
 codegen-units = 1
@@ -23,3 +28,20 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+[workspace]
+members = ["crates/moteur"]
+
+# Le reste vise un petit programme ; ces paquets, eux, encodent les images.
+[profile.release.package.moteur]
+opt-level = 3
+[profile.release.package.jpeg-encoder]
+opt-level = 3
+[profile.release.package.png]
+opt-level = 3
+[profile.release.package.fdeflate]
+opt-level = 3
+[profile.release.package.simd-adler32]
+opt-level = 3
+[profile.release.package.crc32fast]
+opt-level = 3

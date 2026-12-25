@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileArchive, Loader2, ShieldCheck } from 'lucide-react';
+import { useWindowProgress } from '@/hooks/use-window-progress';
 import { downloadBlob, formatFileSize } from '@/lib/pdf/download';
 import type { ProcessedResult } from '@/lib/pdf/types';
 import { uniqueNames } from '@/lib/ux/filename';
@@ -225,6 +226,7 @@ function ResultPanel({ result, onReset, inputFiles, toolId }: Pick<ProcessingVie
 
 /** Les trois états d'un traitement : en cours, échec, résultat. */
 export const ProcessingView = ({ progress, status, result, error, onReset, onRetry, onCancel, inputFiles, toolId }: ProcessingViewProps) => {
+  useWindowProgress(!error && !result, Boolean(error || result), progress);
   if (error) return <ErrorPanel error={error} onReset={onReset} onRetry={onRetry} />;
   if (!result) return <ProgressPanel progress={progress} status={status} onCancel={onCancel} />;
   return <ResultPanel result={result} onReset={onReset} inputFiles={inputFiles} toolId={toolId} />;

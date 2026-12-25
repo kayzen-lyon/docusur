@@ -14,7 +14,9 @@ export type ProgressCallback = (progress: number, status?: string) => void;
 export type ProcessorFn = (
   files: File[],
   onProgress: ProgressCallback,
-  options?: Record<string, string | number>
+  options?: Record<string, string | number>,
+  /** Arrête le traitement, pour les outils qui le permettent. */
+  signal?: AbortSignal,
 ) => Promise<ProcessedResult>;
 
 export interface ToolOption {

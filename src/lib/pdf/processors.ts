@@ -1,3 +1,4 @@
+import { avecMoteurNatif } from '@/lib/moteur/registre';
 import type { ProcessorFn, ProcessedResult } from './types';
 import {
   pdfBlob, loadPdfLib, loadPdfDoc, withPdfJsDoc, htmlToPlainText, embedTextFonts, fitText, groupTextLines, diffLines,
@@ -770,7 +771,7 @@ const lazyNew4 = (name: string): ProcessorFn => async (files, onProgress, option
   return mod.wave4[name](files, onProgress, options);
 };
 
-export const processors: Record<string, ProcessorFn> = {
+export const processors = avecMoteurNatif({
   // ---- Existants ----
   fusionner: mergePdfs,
   diviser: splitPdf,
@@ -867,4 +868,4 @@ export const processors: Record<string, ProcessorFn> = {
     (await import('./mail-merge')).mailMerge(files, onProgress, options),
   'verifier-signature': async (files, onProgress, options) =>
     (await import('./signature-verify')).verifySignatures(files, onProgress, options),
-};
+});

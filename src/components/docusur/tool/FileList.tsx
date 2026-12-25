@@ -137,6 +137,7 @@ export function FileList({ files, onChange, reorderable, onAnnounce }: FileListP
           return (
             <li
               key={key}
+              data-menu={file.name}
               draggable={canReorder}
               onDragStart={(event) => {
                 if (!canReorder) return;
@@ -214,6 +215,7 @@ export function FileList({ files, onChange, reorderable, onAnnounce }: FileListP
                 type="button"
                 onClick={() => remove(index)}
                 aria-label={`Retirer ${file.name}`}
+                data-menu-danger=""
                 className={`${ICON_BUTTON} hover:bg-destructive/10 hover:text-destructive`}
               >
                 <X className="h-4 w-4" aria-hidden="true" />

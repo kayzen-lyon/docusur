@@ -1,3 +1,4 @@
+import { LIEU_TRAITEMENT } from "@/lib/native";
 import { useMemo, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { Clock, Star } from "lucide-react";
@@ -153,8 +154,8 @@ const ToolsPage = ({ family }: { family?: ToolFamily }) => {
         <h1 className="mb-3 text-3xl md:text-5xl">{heading}</h1>
         <p className="measure text-base text-muted-foreground md:text-lg">
           {family
-            ? `${family.blurb} Tout se passe dans votre navigateur : vos fichiers ne sont pas téléversés.`
-            : `${tools.length} outils pour organiser, convertir, modifier et protéger vos documents. Tout se passe dans votre navigateur : vos fichiers ne sont pas téléversés.`}
+            ? `${family.blurb} Tout se passe ${LIEU_TRAITEMENT}\u00a0: vos fichiers ne sont pas téléversés.`
+            : `${tools.length} outils pour organiser, convertir, modifier et protéger vos documents. Tout se passe ${LIEU_TRAITEMENT}\u00a0: vos fichiers ne sont pas téléversés.`}
         </p>
       </header>
 

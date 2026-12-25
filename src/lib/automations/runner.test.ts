@@ -156,3 +156,35 @@ describe('runRecipe', () => {
     expect('notes' in o && o.notes).toEqual([]);
   });
 });
+
+describe('runRecipe en parallèle', () => {
+  it("traite plusieurs fichiers à la fois et garde l'ordre des résultats", async () => {
+    let active = 0;
+    let peak = 0;
+    const compress: ProcessorFn = async (files) => {
+      peak = Math.max(peak, ++active);
+      // Le premier fichier finit en dernier.
+      await new Promise((r) => setTimeout(r, files[0].name === 'a.pdf' ? 30 : 5));
+      active--;
+      if (files[0].name === 'b.pdf') throw new Error('PDF illisible');
+      return { files: [out(`c-${files[0].name}`)] };
+    };
+    const seen: number[] = [];
+    const report = await runRecipe(recipe('compresser'), ['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf'].map(pdf), 'separate', {},
+      { concurrency: 2, registry: { compresser: compress }, onProgress: (p) => seen.push(p.percent) });
+    expect(peak).toBe(2);
+    expect(report.outcomes.map((o) => o.source)).toEqual(['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf']);
+    expect(report.outcomes.map((o) => 'failure' in o)).toEqual([false, true, false, false]);
+    expect(seen).toEqual([...seen].sort((x, y) => x - y));
+    expect(seen.at(-1)).toBe(100);
+  });
+
+  it('annulation : aucun résultat et aucun nouveau fichier entamé', async () => {
+    const ctrl = new AbortController();
+    const compress = vi.fn<ProcessorFn>(async () => { ctrl.abort(); return { files: [out('x.pdf')] }; });
+    const report = await runRecipe(recipe('compresser'), ['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf'].map(pdf), 'separate', {},
+      { concurrency: 2, signal: ctrl.signal, registry: { compresser: compress } });
+    expect(report).toEqual({ outcomes: [], cancelled: true });
+    expect(compress.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+});

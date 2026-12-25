@@ -9,6 +9,7 @@ import { Seo } from "./Seo";
 import { TopBanner } from "./TopBanner";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { AccessibilityToggle } from "./AccessibilityToggle";
+import { isDesktopApp } from "@/lib/native";
 
 export function Layout() {
   return (
@@ -21,7 +22,8 @@ export function Layout() {
       <ScrollToTop />
       <CommandPaletteLoader />
       <PwaUpdater />
-      <TopBanner />
+      {/* Dans l'application Windows, la barre de titre prend cette place. */}
+      {!isDesktopApp() && <TopBanner />}
       <ScrollProgressBar />
       <Header />
       {/* Le décalage suit les jetons --topbanner-h et --header-h : si le bandeau

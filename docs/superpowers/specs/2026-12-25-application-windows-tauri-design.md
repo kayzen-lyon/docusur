@@ -1,6 +1,7 @@
 # Application Windows en Tauri 2 et Rust — conception
 
-Date : 25 décembre 2026. Statut : validée ; **étape 1 réalisée, publiée en version 1.1.0**.
+Date : 25 décembre 2026. Statut : validée ; **étape 1 réalisée, publiée en version 1.1.0** ;
+**étape 2 réalisée, version 1.2.0 prête, non publiée**.
 Choix déjà validé par Tarek : Tauri + Rust, plutôt que Flutter + Rust.
 
 ## Intention
@@ -97,6 +98,46 @@ Deux défauts d'Electron sont corrigés : la conversion HEIC, bloquée par la po
 de sécurité, et l'appareil photo, toujours refusé. Les favoris et réglages de la
 version 1.0 ne sont pas repris : ils sont enregistrés dans Electron.
 
+## Résultats de l'étape 2
+
+Durées relevées dans l'application le 25 décembre 2026, du clic à l'affichage du résultat,
+avec un rapport de 200 pages et un scan de 8 pages.
+
+| Traitement | Moteur du site | Rust | Retenu |
+|---|---|---|---|
+| Compresser en images, rapport | 9,6 s | 2,7 s | Rust |
+| Compresser en images, scan | 2,0 à 5,4 s | 0,6 à 0,8 s | Rust |
+| Convertir en JPG, rapport | 12,1 s | 3,2 s | Rust |
+| Reconnaître le texte, scan | 15,2 s | 3,9 s | Rust |
+| Censurer, rapport | 1,2 à 2,0 s | 1,0 à 1,1 s | Rust |
+| Extraire 100 pages | 0,8 s | 0,4 à 0,7 s | Rust |
+| Diviser en 200 fichiers | la page s'arrête (3 essais sur 3) | 3,1 à 3,8 s | Rust |
+| Compresser sans perte, rapport | 0,7 à 0,9 s | 0,7 à 0,9 s | site |
+| Compresser sans perte, scan | 0,1 à 0,2 s | 0,6 à 0,9 s | site |
+| Fusionner 3 documents | 0,9 à 1,0 s | 1,4 à 1,6 s | site |
+
+Le trajet du document vers le moteur coûte 0,1 à 0,6 s : la fusion et la compression
+sans perte, déjà rapides, restent donc sur le moteur du site. Leur version Rust existe
+et servira au clic droit de l'Explorateur (étape 3), où ce trajet disparaît.
+À résultat comparé : mêmes pages, même texte et mêmes liens. Le site n'ayant pas pu
+diviser le rapport, ce résultat-là n'a été contrôlé que par les tests du moteur.
+
+Écarts avec la conception :
+- Le moteur tourne dans un processus séparé : un document qui le fait planter n'arrête
+  pas l'application. Un moteur est tenu prêt d'avance, car Windows met 0,25 s à le lancer.
+- L'interface dépose le document et reçoit un numéro, au lieu de transmettre un chemin.
+- En cas de panne du moteur, la version du site prend le relais. `verifier-bureau.mjs`
+  la signale désormais comme un échec.
+- La barre de titre de l'étape 4 est avancée : barre et boutons dessinés par l'application,
+  menu du clic droit, messages d'enregistrement, confirmation avant de fermer pendant un
+  traitement, avancement dans la barre des tâches, taille et place de la fenêtre retenues.
+- L'application s'ouvre sur les outils, sans le bandeau publicitaire du site.
+
+Installateur : 32 Mo (28 Mo en 1.1).
+
+Défaut trouvé en comparant les moteurs, et corrigé sur le site : depuis MuPDF 1.28.6,
+la censure ignorait les mots écrits avec une autre casse que le terme saisi.
+
 ## Bibliothèques
 
 - `tauri` 2.13 et ses extensions officielles (instance unique, ouverture, dialogue).
@@ -128,9 +169,7 @@ version 1.0 ne sont pas repris : ils sont enregistrés dans Electron.
   version au code fermé demanderait une licence commerciale.
 - **WebView2** est présent sur Windows 10 et 11 à jour. L'installateur le télécharge
   s'il manque ; un poste ancien sans Internet demandera une installation à part.
-- **Risque principal.** La compilation de `mupdf` sous Windows n'a pas encore été
-  essayée. C'est la première vérification de l'étape 2 ; en cas d'échec, le repli est
-  `pdfium-render` pour le rendu et `qpdf` pour la structure, la censure restant en WebAssembly.
+- **Compilation.** `mupdf` demande libclang sous Windows : `scripts/avec-moteur.mjs` l'installe.
 
 ## Décisions prises pour avancer
 

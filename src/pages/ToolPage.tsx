@@ -1,3 +1,4 @@
+import { LIEU_TRAITEMENT } from '@/lib/native';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Hourglass, RotateCcw, ShieldCheck } from 'lucide-react';
@@ -104,6 +105,7 @@ const ToolPageInner = () => {
   // un résultat qui arrive avec un ancien numéro est ignoré (ni affichage,
   // ni écriture dans l'historique).
   const runId = useRef(0);
+  const enCours = useRef<AbortController | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const returnedToForm = useRef(false);
   const reasonId = useId();
@@ -172,6 +174,8 @@ const ToolPageInner = () => {
     if (!(await essaiKayzen(id))) return;
     const run = ++runId.current;
     const stale = () => runId.current !== run;
+    const arret = new AbortController();
+    enCours.current = arret;
     // Seuls les listes de choix et les nombres sont retenus (voir option-persistence).
     saveOptions(id, config.options, options);
     setNudge(false);
@@ -188,7 +192,7 @@ const ToolPageInner = () => {
         if (stale()) return;
         setProgress(p);
         if (s) setStatus(s);
-      }, options);
+      }, options, arret.signal);
       if (stale()) return;
       setResult(res);
       setStage('done');
@@ -206,6 +210,7 @@ const ToolPageInner = () => {
 
   const backToForm = (message: string, keepFiles: boolean) => {
     runId.current += 1;
+    enCours.current?.abort();
     returnedToForm.current = true;
     if (!keepFiles) setFiles([]);
     setStage('upload');
@@ -218,6 +223,9 @@ const ToolPageInner = () => {
   const handleReset = () => backToForm('', false);
   const handleRetry = () => backToForm('', true);
   const handleCancel = () => backToForm('Traitement abandonné : son résultat sera ignoré. Vos fichiers et réglages sont conservés.', true);
+
+  // Quitter l'outil arrête le traitement : son résultat n'aurait plus d'écran.
+  useEffect(() => () => enCours.current?.abort(), [id]);
 
   // Au retour sur le formulaire, le focus revient au titre de l'outil.
   useEffect(() => {
@@ -385,7 +393,7 @@ const ToolPageInner = () => {
                   <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>
-                      Traitement dans votre navigateur : vos fichiers ne sont pas téléversés.{' '}
+                      Traitement {LIEU_TRAITEMENT} : vos fichiers ne sont pas téléversés.{' '}
                       <Link to="/securite" className="font-semibold text-primary underline-offset-4 hover:underline">
                         Comment ça marche
                       </Link>

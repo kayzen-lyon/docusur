@@ -67,6 +67,10 @@ function subscribe(listener: () => void) {
   };
 }
 
+export function toggleThemeMode() {
+  setMode(mode === "dark" ? "light" : "dark");
+}
+
 export function useThemeMode(): Mode {
   return useSyncExternalStore(
     subscribe,
@@ -85,7 +89,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={() => setMode(current === "dark" ? "light" : "dark")}
+      onClick={toggleThemeMode}
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
       aria-label="Thème sombre"
       aria-pressed={current === "dark"}

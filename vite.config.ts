@@ -148,6 +148,8 @@ export default defineConfig({
     headers: securityHeaders,
   },
   server: {
+    // Fichiers de compilation Rust, verrouillés pendant la fabrication.
+    watch: { ignored: ["**/src-tauri/**"] },
     // `localhost` et non `::` : le serveur de développement n'a pas à être
     // joignable depuis le réseau local.
     host: "localhost",

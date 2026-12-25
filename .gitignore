@@ -25,5 +25,6 @@ blob-report
 src-tauri/target
 src-tauri/gen
 src-tauri/app
+src-tauri/.outils
 extension/release
 mobile/node_modules

@@ -206,6 +206,8 @@ try {
   page.on("pageerror", (e) => erreurs.push(e.message));
   // Le script du compte KAYZEN est volontairement bloqué hors ligne.
   page.on("console", (m) => m.type() === "error" && !m.text().includes("kayzen-lyon.com") && erreurs.push(m.text()));
+  // Le site prend le relais d'un moteur en panne : ici, la panne doit se voir.
+  page.on("console", (m) => m.text().startsWith("Moteur natif en échec") && erreurs.push(m.text()));
   page.on("response", (r) => /^https?:/.test(r.url()) && !r.url().startsWith(ORIGINE) && erreurs.push(`requête externe ${r.url()}`));
 
   await page.goto(`${ORIGINE}/outils`, { waitUntil: "load" });

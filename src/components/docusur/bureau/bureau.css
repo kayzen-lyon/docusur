@@ -1,0 +1,140 @@
+/* Application Windows : barre de titre, menu du clic droit, défilement.
+   La classe « bureau » est posée sur <html> par src/main.tsx. */
+
+html.bureau { --topbanner-h: 40px; scrollbar-width: none; }
+html.bureau::-webkit-scrollbar { display: none; }
+
+/* On ne sélectionne que ce qui se lit, et rien ne se décolle au glisser. */
+html.bureau :is(header, nav, button, label, summary, legend, [role="tab"]) { user-select: none; }
+html.bureau :is(a, img) { -webkit-user-drag: none; }
+
+html.bureau .acces-flottant { bottom: 1.25rem; left: 1.25rem; }
+
+/* --- Barre de titre --- */
+.barre-titre {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 300;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  height: 40px;
+  background: hsl(var(--background));
+  border-bottom: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  user-select: none;
+  pointer-events: auto;
+}
+.barre-titre[data-active="false"] > * { opacity: 0.55; }
+.barre-titre[data-active="false"]:hover > * { opacity: 1; }
+
+/* La zone cliquable va jusqu'au bord et au coin ; seule la pastille se voit. */
+.barre-bouton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  color: hsl(var(--muted-foreground));
+}
+.barre-bouton > span,
+.barre-nav {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  border-radius: 9px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.barre-nav { color: hsl(var(--muted-foreground)); }
+.barre-nav:disabled { opacity: 0.35; }
+.barre-bouton:hover > span,
+.barre-nav:hover:not(:disabled) { background: hsl(var(--foreground) / 0.08); color: hsl(var(--foreground)); }
+.barre-bouton:active > span,
+.barre-nav:active:not(:disabled) { background: hsl(var(--foreground) / 0.14); }
+.barre-bouton[data-danger]:hover > span { background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); }
+.barre-bouton[data-danger]:active > span { background: hsl(var(--destructive) / 0.85); }
+.barre-bouton:focus-visible { outline: none; box-shadow: none; }
+.barre-bouton:focus-visible > span,
+.barre-nav:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; box-shadow: none; }
+/* La contraction des boutons du site décalerait le coin de la fenêtre. */
+.barre-titre button:not(:disabled):not([data-state]):active { transform: none; }
+
+/* --- Menu du clic droit --- */
+.menu-app {
+  z-index: 310;
+  min-width: 15rem;
+  max-width: 21rem;
+  padding: 6px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  box-shadow: 0 16px 40px -12px hsl(214 40% 15% / 0.28), 0 3px 10px hsl(214 40% 15% / 0.08);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  user-select: none;
+  outline: none;
+  transform-origin: var(--radix-context-menu-content-transform-origin);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-app { animation: menu-app-entree 0.14s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+@keyframes menu-app-entree { from { opacity: 0; transform: scale(0.96); } }
+.menu-titre {
+  overflow: hidden;
+  padding: 6px 10px 7px;
+  font: 700 12px/1.3 'Outfit', system-ui, sans-serif;
+  color: hsl(var(--navy));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: default;
+  outline: none;
+}
+.menu-icone { display: grid; flex: none; width: 17px; place-items: center; color: hsl(var(--muted-foreground)); }
+.menu-icone svg { width: 17px; height: 17px; stroke-width: 1.8; color: inherit; fill: none; }
+.menu-ligne kbd { font: 400 12px/1 'Segoe UI', system-ui, sans-serif; color: hsl(var(--muted-foreground)); }
+.menu-ligne[data-highlighted] { background: hsl(var(--primary) / 0.1); box-shadow: none; }
+.menu-ligne[data-highlighted] .menu-icone { color: hsl(var(--primary)); }
+.menu-ligne[data-danger] { color: hsl(var(--destructive)); }
+.menu-ligne[data-danger][data-highlighted] { background: hsl(var(--destructive) / 0.1); }
+.menu-ligne[data-danger] .menu-icone { color: inherit; }
+.menu-ligne[data-disabled] { opacity: 0.42; }
+.menu-trait { height: 1px; margin: 5px 10px; background: hsl(var(--border)); }
+
+/* --- Messages d'enregistrement --- */
+.toast-action {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font: 600 13px/1 'Outfit', system-ui, sans-serif;
+  color: hsl(var(--primary));
+}
+.toast-action:hover { background: hsl(var(--primary) / 0.1); }
+
+/* --- Défilement --- */
+.barre-defilement { position: fixed; inset: 40px 0 0 auto; z-index: 70; width: 14px; }
+.barre-defilement > div { position: relative; }
+.barre-defilement > div::after {
+  content: "";
+  position: absolute;
+  inset: 3px 4px 3px 5px;
+  border-radius: 9px;
+  background: hsl(var(--border-strong) / 0.55);
+  transition: inset 0.14s ease, background-color 0.14s ease;
+}
+.barre-defilement:hover > div::after,
+.barre-defilement:active > div::after { inset: 3px 3px 3px 2px; background: hsl(var(--border-strong)); }
+
+@media (forced-colors: active) {
+  .menu-ligne[data-highlighted] { outline: 2px solid Highlight; }
+  .barre-defilement > div::after { background: ButtonText; }
+}

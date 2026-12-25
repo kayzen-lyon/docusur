@@ -8,3 +8,6 @@ export function isNativeApp(): boolean {
 export function isDesktopApp(): boolean {
   return (globalThis as { __DOCUSUR_BUREAU__?: boolean }).__DOCUSUR_BUREAU__ === true;
 }
+
+/** Où se fait le traitement, dans les mots de l'utilisateur. */
+export const LIEU_TRAITEMENT = isDesktopApp() ? 'sur votre ordinateur' : 'dans votre navigateur';

@@ -1,10 +1,11 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/docusur/ErrorBoundary";
 import { Layout } from "@/components/docusur/Layout";
 import { FAMILIES } from "@/lib/seo/families";
+import { isDesktopApp } from "@/lib/native";
 import Index from "./pages/Index";
 
 // L'accueil est chargé d'emblée ; les autres pages le sont à la demande,
@@ -24,17 +25,23 @@ const MetiersPage = lazy(() => import("./pages/MetiersPage"));
 const MetierPage = lazy(() => import("./pages/MetierPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
+// Barre de titre, menu du clic droit… : seulement dans l'application Windows.
+const Bureau = isDesktopApp() ? lazy(() => import("@/components/docusur/bureau/Bureau")) : null;
+
 const App = () => (
   // `reducedMotion="user"` : les animations respectent le réglage
   // « réduire les animations » du système, y compris celles en boucle.
   <MotionConfig reducedMotion="user">
     <TooltipProvider>
       <BrowserRouter>
+        {/* Hors de ErrorBoundary : la fenêtre se ferme même si une page échoue. */}
+        {Bureau && <Suspense fallback={null}><Bureau /></Suspense>}
         <ErrorBoundary>
           <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Layout />}>
-                <Route index element={<Index />} />
+                {/* L'accueil présente le site : l'application installée s'ouvre sur les outils. */}
+                <Route index element={isDesktopApp() ? <Navigate to="/outils" replace /> : <Index />} />
                 <Route path="outils" element={<ToolsPage />} />
                 {FAMILIES.map((family) => (
                   <Route key={family.path} path={family.path.slice(1)} element={<ToolsPage key={family.path} family={family} />} />

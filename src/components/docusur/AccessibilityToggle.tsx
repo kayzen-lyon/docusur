@@ -81,7 +81,7 @@ export function AccessibilityToggle() {
   return (
     <div
       ref={rootRef}
-      className="no-print fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.5rem,env(safe-area-inset-left))] z-50 md:bottom-[calc(8rem+env(safe-area-inset-bottom,0px))] md:left-[max(1.5rem,env(safe-area-inset-left))]"
+      className="acces-flottant no-print fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-[max(0.5rem,env(safe-area-inset-left))] z-50 md:bottom-[calc(8rem+env(safe-area-inset-bottom,0px))] md:left-[max(1.5rem,env(safe-area-inset-left))]"
     >
       <button
         ref={buttonRef}

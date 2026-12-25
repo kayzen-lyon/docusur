@@ -102,7 +102,7 @@ export function ResultFileRow({ file, name, onRename }: ResultFileRowProps) {
   const thumb = file.preview || thumbUrl;
 
   return (
-    <li className="rounded-xl border border-border bg-background p-3">
+    <li data-menu={name} className="rounded-xl border border-border bg-background p-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary">
           {thumb ? (
@@ -158,7 +158,7 @@ export function ResultFileRow({ file, name, onRename }: ResultFileRowProps) {
               <span className="hidden sm:inline">Renommer</span>
             </button>
             {isTextResult(file) && (
-              <button type="button" onClick={copyText} aria-label={`Copier le texte de ${name}`} className={SMALL_BUTTON}>
+              <button type="button" onClick={copyText} aria-label={`Copier le texte de ${name}`} data-menu-label="Copier le texte" className={SMALL_BUTTON}>
                 {copyState === "done" ? <Check className="h-4 w-4 text-emerald" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                 <span>{copyState === "done" ? "Copié" : "Copier"}</span>
               </button>
@@ -169,6 +169,7 @@ export function ResultFileRow({ file, name, onRename }: ResultFileRowProps) {
                 onClick={showPdfPreview}
                 disabled={previewState === "loading"}
                 aria-label={`Afficher un aperçu de la première page de ${name}`}
+                data-menu-label="Afficher un aperçu"
                 className={SMALL_BUTTON}
               >
                 {previewState === "loading" ? (

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Clock, Search, X } from "lucide-react";
 import { AGENCY_LINKS, APPOINTMENT_LABEL, FEATURED_APPS, GROUP_LINKS, QUOTE_LABEL } from "@/lib/group";
-import { POPULAR_TOOLS } from "./sections/categories";
+import { POPULAR_TOOLS, TOOL_CATEGORIES } from "./sections/categories";
 
 const PILLS = [
   { to: "/outils", label: "Tous les outils" },
@@ -142,6 +142,25 @@ export function MobileMenu({ open, currentPath, onClose, onOpenHistory }: Mobile
                   >
                     <tool.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     {tool.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="mobile-familles">
+            <h2 id="mobile-familles" className={SECTION_TITLE}>Familles d'outils</h2>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {TOOL_CATEGORIES.map((category) => (
+                <li key={category.path}>
+                  <Link
+                    to={category.path}
+                    onClick={onClose}
+                    className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-card px-3 text-sm font-semibold leading-tight text-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <category.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    {category.name}
+                    <span className="ml-auto text-xs text-muted-foreground">{category.tools.length} outils</span>
                   </Link>
                 </li>
               ))}

@@ -104,6 +104,43 @@ const FOLLOW_UP_PRIORITY = [
   'jpg-pdf', 'image-compresser', 'image-convertir', 'ocr',
 ];
 
+/** Outils proposés en premier pour un fichier déposé dans le catalogue. */
+const START_PRIORITY = [
+  'editeur-pdf', 'compresser', 'pdf-word', 'fusionner', 'signer', 'proteger', 'ocr',
+  'jpg-pdf', 'image-compresser', 'image-convertir', 'word-pdf', 'excel-pdf', 'ppt-pdf',
+];
+
+/** Vrai si l'outil accepte tous ces fichiers, par leur type et par leur nombre. */
+function acceptsAll(files: readonly { name: string }[], config: ToolConfig | undefined): config is ToolConfig {
+  if (!config || !config.available || files.length > maxFilesOf(config)) return false;
+  const extensions = acceptedExtensions(config.accept);
+  // Un outil qui accepte « tout » (empreinte) n'est pas une suggestion utile par défaut.
+  return extensions.length > 0 && files.every((file) => isAcceptedName(file.name, extensions));
+}
+
+/** Tri stable : outils prioritaires d'abord, puis l'ordre du catalogue. */
+function rankTools<T extends { id: string }>(tools: readonly T[], priority: readonly string[]): T[] {
+  const rank = (id: string) => {
+    const position = priority.indexOf(id);
+    return position === -1 ? priority.length : position;
+  };
+  return [...tools].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+/** Outils qui peuvent ouvrir les fichiers déposés dans le catalogue, éditeurs compris. */
+export function toolsForFiles<T extends { id: string }>(
+  files: readonly { name: string }[],
+  tools: readonly T[],
+  configs: Record<string, ToolConfig | undefined>,
+): T[] {
+  if (files.length === 0) return [];
+  const matches = tools.filter((tool) => {
+    const config = configs[tool.id];
+    return acceptsAll(files, config) && (!config.noInput || config.opensFile === true);
+  });
+  return rankTools(matches, START_PRIORITY);
+}
+
 /**
  * Outils capables de recevoir ces fichiers tels quels : tous les fichiers
  * doivent être d'un type accepté, et leur nombre compatible avec l'outil.
@@ -116,23 +153,10 @@ export function compatibleTools<T extends { id: string }>(
 ): T[] {
   if (files.length === 0) return [];
   const matches = tools.filter((tool) => {
-    if (tool.id === currentToolId) return false;
     const config = configs[tool.id];
-    if (!config || !config.available || config.noInput) return false;
-    if (files.length > maxFilesOf(config)) return false;
-    const extensions = acceptedExtensions(config.accept);
-    // Un outil qui accepte « tout » (empreinte) n'est pas une suite utile par défaut.
-    if (extensions.length === 0) return false;
-    return files.every((file) => isAcceptedName(file.name, extensions));
+    return tool.id !== currentToolId && acceptsAll(files, config) && !config.noInput;
   });
-  const rank = (id: string) => {
-    const position = FOLLOW_UP_PRIORITY.indexOf(id);
-    return position === -1 ? FOLLOW_UP_PRIORITY.length : position;
-  };
-  return matches
-    .map((tool, position) => ({ tool, position }))
-    .sort((a, b) => rank(a.tool.id) - rank(b.tool.id) || a.position - b.position)
-    .map((entry) => entry.tool);
+  return rankTools(matches, FOLLOW_UP_PRIORITY);
 }
 
 // Clé React stable par fichier : deux fichiers identiques (même nom, même

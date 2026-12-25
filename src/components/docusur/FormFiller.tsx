@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Download, FileDown, FileUp, Loader2, Upload } from "lucide-react";
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import { checkFileSizes } from "@/lib/pdf/shared";
@@ -10,6 +10,8 @@ import {
 interface FormFillerProps {
   /** Appelé quand un PDF rempli a été produit (suivi des outils récemment utilisés). */
   onUsed?: () => void;
+  /** Fichier déjà choisi dans le catalogue : ouvert dès l'arrivée. */
+  initialFile?: File;
 }
 
 interface Result {
@@ -24,7 +26,7 @@ const INPUT = "w-full rounded-xl border border-input bg-background px-3 py-2.5 t
 // Remplir un formulaire PDF : les champs du fichier s'affichent en formulaire,
 // on les remplit (ou on importe des données FDF, XFDF, JSON), puis on produit
 // le PDF rempli, aplati ou non. Tout reste dans l'onglet.
-export function FormFiller({ onUsed }: FormFillerProps) {
+export function FormFiller({ onUsed, initialFile }: FormFillerProps) {
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [fields, setFields] = useState<FormField[]>([]);
@@ -68,6 +70,12 @@ export function FormFiller({ onUsed }: FormFillerProps) {
       setLoading(false);
     }
   };
+
+  // Fichier choisi dans le catalogue : ouvert une fois, à l'arrivée.
+  const openInitial = useRef(loadPdf);
+  useEffect(() => {
+    void openInitial.current(initialFile);
+  }, [initialFile]);
 
   const importData = async (candidate: File | undefined) => {
     if (!candidate) return;

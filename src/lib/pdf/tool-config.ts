@@ -142,7 +142,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
         hint: 'Chaque occurrence est supprimée du texte et remplacée par un bloc noir. Ne fonctionne pas sur un PDF numérisé.' }
     ]
   },
-  'censurer-zones': { accept: '.pdf', multiple: false, available: true, noInput: true },
+  'censurer-zones': { accept: '.pdf', multiple: false, available: true, noInput: true, opensFile: true },
   'verifier-signature': { accept: '.pdf', multiple: false, available: true },
   'signer-certificat': {
     accept: '.pdf,.p12,.pfx', multiple: true, minFiles: 1, maxFiles: 2, available: true,
@@ -409,8 +409,8 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { value: 'impaires', label: 'Impaires (1, 3, 5…)' }, { value: 'paires', label: 'Paires (2, 4, 6…)' }
     ], defaultValue: 'impaires' }] },
   // Flux personnalisé (composant PdfEditor)
-  'editeur-pdf': { accept: '.pdf', multiple: false, available: true, noInput: true },
-  'remplir-formulaire': { accept: '.pdf', multiple: false, available: true, noInput: true },
+  'editeur-pdf': { accept: '.pdf', multiple: false, available: true, noInput: true, opensFile: true },
+  'remplir-formulaire': { accept: '.pdf', multiple: false, available: true, noInput: true, opensFile: true },
   publipostage: {
     accept: '.pdf,.csv', multiple: true, minFiles: 2, maxFiles: 2, available: true,
     options: [
@@ -422,7 +422,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
       { type: 'text', key: 'nameColumn', label: 'Colonne pour nommer les fichiers (facultatif)', placeholder: 'Nom',
         showIf: { key: 'output', equals: ['zip'] }, hint: 'Sinon, les fichiers sont numérotés : 1.pdf, 2.pdf…' },
     ] },
-  signets: { accept: '.pdf', multiple: false, available: true, noInput: true },
+  signets: { accept: '.pdf', multiple: false, available: true, noInput: true, opensFile: true },
 
   // ===== Vague 4 =====
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },

@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowRight, ShieldCheck, TriangleAlert } from "lucide-react";
 import { tools } from "@/constants/tools";
 import { METIERS, findMetier, metierPath } from "@/lib/seo/metiers";
-import { categoryStyle } from "@/lib/ux/category-style";
+import { ToolCard } from "@/components/docusur/ToolCard";
 import { Breadcrumb } from "@/components/docusur/ui/Breadcrumb";
 import { Faq } from "@/components/docusur/ui/Faq";
 import NotFound from "./NotFound";
@@ -42,21 +42,9 @@ const MetierPage = () => {
               {section.tools.map((id) => {
                 const tool = toolsById.get(id);
                 if (!tool) return null;
-                const style = categoryStyle(tool.category);
                 return (
                   <li key={id}>
-                    <Link
-                      to={`/outils/${id}`}
-                      className="flex h-full min-h-14 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-e2"
-                    >
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${style.tint} ${style.text}`}>
-                        <tool.icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-display text-sm font-bold text-navy">{tool.name}</span>
-                        <span className="block text-xs text-muted-foreground">{tool.description}</span>
-                      </span>
-                    </Link>
+                    <ToolCard tool={tool} showFavorite={false} />
                   </li>
                 );
               })}

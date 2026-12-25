@@ -14,6 +14,8 @@
 import { serializeJsonLd, structuredDataFor } from "./jsonld.ts";
 import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, groupByCategory, toolPath, toolPricingSentence } from "./routes.ts";
 import type { ResolvedRoute, SeoTool } from "./routes.ts";
+import { FAMILIES, findFamily } from "./families.ts";
+import type { ToolFamily } from "./families.ts";
 import { METIERS, METIERS_PATH, findMetier, metierPath } from "./metiers.ts";
 
 export const JSONLD_MARKER = 'data-seo="jsonld"';
@@ -82,8 +84,22 @@ function toolItems(tools: readonly SeoTool[]): string {
 
 function toolsByCategory(tools: readonly SeoTool[]): string {
   return groupByCategory(tools)
-    .map((group) => `<h2>${escapeHtml(group.category)}</h2><ul>${toolItems(group.tools)}</ul>`)
+    .map((group) => {
+      const family = findFamily(group.category);
+      const title = family ? link(family.path, family.heading) : escapeHtml(group.category);
+      return `<h2>${title}</h2><ul>${toolItems(group.tools)}</ul>`;
+    })
     .join("");
+}
+
+/** Page d'une famille : ses outils, ses questions fréquentes, les autres familles. */
+function familyBody(family: ToolFamily, tools: readonly SeoTool[]): string {
+  const own = tools.filter((tool) => tool.category === family.name);
+  const faq = family.faq.map((f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join("");
+  const others = FAMILIES.filter((other) => other.path !== family.path)
+    .map((other) => `<li>${link(other.path, other.heading)} — ${escapeHtml(other.blurb)}</li>`)
+    .join("");
+  return `<ul>${toolItems(own)}</ul><h2>Questions fréquentes</h2>${faq}<h2>Autres familles d'outils</h2><ul>${others}</ul>`;
 }
 
 function siteLinks(currentPath: string): string {
@@ -131,6 +147,8 @@ function body(route: ResolvedRoute, tools: readonly SeoTool[]): string {
     case "home":
     case "tools":
       return toolsByCategory(tools);
+    case "family":
+      return route.family ? familyBody(route.family, tools) : "";
     case "tool": {
       const tool = route.tool;
       if (!tool) return "";

@@ -36,13 +36,17 @@ export function MegaMenu({ panel, currentPath, onClose, onMouseEnter, onMouseLea
     >
       <div className="mx-auto max-w-7xl px-6 py-8">
         {panel === "tools" ? (
-          <div className="grid grid-cols-5 gap-8">
+          <div className="grid grid-cols-6 gap-6">
             {TOOL_CATEGORIES.map((category) => (
               <div key={category.name} role="group" aria-label={category.name}>
-                <div className="mb-3 flex items-center gap-2">
-                  <category.icon className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <p className="font-display text-xs font-bold uppercase tracking-widest text-primary">{category.name}</p>
-                </div>
+                <Link
+                  to={category.path}
+                  onClick={onClose}
+                  className="mb-3 flex items-center gap-2 font-display text-sm font-bold text-primary underline-offset-4 hover:underline"
+                >
+                  <category.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {category.name}
+                </Link>
                 <ul className="space-y-2">
                   {category.tools.slice(0, TOOLS_PER_COLUMN).map((tool) => (
                     <li key={tool.id}>

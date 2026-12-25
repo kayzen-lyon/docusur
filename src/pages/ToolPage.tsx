@@ -17,6 +17,7 @@ import {
   type OptionValues,
 } from '@/lib/ux/option-persistence';
 import { getDisabledReason } from '@/lib/ux/tool-help';
+import { familyPath } from '@/lib/seo/families';
 import { recordToolUse } from '@/lib/ux/tool-prefs';
 import { FileUploadZone } from '@/components/docusur/FileUploadZone';
 import { ToolOptions } from '@/components/docusur/ToolOptions';
@@ -28,6 +29,7 @@ import { FormFiller } from '@/components/docusur/FormFiller';
 import { BookmarkEditor } from '@/components/docusur/BookmarkEditor';
 import { AreaRedactor } from '@/components/docusur/AreaRedactor';
 import { Breadcrumb } from '@/components/docusur/tool/Breadcrumb';
+import { ToolCard } from '@/components/docusur/ToolCard';
 import { FavoriteButton } from '@/components/docusur/tool/FavoriteButton';
 import { ToolHelp } from '@/components/docusur/tool/ToolHelp';
 import { toolMeta } from '@/lib/seo/routes';
@@ -85,6 +87,8 @@ const ToolPageInner = () => {
   const [files, setFiles] = useState<File[]>(() =>
     config && id && !config.noInput ? intakeFiles(config, [], peekHandoff(id)).files : [],
   );
+  // Les éditeurs ouvrent eux-mêmes le fichier choisi dans le catalogue.
+  const [editorFile] = useState<File | undefined>(() => (config?.noInput ? peekHandoff(id)[0] : undefined));
   const [handedOff, setHandedOff] = useState(() => files.length);
   // key={id} remonte le composant à chaque outil : l'état initial suffit.
   const [options, setOptions] = useState<OptionValues>(() => (id ? initialOptionValues(id, config?.options) : {}));
@@ -277,7 +281,7 @@ const ToolPageInner = () => {
           items={[
             { label: 'Accueil', to: '/' },
             { label: 'Outils', to: '/outils' },
-            { label: tool.category, to: `/outils?categorie=${encodeURIComponent(tool.category)}` },
+            { label: tool.category, to: familyPath(tool.category) },
             { label: tool.name },
           ]}
         />
@@ -312,20 +316,20 @@ const ToolPageInner = () => {
         ) : id === 'scanner-camera' ? (
           <CameraScanner onUsed={() => recordToolUse(id)} />
         ) : id === 'editeur-pdf' ? (
-          <PdfEditor onUsed={() => recordToolUse(id)} />
+          <PdfEditor initialFile={editorFile} onUsed={() => recordToolUse(id)} />
         ) : id === 'remplir-formulaire' ? (
-          <FormFiller onUsed={() => recordToolUse(id)} />
+          <FormFiller initialFile={editorFile} onUsed={() => recordToolUse(id)} />
         ) : id === 'signets' ? (
-          <BookmarkEditor onUsed={() => recordToolUse(id)} />
+          <BookmarkEditor initialFile={editorFile} onUsed={() => recordToolUse(id)} />
         ) : id === 'censurer-zones' ? (
-          <AreaRedactor onUsed={() => recordToolUse(id)} />
+          <AreaRedactor initialFile={editorFile} onUsed={() => recordToolUse(id)} />
         ) : (
           <>
             {stage === 'upload' && (
               <div className="space-y-6">
                 {handedOff > 0 && files.length > 0 && (
                   <p className="rounded-xl bg-secondary px-4 py-3 text-sm text-foreground">
-                    {handedOff > 1 ? `${handedOff} fichiers repris` : `« ${files[0].name} » repris`} de l'outil précédent, sans quitter l'onglet.
+                    {handedOff > 1 ? `${handedOff} fichiers repris` : `« ${files[0].name} » repris`} sans quitter l'onglet.
                   </p>
                 )}
 
@@ -424,23 +428,12 @@ const ToolPageInner = () => {
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
               {relatedTools.map((t) => (
                 <li key={t.id}>
-                  <Link
-                    to={`/outils/${t.id}`}
-                    className="flex h-full min-h-14 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-e2"
-                  >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${style.tint} ${style.text}`}>
-                      <t.icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-display text-sm font-bold text-navy">{t.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{t.description}</span>
-                    </span>
-                  </Link>
+                  <ToolCard tool={t} showFavorite={false} />
                 </li>
               ))}
             </ul>
             <Link
-              to={`/outils?categorie=${encodeURIComponent(tool.category)}`}
+              to={familyPath(tool.category)}
               className="mt-4 inline-flex min-h-11 items-center font-display text-sm font-bold text-primary underline-offset-4 hover:underline"
             >
               Tous les outils « {tool.category} »

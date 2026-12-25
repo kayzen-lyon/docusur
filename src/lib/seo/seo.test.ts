@@ -138,8 +138,9 @@ describe("données structurées", () => {
     expect(application.offers).toEqual({ "@type": "Offer", price: "0", priceCurrency: "EUR" });
     expect(application.url).toBe(route.url);
     const steps = breadcrumb.itemListElement as { position: number; item: string }[];
-    expect(steps.map((step) => step.position)).toEqual([1, 2, 3]);
-    expect(steps[2].item).toBe(route.url);
+    expect(steps.map((step) => step.position)).toEqual([1, 2, 3, 4]);
+    expect(steps[2].item).toBe(`${SITE_URL}/organiser-pdf`);
+    expect(steps[3].item).toBe(route.url);
   });
 
   it("ne produit rien pour une page introuvable et échappe les chevrons", () => {

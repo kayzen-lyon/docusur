@@ -3,7 +3,7 @@ import { tools as realTools } from '@/constants/tools';
 import { toolConfigs as realConfigs } from '@/lib/pdf/tool-config';
 import { fixtureConfigs as toolConfigs, fixtureTools as tools } from './test-fixtures';
 import {
-  acceptedExtensions, compatibleTools, fileKey, formatAcceptList, intakeFiles, isAcceptedName, maxFilesOf, moveItem,
+  acceptedExtensions, compatibleTools, fileKey, formatAcceptList, intakeFiles, isAcceptedName, maxFilesOf, moveItem, toolsForFiles,
 } from './file-intake';
 
 const f = (name: string) => ({ name });
@@ -109,6 +109,29 @@ describe('compatibleTools', () => {
   it('renvoie une liste vide sans fichier ou pour un type inconnu', () => {
     expect(idsFor([])).toEqual([]);
     expect(idsFor(['archive.zip'])).toEqual([]);
+  });
+});
+
+describe('toolsForFiles', () => {
+  const idsFor = (...names: string[]) => toolsForFiles(names.map(f), realTools, realConfigs).map((tool) => tool.id);
+
+  it('propose d’abord les gestes courants, éditeurs compris, pour un PDF', () => {
+    const found = idsFor('contrat.pdf');
+    expect(found.slice(0, 3)).toEqual(['editeur-pdf', 'compresser', 'pdf-word']);
+    expect(found).toEqual(expect.arrayContaining(['signets', 'remplir-formulaire', 'censurer-zones']));
+  });
+  it('écarte les outils qui ne savent pas reprendre un fichier', () => {
+    expect(idsFor('photo.jpg')).not.toContain('scanner-camera');
+    expect(idsFor('contrat.pdf')).not.toContain('empreinte');
+  });
+  it('ne garde que les outils multi-fichiers pour plusieurs PDF', () => {
+    const found = idsFor('a.pdf', 'b.pdf', 'c.pdf');
+    expect(found).toContain('fusionner');
+    expect(found).not.toContain('compresser');
+  });
+  it('renvoie une liste vide sans fichier ou pour un type inconnu', () => {
+    expect(idsFor()).toEqual([]);
+    expect(idsFor('archive.zip')).toEqual([]);
   });
 });
 

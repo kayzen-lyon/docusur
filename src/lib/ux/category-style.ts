@@ -13,11 +13,12 @@ export interface CategoryStyle {
 }
 
 const STYLES: Record<string, CategoryStyle> = {
-  Gestion: { text: 'text-trust-blue', tint: 'bg-trust-blue/10', dot: 'bg-trust-blue' },
-  Conversion: { text: 'text-emerald', tint: 'bg-emerald/10', dot: 'bg-emerald' },
-  'Édition': { text: 'text-primary', tint: 'bg-primary/10', dot: 'bg-primary' },
-  'Sécurité': { text: 'text-navy', tint: 'bg-navy/10', dot: 'bg-navy' },
-  'Avancé': { text: 'text-slate-text', tint: 'bg-slate-text/10', dot: 'bg-slate-text' },
+  Organiser: { text: 'text-trust-blue', tint: 'bg-trust-blue/10', dot: 'bg-trust-blue' },
+  Convertir: { text: 'text-emerald', tint: 'bg-emerald/10', dot: 'bg-emerald' },
+  Modifier: { text: 'text-primary', tint: 'bg-primary/10', dot: 'bg-primary' },
+  'Signer et protéger': { text: 'text-navy', tint: 'bg-navy/10', dot: 'bg-navy' },
+  'Scanner et images': { text: 'text-famille-scan', tint: 'bg-famille-scan/10', dot: 'bg-famille-scan' },
+  'Analyser et extraire': { text: 'text-slate-text', tint: 'bg-slate-text/10', dot: 'bg-slate-text' },
 };
 
 const FALLBACK: CategoryStyle = { text: 'text-navy', tint: 'bg-secondary', dot: 'bg-border-strong' };

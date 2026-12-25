@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ClipboardPaste, Download, FileDown, IndentDecrease, IndentIncrease, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import { checkFileSizes } from "@/lib/pdf/shared";
@@ -7,6 +7,8 @@ import { bookmarksToText, normalizeBookmarks, parseBookmarkText, readBookmarks, 
 interface BookmarkEditorProps {
   /** Appelé quand un PDF a été produit (suivi des outils récemment utilisés). */
   onUsed?: () => void;
+  /** Fichier déjà choisi dans le catalogue : ouvert dès l'arrivée. */
+  initialFile?: File;
 }
 
 interface Row extends Bookmark { key: number }
@@ -17,7 +19,7 @@ const ICON_BUTTON = "inline-flex h-11 w-11 shrink-0 items-center justify-center 
 
 // Éditeur de signets : le plan du PDF s'affiche en liste ; on renomme, change
 // la page, monte ou descend d'un niveau, ou colle une table des matières.
-export function BookmarkEditor({ onUsed }: BookmarkEditorProps) {
+export function BookmarkEditor({ onUsed, initialFile }: BookmarkEditorProps) {
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState(0);
@@ -62,6 +64,12 @@ export function BookmarkEditor({ onUsed }: BookmarkEditorProps) {
       setLoading(false);
     }
   };
+
+  // Fichier choisi dans le catalogue : ouvert une fois, à l'arrivée.
+  const openInitial = useRef(loadPdf);
+  useEffect(() => {
+    void openInitial.current(initialFile);
+  }, [initialFile]);
 
   const update = (index: number, patch: Partial<Bookmark>) =>
     setRows((current) => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));

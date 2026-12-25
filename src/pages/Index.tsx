@@ -115,11 +115,11 @@ const Index = () => {
             </Link>
           </div>
         </Reveal>
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {POPULAR_TOOLS.map((tool, index) => (
             <li key={tool.id}>
               <Reveal delay={index * 50} className="h-full">
-                <ToolCard {...tool} />
+                <ToolCard tool={tool} />
               </Reveal>
             </li>
           ))}

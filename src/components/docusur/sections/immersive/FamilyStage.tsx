@@ -11,7 +11,7 @@ import { SectionHeading } from "@/components/docusur/ui/SectionHeading";
 import { TOOL_CATEGORIES } from "@/components/docusur/sections/categories";
 import "./family-stage.css";
 
-/* Catalogue filtré par famille, dans l'ordre des familles de constants/tools.ts
+/* Page de chaque famille, dans l'ordre de lib/seo/families.ts
    (captures prises sur le site en ligne par `node scripts/capture-site.mjs`). */
 const shots = import.meta.glob("@/assets/captures/familles/*.webp", { eager: true, query: "?no-inline", import: "default" }) as Record<string, string>;
 const FAMILY_SHOTS = Object.keys(shots)
@@ -21,7 +21,6 @@ const FAMILY_SHOTS = Object.keys(shots)
 const SHOWN_PER_CATEGORY = 4;
 const HOST = SITE_URL.replace("https://", "");
 const two = (n: number) => String(n).padStart(2, "0");
-const catalogue = (name: string) => `/outils?categorie=${encodeURIComponent(name)}`;
 
 export function FamilyStage() {
   const [active, setActive] = useState(0);
@@ -89,14 +88,14 @@ export function FamilyStage() {
                 <i />
                 <i />
                 <span>
-                  {HOST}/outils?categorie={current.name}
+                  {HOST}{current.path}
                 </span>
               </div>
               <div className="ap-stage-media">
                 <img
                   key={active}
                   src={FAMILY_SHOTS[active]}
-                  alt={`Capture du catalogue DocuSûr filtré sur la famille ${current.name}`}
+                  alt={`Capture du catalogue DocuSûr pour la famille ${current.name}`}
                   width={1440}
                   height={810}
                 />
@@ -147,7 +146,7 @@ export function FamilyStage() {
                       et {remaining} {remaining > 1 ? "autres outils" : "autre outil"} dans cette famille
                     </p>
                   )}
-                  <Link className="ap-link" to={catalogue(category.name)}>
+                  <Link className="ap-link" to={category.path}>
                     Voir les {category.tools.length} outils<span className="sr-only"> de la famille {category.name}</span>
                   </Link>
                 </li>

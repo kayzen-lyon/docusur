@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/docusur/ErrorBoundary";
 import { Layout } from "@/components/docusur/Layout";
+import { FAMILIES } from "@/lib/seo/families";
 import Index from "./pages/Index";
 
 // L'accueil est chargé d'emblée ; les autres pages le sont à la demande,
@@ -35,6 +36,9 @@ const App = () => (
               <Route path="/" element={<Layout />}>
                 <Route index element={<Index />} />
                 <Route path="outils" element={<ToolsPage />} />
+                {FAMILIES.map((family) => (
+                  <Route key={family.path} path={family.path.slice(1)} element={<ToolsPage key={family.path} family={family} />} />
+                ))}
                 <Route path="outils/:id" element={<ToolPage />} />
                 <Route path="automatisations" element={<AutomationsPage />} />
                 <Route path="tarifs" element={<TarifsPage />} />

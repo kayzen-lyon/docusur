@@ -65,6 +65,7 @@ export default {
         },
         "trust-blue": "hsl(var(--trust-blue))",
         emerald: "hsl(var(--emerald))",
+        "famille-scan": "hsl(var(--famille-scan))",
         "bright-red": "hsl(var(--bright-red))",
         "off-white": "hsl(var(--off-white))",
         ink: "hsl(var(--ink))",

@@ -17,6 +17,8 @@ import {
 interface PdfEditorProps {
   /** Appelé quand un PDF modifié a été produit (suivi des outils récemment utilisés). */
   onUsed?: () => void;
+  /** Fichier déjà choisi dans le catalogue : ouvert dès l'arrivée. */
+  initialFile?: File;
 }
 
 interface PageView {
@@ -71,7 +73,7 @@ const isTyping = (target: EventTarget | null) =>
 // image sur l'aperçu d'une page, puis on exporte. Le contenu d'origine
 // modifié est réellement effacé par MuPDF, puis réécrit par pdf-lib. Les
 // pages sont dessinées une à une, à la demande : il n'y a pas de limite.
-export function PdfEditor({ onUsed }: PdfEditorProps) {
+export function PdfEditor({ onUsed, initialFile }: PdfEditorProps) {
   const [file, setFile] = useState<File | null>(null);
   const [numPages, setNumPages] = useState(0);
   const [page, setPage] = useState(0);
@@ -191,6 +193,11 @@ export function PdfEditor({ onUsed }: PdfEditorProps) {
       if (token === loadToken.current) setLoading(false);
     }
   }, [disposeDocument]);
+
+  // Fichier choisi dans le catalogue : ouvert à l'arrivée.
+  useEffect(() => {
+    void loadFile(initialFile);
+  }, [initialFile, loadFile]);
 
   // Dessin de la page courante, à la demande, avec un petit cache.
   useEffect(() => {

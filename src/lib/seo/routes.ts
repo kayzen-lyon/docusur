@@ -12,6 +12,8 @@
  * `@/`, pas d'`enum`, et `import type` pour ce qui n'est qu'un type.
  */
 import { absoluteUrl } from "../site.ts";
+import { FAMILIES, findFamilyByPath } from "./families.ts";
+import type { ToolFamily } from "./families.ts";
 import { METIERS, METIERS_PATH, metierPath } from "./metiers.ts";
 
 export const SITE_NAME = "DocuSûr";
@@ -46,7 +48,7 @@ export interface StaticPage {
   sources: string[];
 }
 
-export type RouteKind = "home" | "tools" | "tool" | "page" | "not-found";
+export type RouteKind = "home" | "tools" | "family" | "tool" | "page" | "not-found";
 
 export interface ResolvedRoute {
   kind: RouteKind;
@@ -63,6 +65,7 @@ export interface ResolvedRoute {
   priority: number;
   sources: string[];
   tool?: SeoTool;
+  family?: ToolFamily;
 }
 
 const HOME: StaticPage = {
@@ -85,11 +88,20 @@ export const STATIC_PAGES: readonly StaticPage[] = [
     title: "Tous les outils PDF, images et Office | DocuSûr",
     description:
       "Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils PDF, images et Office, exécutés dans votre navigateur.",
-    heading: "Tous les outils DocuSûr",
+    heading: "Tous les outils PDF, images et Office",
     changefreq: "weekly",
     priority: 0.9,
     sources: ["src/pages/ToolsPage.tsx", "src/constants/tools.ts"],
   },
+  ...FAMILIES.map((family): StaticPage => ({
+    path: family.path,
+    title: family.title,
+    description: family.description,
+    heading: family.heading,
+    changefreq: "weekly",
+    priority: 0.9,
+    sources: ["src/lib/seo/families.ts", "src/constants/tools.ts"],
+  })),
   {
     path: METIERS_PATH,
     title: "Outils PDF par métier : RH, compta, santé, droit | DocuSûr",
@@ -241,9 +253,17 @@ export function toolMeta(tool: SeoTool): { title: string; description: string } 
   };
 }
 
+function kindOf(path: string, family: ToolFamily | undefined): RouteKind {
+  if (path === "/") return "home";
+  if (path === TOOLS_PATH) return "tools";
+  return family ? "family" : "page";
+}
+
 function fromStaticPage(page: StaticPage): ResolvedRoute {
+  const family = findFamilyByPath(page.path);
   return {
-    kind: page.path === "/" ? "home" : page.path === TOOLS_PATH ? "tools" : "page",
+    kind: kindOf(page.path, family),
+    ...(family ? { family } : {}),
     path: page.path,
     url: absoluteUrl(page.path),
     title: page.title,

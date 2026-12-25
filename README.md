@@ -20,7 +20,7 @@ Suite d'outils PDF qui s'exécute entièrement dans le navigateur : les fichiers
 
 ## Ce que fait l'application
 
-75 outils répartis en cinq familles : gestion des pages (fusionner, diviser, réorganiser, compresser, réparer), conversion (images, texte, Markdown, CSV, Word, Excel, PowerPoint, HTML), édition (numérotation, filigrane, tampon, mention de signature, éditeur visuel), sécurité (chiffrement AES-256, déverrouillage, caviardage, purge des métadonnées, anonymisation) et analyse (OCR, comparaison, extraction, QR code).
+86 outils répartis en six familles, chacune avec sa page : organiser (fusionner, diviser, réordonner, compresser, réparer), convertir (Word, Excel, PowerPoint, images, texte, Markdown, CSV, HTML), modifier (éditeur de PDF, formulaires, numérotation, filigrane, tampon), signer et protéger (signature, chiffrement AES-256, caviardage, anonymisation), scanner et images (numérisation, OCR, conversion d'images, QR code), analyser et extraire (comparaison, tableaux, images, pièces jointes). Les familles sont décrites dans `src/lib/seo/families.ts`.
 
 Tout le traitement a lieu dans l'onglet. Le serveur ne sert que les fichiers du site.
 

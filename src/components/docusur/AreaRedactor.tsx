@@ -8,6 +8,8 @@ import type { RedactionArea } from "@/lib/pdf/area-redact";
 interface AreaRedactorProps {
   /** Appelé quand un PDF censuré a été produit (suivi des outils récemment utilisés). */
   onUsed?: () => void;
+  /** Fichier déjà choisi dans le catalogue : ouvert dès l'arrivée. */
+  initialFile?: File;
 }
 
 interface Zone extends RedactionArea { key: number }
@@ -21,7 +23,7 @@ const BAR_BUTTON = "btn btn-md btn-soft";
 
 // Censure par zones : on trace des rectangles sur l'aperçu des pages ; MuPDF
 // supprime ensuite tout ce qu'ils couvrent (texte, tracés, pixels d'image).
-export function AreaRedactor({ onUsed }: AreaRedactorProps) {
+export function AreaRedactor({ onUsed, initialFile }: AreaRedactorProps) {
   const [file, setFile] = useState<File | null>(null);
   const [numPages, setNumPages] = useState(0);
   const [page, setPage] = useState(0);
@@ -85,6 +87,12 @@ export function AreaRedactor({ onUsed }: AreaRedactorProps) {
       setLoading(false);
     }
   };
+
+  // Fichier choisi dans le catalogue : ouvert une fois, à l'arrivée.
+  const openInitial = useRef(loadPdf);
+  useEffect(() => {
+    void openInitial.current(initialFile);
+  }, [initialFile]);
 
   useEffect(() => {
     const doc = docRef.current;

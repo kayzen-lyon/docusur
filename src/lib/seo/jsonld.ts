@@ -4,6 +4,7 @@
  * des mentions légales ; aucune note, aucun avis, aucun chiffre d'usage.
  */
 import { COMPANY, SITE_URL, absoluteUrl } from "../site.ts";
+import { findFamily } from "./families.ts";
 import { SITE_NAME, STATIC_PAGES, TOOLS_PATH, toolMeta, toolPath } from "./routes.ts";
 import type { ResolvedRoute, SeoTool } from "./routes.ts";
 
@@ -104,13 +105,12 @@ export function toolNode(tool: SeoTool): JsonLdNode {
   };
 }
 
-/** Questions fréquentes d'un outil : les mêmes que celles affichées sur sa page. */
-export function faqNode(tool: SeoTool): JsonLdNode | null {
-  const faq = tool.help?.faq ?? [];
+/** Questions fréquentes : les mêmes que celles affichées sur la page. */
+export function faqNode(path: string, faq: readonly { question: string; answer: string }[]): JsonLdNode | null {
   if (faq.length === 0) return null;
   return {
     "@type": "FAQPage",
-    "@id": `${absoluteUrl(toolPath(tool.id))}#faq`,
+    "@id": `${absoluteUrl(path)}#faq`,
     mainEntity: faq.map((entry) => ({
       "@type": "Question",
       name: entry.question,
@@ -131,10 +131,10 @@ export function breadcrumbNode(trail: readonly { name: string; path: string }[])
   };
 }
 
-export function toolListNode(tools: readonly SeoTool[]): JsonLdNode {
+export function toolListNode(tools: readonly SeoTool[], name = "Outils DocuSûr"): JsonLdNode {
   return {
     "@type": "ItemList",
-    name: "Outils DocuSûr",
+    name,
     numberOfItems: tools.length,
     itemListElement: tools.map((tool, index) => ({
       "@type": "ListItem",
@@ -155,13 +155,29 @@ export function structuredDataFor(route: ResolvedRoute, tools: readonly SeoTool[
       return [organizationNode(), websiteNode(), webApplicationNode(tools)];
     case "tools":
       return [breadcrumbNode([HOME_STEP, TOOLS_STEP]), toolListNode(tools)];
+    case "family": {
+      const family = route.family;
+      if (!family) return [];
+      const faq = faqNode(route.path, family.faq);
+      return [
+        breadcrumbNode([HOME_STEP, TOOLS_STEP, { name: family.name, path: route.path }]),
+        toolListNode(tools.filter((tool) => tool.category === family.name), family.heading),
+        ...(faq ? [faq] : []),
+      ];
+    }
     case "tool": {
       const tool = route.tool;
       if (!tool) return [];
-      const faq = faqNode(tool);
+      const faq = faqNode(route.path, tool.help?.faq ?? []);
+      const family = findFamily(tool.category);
       return [
         toolNode(tool),
-        breadcrumbNode([HOME_STEP, TOOLS_STEP, { name: tool.name, path: route.path }]),
+        breadcrumbNode([
+          HOME_STEP,
+          TOOLS_STEP,
+          ...(family ? [{ name: family.name, path: family.path }] : []),
+          { name: tool.name, path: route.path },
+        ]),
         ...(faq ? [faq] : []),
       ];
     }

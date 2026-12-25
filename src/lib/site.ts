@@ -31,7 +31,7 @@ export const COMPANY = {
    * Personne physique exploitante. Affichée uniquement là où la loi l'impose
    * (mentions légales, LCEN art. 6-III) — même règle que sur kayzen-lyon.com.
    */
-  director: "Tarek BELHADJ",
+  director: "M. BELHADJ",
   siren: "493 857 262",
   siret: "493 857 262 00098",
   ape: "62.01Z",

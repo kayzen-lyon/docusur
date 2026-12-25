@@ -6,8 +6,8 @@
 param([string]$Cle, [switch]$NouvelleCle)
 $ErrorActionPreference = 'Stop'
 
-# Empreinte (publique) du certificat des versions déjà publiées.
-$Empreinte = '8a68f48fa9c31da5c548d659231d8395f42cc91784567a5a734b8f9a359db852'
+# Empreinte (publique) du certificat utilisé depuis la version 1.2.0 (la clé de la 1.0 est perdue).
+$Empreinte = '5aed422cc7be445f50a4ae095836993ca79f7984ad1f1a10fc2674376e207e4e'
 $Source = Join-Path $PSScriptRoot 'release\DocuSur-Android-a-signer.apk'
 $Cible = Join-Path $PSScriptRoot 'release\DocuSur-Android.apk'
 $Signeur = Join-Path $PSScriptRoot 'release\outils\apksigner.jar'

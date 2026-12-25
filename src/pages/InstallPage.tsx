@@ -55,6 +55,7 @@ const PLATFORMS: Platform[] = [
     steps: [
       "Téléchargez l'application, puis ouvrez le fichier.",
       "Si Android le demande, autorisez votre navigateur à installer des applications.",
+      "Vous avez déjà la version 1.0 ? Désinstallez-la d'abord : vos PDF enregistrés restent, mais les favoris et réglages de l'application sont effacés.",
       "Les fichiers produits sont enregistrés dans Documents/DocuSûr. Sans APK : dans Chrome, menu ⋮ puis « Installer l'application ».",
     ],
     download: { href: ANDROID_DOWNLOAD, label: "Télécharger pour Android", note: "Android 8 et plus · 46 Mo" },

@@ -45,7 +45,7 @@ Les applications réutilisent le site construit (`npm run build`, dossier `dist`
 
 | Application | Commande | Résultat |
 |---|---|---|
-| Windows (Electron) | `cd desktop && npm install && npm run dist` | `desktop/release/DocuSur-Windows.exe` |
+| Windows (Tauri, Rust requis) | `npm run windows` | `src-tauri/target/release/bundle/nsis/` |
 | Extensions Chrome et Firefox | `node extension/build.mjs` | `extension/release/docusur-chrome.zip`, `docusur-firefox.zip` |
 | Android (Capacitor) | `cd mobile && npm install && npx cap sync android`, puis `gradlew assembleRelease` dans `mobile/android` | APK non signé, à signer avec `apksigner` |
 

@@ -21,8 +21,9 @@ blob-report
 # Cache local de Wrangler (Cloudflare)
 .wrangler/
 
-# Logiciel Windows (Electron)
-desktop/node_modules
-desktop/release
+# Application Windows (Tauri)
+src-tauri/target
+src-tauri/gen
+src-tauri/app
 extension/release
 mobile/node_modules

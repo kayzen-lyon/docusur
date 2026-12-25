@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, WifiOff, X } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { isDesktopApp } from "@/lib/native";
 
 // Messages d'état de l'application : nouvelle version disponible, et
 // passage hors ligne. Les deux sont annoncés poliment aux lecteurs d'écran
@@ -14,6 +15,8 @@ export function PwaUpdater() {
   const online = useOnlineStatus();
 
   useEffect(() => {
+    // Application Windows : tout est déjà installé, rien à mettre en cache.
+    if (isDesktopApp()) return;
     let mounted = true;
     // Import dynamique du module virtuel de vite-plugin-pwa
     import("virtual:pwa-register")
@@ -44,7 +47,7 @@ export function PwaUpdater() {
     update(true).catch(() => window.location.reload());
   };
 
-  const showOffline = !online && !offlineDismissed;
+  const showOffline = !isDesktopApp() && !online && !offlineDismissed;
 
   return (
     // Sur mobile : bandeau étroit en bas, au-dessus de la zone de geste du

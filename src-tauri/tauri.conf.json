@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DocuSûr",
+  "mainBinaryName": "DocuSur",
+  "version": "1.1.0",
+  "identifier": "com.kayzen.docusur",
+  "build": {
+    "beforeBuildCommand": "node scripts/preparer-bureau.mjs"
+  },
+  "app": {
+    "windows": [],
+    "security": { "capabilities": [] }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "KAYZEN EI",
+    "homepage": "https://docusur.kayzen-lyon.com",
+    "copyright": "© KAYZEN EI — AGPL-3.0",
+    "category": "Productivity",
+    "shortDescription": "Tous les outils PDF, hors ligne, sur votre ordinateur.",
+    "license": "AGPL-3.0-or-later",
+    "licenseFile": "../LICENSE",
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "resources": { "app/": "app/" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["French"],
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}

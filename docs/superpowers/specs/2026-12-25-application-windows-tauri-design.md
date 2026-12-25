@@ -1,6 +1,6 @@
 # Application Windows en Tauri 2 et Rust — conception
 
-Date : 25 décembre 2026. Statut : **à valider** avant d'écrire le code.
+Date : 25 décembre 2026. Statut : validée ; **étape 1 réalisée, non publiée**.
 Choix déjà validé par Tarek : Tauri + Rust, plutôt que Flutter + Rust.
 
 ## Intention
@@ -77,6 +77,25 @@ Chaque étape produit une version installable.
    automatisations, impression.
 4. **Interface Windows.** Barre de titre intégrée, raccourcis clavier, visionneuse
    fluide pour les longs documents, mode compact du catalogue.
+
+## Mesures de l'étape 1
+
+Relevées le 25 décembre 2026 sur le même poste (Windows 10, 16 Go), médiane de cinq ouvertures.
+
+| | Electron 1.0 | Tauri 1.1 |
+|---|---|---|
+| Installateur | 160 Mo | 28 Mo |
+| Place sur le disque | 440 Mo | 54 Mo |
+| Mémoire privée à l'accueil | 344 Mo | 291 Mo |
+| Ouverture, jusqu'au premier affichage | 0,40 s | 0,58 s |
+
+L'ouverture est plus lente d'environ 0,2 s : c'est le démarrage de WebView2, et
+quatre réglages essayés n'y changent rien de net. La page, elle, s'affiche plus vite
+(0,10 s contre 0,14 s). La règle ci-dessous demande donc une décision avant publication.
+
+Deux défauts d'Electron sont corrigés : la conversion HEIC, bloquée par la politique
+de sécurité, et l'appareil photo, toujours refusé. Les favoris et réglages de la
+version 1.0 ne sont pas repris : ils sont enregistrés dans Electron.
 
 ## Bibliothèques
 

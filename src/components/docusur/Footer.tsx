@@ -91,6 +91,22 @@ export function Footer() {
   return (
     <>
       <footer className="site-footer bg-navy-deep text-white">
+        {/* Avis demandé à tous, sans contrepartie : la gratuité ne dépend jamais d'un avis (règles de Google). */}
+        <div className="border-b border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <p className="max-w-3xl text-sm leading-relaxed text-white/80">
+              <strong className="font-semibold text-white">{"DocuSûr est gratuit au quotidien, et vos fichiers restent dans votre navigateur."}</strong> {"Ce site vous a été utile ? Votre avis Google, positif ou non, aide d'autres personnes à nous découvrir."}
+            </p>
+            <div className="flex shrink-0 flex-wrap gap-x-6">
+              <a href="https://www.kayzen-lyon.com/avis-google" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-gold-bright underline underline-offset-4 transition-colors hover:text-white">
+                {"Laisser un avis Google"} <span className="sr-only">{"(nouvel onglet)"}</span>
+              </a>
+              <a href="https://www.kayzen-lyon.com/produits" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-gold-bright underline underline-offset-4 transition-colors hover:text-white">
+                {"Tous les outils KAYZEN"} <span className="sr-only">{"(nouvel onglet)"}</span>
+              </a>
+            </div>
+          </div>
+        </div>
         <div className="border-b border-white/10">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-8">

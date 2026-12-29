@@ -24,6 +24,8 @@ export interface Client {
   siren: string;
   tva: string;
   livraison: string;
+  /** Adresse de facturation électronique, si elle diffère du SIREN. */
+  electronique: string;
 }
 
 /** Les nombres restent tels que saisis (« 1 234,50 ») : ils sont lus par calculs.ts. */
@@ -37,6 +39,8 @@ export interface Ligne {
 
 export interface Saisie {
   nature: Nature;
+  /** Facture électronique : données structurées jointes au PDF. */
+  facturX: boolean;
   numero: string;
   /** Dates au format AAAA-MM-JJ. */
   date: string;

@@ -4,6 +4,9 @@ import { motifExige } from "@/lib/facture/mentions";
 import type { Client, Emetteur, RegimeTva, Saisie } from "@/lib/facture/types";
 import { Case, Champ, Section } from "./champs";
 
+const AIDE_ADRESSE = "Terminez par le code postal et la ville : 69001 Lyon.";
+const factureX = (saisie: Saisie) => saisie.nature === "facture" && saisie.facturX;
+
 interface SectionProps {
   saisie: Saisie;
   modifier: (champs: Partial<Saisie>) => void;
@@ -25,6 +28,10 @@ export function SectionDocument({ saisie, modifier }: SectionProps) {
           </label>
         ))}
       </fieldset>
+      {facture && (
+        <Case libelle="Facture électronique (Factur-X)" coche={saisie.facturX} onChange={(facturX) => modifier({ facturX })}
+          aide="Le PDF contient aussi les données lues par les logiciels de comptabilité. Pour un client professionnel en France. Il reste à l'envoyer par une plateforme agréée." />
+      )}
       <div className={GRILLE}>
         <Champ cle="numero" libelle="Numéro" placeholder={facture ? "F-2026-001" : "D-2026-001"} valeur={saisie.numero} onChange={(numero) => modifier({ numero })}
           aide={facture ? "Les factures se suivent sans trou ni doublon." : undefined} />
@@ -87,12 +94,12 @@ export function SectionEmetteur({ saisie, modifier, retenir, onRetenir }: Sectio
         <Champ cle="emetteur.nom" libelle={societe ? "Nom de la société" : "Prénom et nom"} maxLength={120} valeur={emetteur.nom} onChange={(nom) => changer({ nom })} autoComplete={societe ? "organization" : "name"}
           aide={societe ? undefined : "La mention « EI » est ajoutée."} />
         {societe && <Champ cle="emetteur.forme" libelle="Forme juridique et capital" maxLength={120} placeholder="SAS au capital de 1 000 €" valeur={emetteur.forme} onChange={(forme) => changer({ forme })} />}
-        <Champ cle="emetteur.adresse" libelle={societe ? "Adresse du siège" : "Adresse"} lignes={3} valeur={emetteur.adresse} onChange={(adresse) => changer({ adresse })} autoComplete="street-address" />
+        <Champ cle="emetteur.adresse" libelle={societe ? "Adresse du siège" : "Adresse"} lignes={3} valeur={emetteur.adresse} onChange={(adresse) => changer({ adresse })} autoComplete="street-address" aide={factureX(saisie) ? AIDE_ADRESSE : undefined} />
         <div className="space-y-2">
-          {!emetteur.immatriculationEnCours && <Champ cle="emetteur.siren" libelle="SIREN ou SIRET" inputMode="numeric" valeur={emetteur.siren} onChange={(siren) => changer({ siren })} />}
+          {(!emetteur.immatriculationEnCours || factureX(saisie)) && <Champ cle="emetteur.siren" libelle="SIREN ou SIRET" inputMode="numeric" valeur={emetteur.siren} onChange={(siren) => changer({ siren })} />}
           <Case libelle="Immatriculation en cours" coche={emetteur.immatriculationEnCours} onChange={(immatriculationEnCours) => changer({ immatriculationEnCours })} />
         </div>
-        <Champ cle="emetteur.tva" libelle="Numéro de TVA" placeholder="FR12345678901" valeur={emetteur.tva} onChange={(tva) => changer({ tva })} aide="Obligatoire au-dessus de 150 € HT si vous facturez la TVA." />
+        <Champ cle="emetteur.tva" libelle="Numéro de TVA" placeholder="FR12345678901" valeur={emetteur.tva} onChange={(tva) => changer({ tva })} aide={factureX(saisie) ? "Obligatoire si vous facturez la TVA." : "Obligatoire au-dessus de 150 € HT si vous facturez la TVA."} />
         <Champ cle="emetteur.email" libelle="E-mail" type="email" facultatif valeur={emetteur.email} onChange={(email) => changer({ email })} autoComplete="email" />
         <Champ cle="emetteur.telephone" libelle="Téléphone" type="tel" facultatif valeur={emetteur.telephone} onChange={(telephone) => changer({ telephone })} autoComplete="tel" />
         <Champ cle="emetteur.assurance" libelle="Assurance professionnelle" lignes={2} facultatif valeur={emetteur.assurance} onChange={(assurance) => changer({ assurance })}
@@ -116,14 +123,18 @@ export function SectionClient({ saisie, modifier }: SectionProps) {
         <Champ cle="client.type" libelle="Type de client" valeur={client.type} onChange={(type) => changer({ type: type as Client["type"] })}
           choix={[{ valeur: "pro", libelle: "Professionnel" }, { valeur: "particulier", libelle: "Particulier" }]} />
         <Champ cle="client.nom" libelle={pro ? "Nom de l'entreprise" : "Prénom et nom"} valeur={client.nom} onChange={(nom) => changer({ nom })} />
-        <Champ cle="client.adresse" libelle="Adresse du client" lignes={3} valeur={client.adresse} onChange={(adresse) => changer({ adresse })} />
+        <Champ cle="client.adresse" libelle="Adresse du client" lignes={3} valeur={client.adresse} onChange={(adresse) => changer({ adresse })} aide={factureX(saisie) ? AIDE_ADRESSE : undefined} />
         {saisie.nature === "facture" && (
           <Champ cle="client.livraison" libelle="Adresse de livraison" lignes={3} facultatif valeur={client.livraison} onChange={(livraison) => changer({ livraison })} aide="Si elle diffère de l'adresse du client." />
         )}
         {pro && (
           <>
-            <Champ cle="client.siren" libelle="SIREN du client" inputMode="numeric" facultatif valeur={client.siren} onChange={(siren) => changer({ siren })} />
+            <Champ cle="client.siren" libelle="SIREN du client" inputMode="numeric" facultatif={!factureX(saisie)} valeur={client.siren} onChange={(siren) => changer({ siren })} />
             <Champ cle="client.tva" libelle="Numéro de TVA du client" valeur={client.tva} facultatif={saisie.regime !== "autoliquidation"} onChange={(tva) => changer({ tva })} />
+            {factureX(saisie) && (
+              <Champ cle="client.electronique" libelle="Adresse de facturation électronique" facultatif placeholder="732829320_COMPTA" valeur={client.electronique} onChange={(electronique) => changer({ electronique })}
+                aide="À remplir si votre client vous en a donné une. Sinon, son SIREN est utilisé." />
+            )}
           </>
         )}
       </div>

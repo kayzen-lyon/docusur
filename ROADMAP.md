@@ -200,7 +200,7 @@ Vérifié dans le code (`src/`, `index.html`, textes générés par `scripts/`) 
 147. **[P2·M]** Ajouter, modifier et supprimer les signets et la table des matières.
 148. **[P2·M]** Recadrer les marges et redimensionner les pages vers un format standard.
 149. **[P2·M]** En-têtes et pieds de page personnalisés avec variables : date, numéro, titre.
-150. **[P2·L]** Factures électroniques Factur-X : lecture, contrôle et génération, en vue de l'obligation française.
+150. **[P2·L]** Factures électroniques Factur-X : lecture et contrôle (génération faite, profil EN 16931), en vue de l'obligation française.
 151. **[P2·M]** Convertir un courriel `.eml` en PDF (`postal-mime` est déjà installé mais inutilisé).
 152. **[P2·L]** OCR dans d'autres langues, téléchargées à la demande.
 153. **[P3·L]** Résumé et questions sur un document par un petit modèle exécuté dans le navigateur.

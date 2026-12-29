@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 import { collectExternalRequests, collectPageErrors, collectUploads, test } from "./helpers";
 
 async function remplir(page: Page) {
@@ -66,4 +66,30 @@ test("Facture : coordonnées retenues seulement si la case est cochée", async (
   await page.getByLabel(/retenir mes coordonnées/i).uncheck();
   await page.reload();
   await expect(page.getByLabel("Prénom et nom")).toHaveValue("");
+});
+
+test("Facture électronique : exigences signalées, données Factur-X jointes au PDF", async ({ page, context }) => {
+  const uploads = collectUploads(context);
+  await page.goto("/outils/facture-devis");
+  await remplir(page);
+  await page.getByLabel(/facture électronique \(factur-x\)/i).check();
+  await page.getByLabel("Adresse du client").fill("2 allée des Chênes");
+  await page.getByRole("button", { name: "Créer la facture" }).click();
+  // Le numéro de TVA est la première exigence manquante : il reçoit le clavier.
+  await expect(page.getByLabel("Numéro de TVA", { exact: true })).toBeFocused();
+  await expect(page.getByRole("alert")).toContainText("3 champs sont à corriger");
+
+  await page.getByLabel("Numéro de TVA", { exact: true }).fill("FR44732829320");
+  await page.getByLabel("Adresse du client").fill("2 allée des Chênes\n69002 Lyon");
+  await page.getByLabel("SIREN du client").fill("732829320");
+  await page.getByRole("button", { name: "Créer la facture" }).click();
+  await expect(page.getByText(/^PDF Factur-X · /)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/DocuSûr ne transmet rien/)).toBeVisible();
+
+  const attente = page.waitForEvent("download");
+  await page.getByRole("button", { name: /^télécharger/i }).click();
+  const octets = await readFile(await (await attente).path());
+  expect((await PDFDocument.load(octets)).catalog.has(PDFName.of("AF"))).toBe(true);
+  expect(octets.toString("latin1")).toContain("factur-x.xml");
+  expect(uploads).toEqual([]);
 });

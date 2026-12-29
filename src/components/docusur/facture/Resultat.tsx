@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { downloadBlob, formatFileSize } from "@/lib/pdf/download";
 import { renderFirstPagePreview } from "@/lib/ux/pdf-preview";
 
-export interface DocumentCree { blob: Blob; nom: string; titre: string }
+export interface DocumentCree { blob: Blob; nom: string; titre: string; facturX: boolean }
 
 /** Document prêt : aperçu de la première page, téléchargement, retour au formulaire. */
 export function Resultat({ document: cree, avis, onRetour }: { document: DocumentCree; avis: string[]; onRetour: () => void }) {
@@ -28,7 +28,7 @@ export function Resultat({ document: cree, avis, onRetour }: { document: Documen
     <div className="fade-up space-y-5 rounded-2xl border border-emerald/30 bg-card p-6 text-center sm:p-8">
       <div>
         <h2 ref={titre} tabIndex={-1} className="text-xl focus:outline-none">{cree.titre}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PDF · {formatFileSize(cree.blob.size)}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{cree.facturX ? "PDF Factur-X" : "PDF"} · {formatFileSize(cree.blob.size)}</p>
       </div>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
         <button type="button" onClick={() => downloadBlob(cree.blob, cree.nom)} className="btn btn-md btn-primary">

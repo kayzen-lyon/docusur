@@ -425,7 +425,7 @@ export const toolConfigs: Record<string, ToolConfig> = {
   signets: { accept: '.pdf', multiple: false, available: true, noInput: true, opensFile: true },
   // Flux personnalisé (composant FactureEditor), sans fichier à ouvrir
   'facture-devis': { accept: '', multiple: false, available: true, noInput: true,
-    limitation: "Le résultat est un PDF simple, pas une facture électronique (Factur-X) : il ne passe pas par une plateforme agréée. L'outil ne tient pas votre numérotation et ne crée pas d'avoir. Relisez les mentions : certains métiers en ont de particulières." },
+    limitation: "La facture électronique (Factur-X) est réservée aux clients professionnels établis en France, avec leur SIREN. DocuSûr n'est pas une plateforme agréée et ne transmet rien : vous déposez le fichier sur la vôtre. L'outil ne tient pas votre numérotation et ne crée pas d'avoir. Relisez les mentions : certains métiers en ont de particulières." },
 
   // ===== Vague 4 =====
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },

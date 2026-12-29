@@ -120,14 +120,14 @@ export const METIERS: readonly Metier[] = [
       {
         title: "Créer une facture ou un devis",
         text:
-          "« Créer une facture ou un devis » demande les mentions françaises courantes, calcule la TVA par taux et fabrique un PDF. Le résultat est un PDF simple, pas une facture électronique.",
+          "« Créer une facture ou un devis » demande les mentions françaises courantes, calcule la TVA par taux et fabrique un PDF. Pour un client professionnel en France, la facture peut être au format électronique Factur-X : le PDF contient aussi les données lues par les logiciels de comptabilité.",
         tools: ["facture-devis"],
       },
     ],
     limits: [
       "L'OCR peut se tromper, en particulier sur les chiffres d'un scan peu net : vérifiez les montants repris.",
       "L'extraction en colonnes suit la position du texte : un tableau complexe demande une reprise à la main.",
-      "DocuSûr n'est pas une plateforme de facturation électronique : il ne crée, ne valide et ne transmet aucune facture électronique.",
+      "DocuSûr n'est pas une plateforme de facturation électronique : il crée des factures au format Factur-X, mais ne les transmet pas et ne contrôle pas celles que vous recevez.",
     ],
     faq: [
       {

@@ -29,26 +29,52 @@ export function nomEmetteur({ emetteur }: Saisie): string {
   return emetteur.statut === 'ei' && !/(^|\s)(EI|Entrepreneur individuel)(\s|$)/i.test(nom) ? `${nom} EI` : nom;
 }
 
-/** Mentions imprimées sous les totaux, dans l'ordre. */
-export function mentions(saisie: Saisie): string[] {
-  const { nature, regime, client, emetteur } = saisie;
+interface Mention {
+  texte: string;
+  /** Code de la norme : PMD pénalités, PMT indemnité, AAB escompte. */
+  code: '' | 'PMD' | 'PMT' | 'AAB';
+}
+
+function mentionsTva(saisie: Saisie): string[] {
+  const { nature, regime } = saisie;
   const lignes: string[] = [];
   if (regime === 'franchise') lignes.push(MENTION_FRANCHISE);
   if (regime === 'autoliquidation') lignes.push('Autoliquidation');
   if (motifExige(saisie)) lignes.push(saisie.motifExoneration.trim());
   lignes.push(`Nature de l'opération : ${OPERATIONS[saisie.operation]}`);
-  if (nature === 'facture') {
-    if (regime === 'tva' && saisie.tvaDebits) lignes.push("Option pour le paiement de la taxe d'après les débits");
-    lignes.push(saisie.escompte.trim());
-    lignes.push(`Pénalités de retard : ${saisie.penalites.trim()}, exigibles sans rappel`);
-    // L'indemnité ne peut être réclamée qu'à un client professionnel.
-    if (client.type === 'pro') lignes.push('Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 €');
-  } else {
-    lignes.push(saisie.prixDevis.trim() ? `Devis payant : ${saisie.prixDevis.trim()}` : 'Devis gratuit');
-  }
-  if (emetteur.assurance.trim()) lignes.push(`Assurance professionnelle : ${emetteur.assurance.trim()}`);
+  if (nature === 'facture' && regime === 'tva' && saisie.tvaDebits) lignes.push("Option pour le paiement de la taxe d'après les débits");
   return lignes;
 }
+
+function mentionsReglement(saisie: Saisie): Mention[] {
+  if (saisie.nature === 'devis') {
+    return [{ code: '', texte: saisie.prixDevis.trim() ? `Devis payant : ${saisie.prixDevis.trim()}` : 'Devis gratuit' }];
+  }
+  const communes: Mention[] = [
+    { code: 'AAB', texte: saisie.escompte.trim() },
+    { code: 'PMD', texte: `Pénalités de retard : ${saisie.penalites.trim()}, exigibles sans rappel` },
+  ];
+  // L'indemnité ne peut être réclamée qu'à un client professionnel.
+  return saisie.client.type === 'pro'
+    ? [...communes, { code: 'PMT', texte: 'Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 €' }]
+    : communes;
+}
+
+function toutesMentions(saisie: Saisie): Mention[] {
+  const assurance = saisie.emetteur.assurance.trim();
+  return [
+    ...mentionsTva(saisie).map((texte): Mention => ({ code: '', texte })),
+    ...mentionsReglement(saisie),
+    ...(assurance ? [{ code: '', texte: `Assurance professionnelle : ${assurance}` } as const] : []),
+  ];
+}
+
+/** Mentions imprimées sous les totaux, dans l'ordre. */
+export const mentions = (saisie: Saisie): string[] => toutesMentions(saisie).map(({ texte }) => texte);
+
+/** Les mêmes mentions, plus les notes libres, avec leur code : elles sont jointes à la facture électronique. */
+export const mentionsFacturX = (saisie: Saisie): Mention[] =>
+  [...toutesMentions(saisie), { code: '' as const, texte: saisie.notes.trim() }].filter(({ texte }) => texte);
 
 /** Identité légale du vendeur, sur une ligne. */
 export function identite(saisie: Saisie): string {

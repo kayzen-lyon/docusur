@@ -1,17 +1,25 @@
+import { lireAdresse } from './adresse';
 import { calculerTotaux, joursEntre, tauxLisible, totalLigne } from './calculs';
 import { motifExige, tvaEmetteurExigee } from './mentions';
 import type { Saisie } from './types';
 
-/** Clé de Luhn : elle protège des fautes de frappe dans un SIREN ou un SIRET. */
-export function sirenValide(texte: string): boolean {
-  const chiffres = texte.replace(/\s/g, '');
-  if (!/^(\d{9}|\d{14})$/.test(chiffres)) return false;
-  // Les établissements de La Poste ne suivent pas la clé sur 14 chiffres : on contrôle le SIREN.
-  const somme = [...chiffres.slice(0, 9)].reduce((total, chiffre, index) => {
+/** Clé de Luhn : un chiffre sur deux est doublé, en partant de la droite. */
+function luhn(chiffres: string): boolean {
+  const somme = [...chiffres].reverse().reduce((total, chiffre, index) => {
     const valeur = Number(chiffre) * (index % 2 ? 2 : 1);
     return total + (valeur > 9 ? valeur - 9 : valeur);
   }, 0);
   return somme > 0 && somme % 10 === 0;
+}
+
+const LA_POSTE = '356000000';
+
+/** SIREN ou SIRET sans faute de frappe. */
+export function sirenValide(texte: string): boolean {
+  const chiffres = texte.replace(/\s/g, '');
+  if (!/^(\d{9}|\d{14})$/.test(chiffres) || !luhn(chiffres.slice(0, 9))) return false;
+  // Les établissements de La Poste ne suivent pas la clé sur 14 chiffres.
+  return chiffres.startsWith(LA_POSTE) || luhn(chiffres);
 }
 
 /** Un numéro français se vérifie en entier : sa clé numérique se déduit du SIREN. */
@@ -33,20 +41,68 @@ export function ibanValide(texte: string): boolean {
   return BigInt(chiffres) % 97n === 1n;
 }
 
+const MESSAGE_ADRESSE = 'Indiquez la rue, puis à la ligne le code postal et la ville (exemple : 69001 Lyon). France seulement, hors Monaco et collectivités du Pacifique et de l’Atlantique.';
+
+/** Ordre des champs à l'écran : le clavier va à la première erreur visible. */
+const ORDRE = ['emetteur.nom', 'emetteur.forme', 'emetteur.adresse', 'emetteur.siren', 'emetteur.tva', 'emetteur.email', 'emetteur.iban', 'client.type', 'client.nom',
+  'client.adresse', 'client.livraison', 'client.siren', 'client.tva', 'client.electronique', 'regime', 'motifExoneration', 'lignes', 'penalites', 'escompte'];
+const rang = (cle: string) => ORDRE.findIndex((debut) => cle.startsWith(debut));
+
 /** Adresse d'un champ (« client.nom », « lignes.2.prix ») → message. L'ordre suit le formulaire. */
 export type Erreurs = Record<string, string>;
 
+/** Un numéro de TVA français finit par le SIREN de l'entreprise. */
+const tvaDuSiren = (tva: string, siren: string) =>
+  /^FR/i.test(tva.trim()) && tva.replace(/\s/g, '').slice(-9) === siren.replace(/\s/g, '').slice(0, 9);
+
+const ADRESSE_ELECTRONIQUE = /^[A-Za-z0-9_.-]{9,125}$/;
+
+/** Exigences propres à la facture électronique, en plus des contrôles communs. */
+function controlerFacturX({ emetteur, client, numero, regime }: Saisie): Erreurs {
+  const erreurs: Erreurs = {};
+  const siren = client.siren.replace(/\s/g, '').slice(0, 9);
+  const electronique = client.electronique.replace(/\s/g, '');
+  if (!/^[A-Za-z0-9+/_-]{1,35}$/.test(numero.trim())) erreurs.numero = 'Facture électronique : 35 caractères au plus, lettres sans accent, chiffres et + - _ / seulement.';
+  if (!lireAdresse(emetteur.adresse)) erreurs['emetteur.adresse'] = MESSAGE_ADRESSE;
+  if (emetteur.immatriculationEnCours) erreurs['emetteur.siren'] = 'Une facture électronique exige un SIREN déjà attribué : décochez « Immatriculation en cours ».';
+  if (!emetteur.tva.trim() && regime === 'tva') erreurs['emetteur.tva'] = 'Votre numéro de TVA est obligatoire sur une facture électronique avec TVA.';
+  else if (emetteur.tva.trim() && !tvaDuSiren(emetteur.tva, emetteur.siren)) erreurs['emetteur.tva'] = 'Ce numéro de TVA ne correspond pas à votre SIREN.';
+  if (client.tva.trim() && !tvaDuSiren(client.tva, client.siren)) erreurs['client.tva'] = 'Ce numéro de TVA ne correspond pas au SIREN du client.';
+  if (client.type !== 'pro') erreurs['client.type'] = "Le format Factur-X s'adresse ici aux clients professionnels établis en France.";
+  if (!lireAdresse(client.adresse)) erreurs['client.adresse'] = MESSAGE_ADRESSE;
+  if (client.livraison.trim() && !lireAdresse(client.livraison)) erreurs['client.livraison'] = MESSAGE_ADRESSE;
+  if (!sirenValide(client.siren)) erreurs['client.siren'] = 'Le SIREN du client est obligatoire sur une facture électronique.';
+  if (electronique && (!ADRESSE_ELECTRONIQUE.test(electronique) || !electronique.startsWith(siren))) {
+    erreurs['client.electronique'] = 'Cette adresse doit commencer par le SIREN du client (exemple : 732829320_COMPTA).';
+  }
+  return erreurs;
+}
+
 export function controler(saisie: Saisie): Erreurs {
+  const communes = controlerCommun(saisie);
+  if (saisie.nature !== 'facture' || !saisie.facturX) return communes;
+  // Un champ vide garde son message d'origine, plus précis.
+  const erreurs: Erreurs = { ...controlerFacturX(saisie), ...communes };
+  return Object.fromEntries(Object.entries(erreurs).sort(([a], [b]) => rang(a) - rang(b)));
+}
+
+const DATE = /^20\d{2}-\d{2}-\d{2}$/;
+
+function controlerCommun(saisie: Saisie): Erreurs {
   const { emetteur, client, lignes, regime } = saisie;
   const facture = saisie.nature === 'facture';
   const erreurs: Erreurs = {};
-  const exiger = (cle: string, valeur: string, message: string) => { if (!valeur.trim()) erreurs[cle] = message; };
+  const exiger = (cle: string, valeur: string, message: string) => { if (!/[^\s\p{C}]/u.test(valeur)) erreurs[cle] = message; };
 
   exiger('numero', saisie.numero, 'Indiquez le numéro du document.');
   exiger('date', saisie.date, 'Indiquez la date du document.');
   exiger('echeance', saisie.echeance, facture ? "Indiquez la date d'échéance." : "Indiquez jusqu'à quand le devis est valable.");
   if (saisie.date && saisie.echeance && saisie.echeance < saisie.date) erreurs.echeance = 'Cette date précède celle du document.';
   if (facture) exiger('dateOperation', saisie.dateOperation, 'Indiquez la date de la vente ou de la fin de la prestation.');
+
+  for (const cle of ['date', 'echeance', 'dateOperation'] as const) {
+    if (saisie[cle] && !DATE.test(saisie[cle])) erreurs[cle] = "Vérifiez l'année de cette date.";
+  }
 
   exiger('emetteur.nom', emetteur.nom, 'Indiquez votre nom ou celui de votre société.');
   if (emetteur.statut === 'societe') exiger('emetteur.forme', emetteur.forme, 'Indiquez la forme juridique et le capital.');
@@ -59,6 +115,7 @@ export function controler(saisie: Saisie): Erreurs {
       ? 'Ce numéro de TVA est invalide (exemple : FR12345678901).'
       : 'Votre numéro de TVA est obligatoire sur cette facture.';
   }
+  if (emetteur.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emetteur.email.trim())) erreurs['emetteur.email'] = 'Cet e-mail est incomplet.';
   if (emetteur.iban.trim() && !ibanValide(emetteur.iban)) erreurs['emetteur.iban'] = 'Cet IBAN est invalide : vérifiez les chiffres.';
 
   exiger('client.nom', client.nom, 'Indiquez le nom du client.');
@@ -98,7 +155,10 @@ export function controler(saisie: Saisie): Erreurs {
 export function avertir(saisie: Saisie): string[] {
   if (saisie.nature !== 'facture') return [];
   const avis: string[] = [];
-  if (saisie.client.type === 'pro' && !saisie.client.siren.trim()) {
+  if (saisie.facturX) {
+    avis.push("DocuSûr ne transmet rien : déposez ce fichier sur votre plateforme agréée. N'ouvrez pas le PDF dans un autre outil pour le modifier, il pourrait perdre ses données.");
+  }
+  if (saisie.client.type === 'pro' && !saisie.client.siren.trim() && !saisie.facturX) {
     avis.push('Le SIREN du client professionnel manque : il devient obligatoire pour les PME et micro-entreprises le 1er septembre 2027.');
   }
   if (saisie.regime === 'exoneration' && saisie.client.type === 'pro' && !(saisie.client.tva.trim() && saisie.emetteur.tva.trim())) {

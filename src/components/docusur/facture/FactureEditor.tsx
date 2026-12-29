@@ -13,11 +13,11 @@ import { SectionClient, SectionDocument, SectionEmetteur, SectionReglement, Sect
 type Formulaire = Saisie & { lignes: LigneAvecCle[] };
 
 const formulaireInitial = (): Formulaire => ({
-  nature: "facture", numero: "", date: dateIso(), echeance: dateIso(30), dateOperation: dateIso(), bonCommande: "",
+  nature: "facture", facturX: false, numero: "", date: dateIso(), echeance: dateIso(30), dateOperation: dateIso(), bonCommande: "",
   operation: "services", regime: "tva", motifExoneration: "", tvaDebits: false, lieu: "", prixDevis: "",
   penalites: PENALITES_DEFAUT, escompte: ESCOMPTE_DEFAUT, paiement: "Virement bancaire", notes: "", logo: "",
   emetteur: lireEmetteur() ?? EMETTEUR_VIDE,
-  client: { type: "pro", nom: "", adresse: "", siren: "", tva: "", livraison: "" },
+  client: { type: "pro", nom: "", adresse: "", siren: "", tva: "", livraison: "", electronique: "" },
   lignes: [{ ...LIGNE_VIDE, key: 0 }],
 });
 
@@ -102,6 +102,7 @@ export function FactureEditor({ onUsed }: { onUsed?: () => void }) {
         blob: new Blob([octets as BlobPart], { type: "application/pdf" }),
         nom: nomDuFichier(saisie),
         titre: saisie.nature === "facture" ? "Votre facture est prête" : "Votre devis est prêt",
+        facturX: saisie.nature === "facture" && saisie.facturX,
       });
       onUsed?.();
     } catch (caught) {

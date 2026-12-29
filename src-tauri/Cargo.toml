@@ -1,6 +1,6 @@
 [package]
 name = "docusur"
-version = "1.4.0"
+version = "1.4.1"
 description = "DocuSûr pour Windows : tous les outils PDF, hors ligne, sur votre ordinateur."
 authors = ["KAYZEN EI"]
 license = "AGPL-3.0-or-later"

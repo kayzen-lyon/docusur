@@ -28,6 +28,7 @@ import { CameraScanner } from '@/components/docusur/CameraScanner';
 import { PdfEditor } from '@/components/docusur/PdfEditor';
 import { FormFiller } from '@/components/docusur/FormFiller';
 import { BookmarkEditor } from '@/components/docusur/BookmarkEditor';
+import { FactureEditor } from '@/components/docusur/facture/FactureEditor';
 import { AreaRedactor } from '@/components/docusur/AreaRedactor';
 import { BarreHaut } from '@/components/docusur/mobile/BarreHaut';
 import { Breadcrumb } from '@/components/docusur/tool/Breadcrumb';
@@ -40,7 +41,7 @@ import { toolOfferPrice } from '@/lib/seo/jsonld';
 
 type Stage = 'upload' | 'processing' | 'done' | 'error';
 
-const CUSTOM_TOOLS = new Set(['scanner-camera', 'editeur-pdf', 'remplir-formulaire', 'signets', 'censurer-zones']);
+const CUSTOM_TOOLS = new Set(['scanner-camera', 'editeur-pdf', 'remplir-formulaire', 'signets', 'censurer-zones', 'facture-devis']);
 
 // Application Android : l'outil seul, sans fil d'Ariane, aide ni liens du site.
 const MOBILE = isNativeApp();
@@ -341,6 +342,8 @@ const ToolPageInner = () => {
           <FormFiller initialFile={editorFile} onUsed={() => recordToolUse(id)} />
         ) : id === 'signets' ? (
           <BookmarkEditor initialFile={editorFile} onUsed={() => recordToolUse(id)} />
+        ) : id === 'facture-devis' ? (
+          <FactureEditor onUsed={() => recordToolUse(id)} />
         ) : id === 'censurer-zones' ? (
           <AreaRedactor initialFile={editorFile} onUsed={() => recordToolUse(id)} />
         ) : (

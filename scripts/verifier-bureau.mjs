@@ -133,6 +133,10 @@ async function essayer(page, id, fichiers) {
   await page.goto(`${ORIGINE}/outils/${id}`, { waitUntil: "load" });
   await page.locator("main h1").waitFor();
   if (id === "scanner-camera") return "ouvert";
+  if (id === "facture-devis") {
+    await page.getByRole("button", { name: "Créer la facture" }).waitFor();
+    return "formulaire ouvert";
+  }
   const entrees = (ENTREES[id] ?? ["a.pdf"]).map((nom) => ({ name: nom, mimeType: "application/octet-stream", buffer: fichiers[nom] }));
   if (entrees.some((e) => !e.buffer)) return "sans fichier d'essai";
 

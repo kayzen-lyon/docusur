@@ -8,7 +8,7 @@ import {
   ImageDown, Image as ImageIcon, Images, BookOpen, Moon,
   FileDown, ScanLine, Paperclip, Table, PenTool, Camera,
   Braces, FilePlus2, Copy, RefreshCw, SplitSquareHorizontal, Rows3,
-  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, SquareDashed, BookText, Globe, Accessibility, RotateCcwSquare, Diff,
+  PencilRuler, FileX2, Tags, MessageSquareOff, Columns2, ImagePlus, Frame, FileKey, BadgeCheck, FormInput, Mails, ListTree, ReceiptText, SquareDashed, BookText, Globe, Accessibility, RotateCcwSquare, Diff,
   type LucideIcon
 } from "lucide-react";
 
@@ -72,6 +72,7 @@ export const tools: Tool[] = [
   { id: "texte-pdf", name: "Texte en PDF", description: "Met en page un fichier .txt dans un PDF.", icon: FileText, color: "text-slate-text", category: "Convertir" },
   { id: "markdown-pdf", name: "Markdown en PDF", description: "Met en page titres, paragraphes et listes Markdown.", icon: FileCode, color: "text-trust-blue", category: "Convertir" },
   { id: "csv-pdf", name: "CSV en PDF", description: "Présente un fichier CSV en tableau dans un PDF paysage.", icon: Table2, color: "text-emerald", category: "Convertir" },
+  { id: "facture-devis", name: "Créer une facture ou un devis", description: "Remplit les mentions françaises et calcule la TVA.", icon: ReceiptText, color: "text-trust-blue", category: "Modifier" },
   { id: "signets", name: "Signets", description: "Crée et modifie le plan (signets) d'un PDF.", icon: ListTree, color: "text-trust-blue", category: "Modifier" },
   { id: "publipostage", name: "Publipostage", description: "Un formulaire PDF rempli par ligne d'un tableau CSV.", icon: Mails, color: "text-emerald", category: "Modifier" },
   { id: "aplatir-formulaire", name: "Aplatir un formulaire", description: "Fige les champs remplis : ils ne sont plus modifiables.", icon: ListChecks, color: "text-trust-blue", category: "Modifier" },

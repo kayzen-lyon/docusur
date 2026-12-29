@@ -117,6 +117,12 @@ export const METIERS: readonly Metier[] = [
           "« PDF en Excel » range le texte en cellules selon sa position ; « Texte en colonnes (CSV) » exporte les colonnes d'un relevé. « Extraire les pièces jointes » récupère les fichiers joints à un PDF, comme le fichier XML d'une facture Factur-X. « Compresser PDF » et « Diviser par taille » aident à respecter la taille maximale d'un envoi.",
         tools: ["pdf-excel", "extraire-tableaux", "pieces-jointes", "compresser", "diviser-taille"],
       },
+      {
+        title: "Créer une facture ou un devis",
+        text:
+          "« Créer une facture ou un devis » demande les mentions françaises courantes, calcule la TVA par taux et fabrique un PDF. Le résultat est un PDF simple, pas une facture électronique.",
+        tools: ["facture-devis"],
+      },
     ],
     limits: [
       "L'OCR peut se tromper, en particulier sur les chiffres d'un scan peu net : vérifiez les montants repris.",

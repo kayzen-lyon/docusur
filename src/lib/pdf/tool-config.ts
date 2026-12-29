@@ -423,6 +423,9 @@ export const toolConfigs: Record<string, ToolConfig> = {
         showIf: { key: 'output', equals: ['zip'] }, hint: 'Sinon, les fichiers sont numérotés : 1.pdf, 2.pdf…' },
     ] },
   signets: { accept: '.pdf', multiple: false, available: true, noInput: true, opensFile: true },
+  // Flux personnalisé (composant FactureEditor), sans fichier à ouvrir
+  'facture-devis': { accept: '', multiple: false, available: true, noInput: true,
+    limitation: "Le résultat est un PDF simple, pas une facture électronique (Factur-X) : il ne passe pas par une plateforme agréée. L'outil ne tient pas votre numérotation et ne crée pas d'avoir. Relisez les mentions : certains métiers en ont de particulières." },
 
   // ===== Vague 4 =====
   'pages-blanches': { accept: '.pdf', multiple: false, available: true },

@@ -54,6 +54,12 @@ const SECTIONS: LegalSection[] = [
             entrées sont effacées au bout d'une heure et à tout moment par le bouton « Effacer l'historique ».
           </li>
           <li>
+            <strong className={STRONG}>Vos coordonnées de facturation, si vous le demandez :</strong> dans l'outil
+            « Créer une facture ou un devis », la case « Retenir mes coordonnées sur cet appareil » enregistre
+            les champs de la section « Vous » (identité, adresse, contact, assurance, IBAN), sans le logo. Elle est décochée au départ ; la décocher efface tout. Ni le client ni
+            les montants ne sont enregistrés.
+          </li>
+          <li>
             <strong className={STRONG}>Cache de l'application :</strong> les fichiers du site et les moteurs de
             traitement, pour le fonctionnement hors ligne.
           </li>
@@ -82,7 +88,7 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p className={P}>
         L'historique récent est conservé une heure. Les préférences et le cache persistent jusqu'à leur suppression
-        depuis les réglages de votre navigateur. Aucune donnée relative à vos fichiers n'est conservée côté
+        depuis les réglages de votre navigateur ; vos coordonnées de facturation, jusqu'à ce que vous décochiez la case. Aucune donnée relative à vos fichiers n'est conservée côté
         serveur.
       </p>
     ),

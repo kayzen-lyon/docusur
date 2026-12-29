@@ -20,7 +20,7 @@ Suite d'outils PDF qui travaille sur votre appareil, dans le navigateur ou dans 
 
 ## Ce que fait l'application
 
-86 outils répartis en six familles, chacune avec sa page : organiser (fusionner, diviser, réordonner, compresser, réparer), convertir (Word, Excel, PowerPoint, images, texte, Markdown, CSV, HTML), modifier (éditeur de PDF, formulaires, numérotation, filigrane, tampon), signer et protéger (signature, chiffrement AES-256, caviardage, anonymisation), scanner et images (numérisation, OCR, conversion d'images, QR code), analyser et extraire (comparaison, tableaux, images, pièces jointes). Les familles sont décrites dans `src/lib/seo/families.ts`.
+87 outils répartis en six familles, chacune avec sa page : organiser (fusionner, diviser, réordonner, compresser, réparer), convertir (Word, Excel, PowerPoint, images, texte, Markdown, CSV, HTML), modifier (éditeur de PDF, factures et devis, formulaires, numérotation, filigrane, tampon), signer et protéger (signature, chiffrement AES-256, caviardage, anonymisation), scanner et images (numérisation, OCR, conversion d'images, QR code), analyser et extraire (comparaison, tableaux, images, pièces jointes). Les familles sont décrites dans `src/lib/seo/families.ts`.
 
 Tout le traitement a lieu dans l'onglet, ou dans l'application installée. Le serveur ne sert que les fichiers du site.
 

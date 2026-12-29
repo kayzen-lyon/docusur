@@ -26,7 +26,7 @@ const llms = `# ${SITE_NAME}
 - Les fichiers sont traités dans l'onglet du navigateur (JavaScript et WebAssembly). Ils ne sont pas téléversés : le serveur ne sert que les fichiers du site.
 ${accountLine}
 - Polices, moteurs WebAssembly et données de reconnaissance de texte sont servis par le site. Seul le module du compte KAYZEN (quotas et offre KAYZEN Perso) est chargé depuis compte.kayzen-lyon.com ; il ne reçoit jamais les fichiers.
-- Le navigateur conserve uniquement le thème, le cache de l'application et un historique des noms de fichiers traités, effacé au bout d'une heure.
+- Le navigateur conserve uniquement le thème, le cache de l'application, un historique des noms de fichiers traités, effacé au bout d'une heure, et vos coordonnées de facturation si vous cochez la case prévue.
 - L'application est installable (PWA). Les pages restent consultables hors connexion ; les moteurs les plus lourds (reconnaissance de texte, par exemple) le sont après une première utilisation en ligne.
 
 ## Éditeur

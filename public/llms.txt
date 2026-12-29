@@ -1,13 +1,13 @@
 # DocuSûr
 
-> DocuSûr est une boîte à outils pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte 86 outils, gratuits dans la limite d'un quota quotidien. Site en français.
+> DocuSûr est une boîte à outils pour les documents (PDF, images, Word, Excel, PowerPoint) qui s'exécute entièrement dans le navigateur. Elle compte 87 outils, gratuits dans la limite d'un quota quotidien. Site en français.
 
 ## Fonctionnement et confidentialité
 
 - Les fichiers sont traités dans l'onglet du navigateur (JavaScript et WebAssembly). Ils ne sont pas téléversés : le serveur ne sert que les fichiers du site.
 - Aucun compte n'est demandé : 5 traitements par jour sans compte, 20 avec un compte KAYZEN gratuit. L'offre KAYZEN Perso, commune à DocuSûr, Studio AI et KleanPix, lève cette limite ; elle est gérée par compte.kayzen-lyon.com. Les fichiers restent traités dans le navigateur dans tous les cas.
 - Polices, moteurs WebAssembly et données de reconnaissance de texte sont servis par le site. Seul le module du compte KAYZEN (quotas et offre KAYZEN Perso) est chargé depuis compte.kayzen-lyon.com ; il ne reçoit jamais les fichiers.
-- Le navigateur conserve uniquement le thème, le cache de l'application et un historique des noms de fichiers traités, effacé au bout d'une heure.
+- Le navigateur conserve uniquement le thème, le cache de l'application, un historique des noms de fichiers traités, effacé au bout d'une heure, et vos coordonnées de facturation si vous cochez la case prévue.
 - L'application est installable (PWA). Les pages restent consultables hors connexion ; les moteurs les plus lourds (reconnaissance de texte, par exemple) le sont après une première utilisation en ligne.
 
 ## Éditeur
@@ -91,6 +91,7 @@
 - [Filigrane](https://docusur.kayzen-lyon.com/outils/filigrane) : Ajoute un texte en filigrane, centré ou répété.
 - [Numéros de pages](https://docusur.kayzen-lyon.com/outils/numeros) : Numérote les pages : position, format et départ au choix.
 - [Rogner PDF](https://docusur.kayzen-lyon.com/outils/rogner) : Masque une marge égale sur chaque bord des pages.
+- [Créer une facture ou un devis](https://docusur.kayzen-lyon.com/outils/facture-devis) : Remplit les mentions françaises et calcule la TVA.
 - [Signets](https://docusur.kayzen-lyon.com/outils/signets) : Crée et modifie le plan (signets) d'un PDF.
 - [Publipostage](https://docusur.kayzen-lyon.com/outils/publipostage) : Un formulaire PDF rempli par ligne d'un tableau CSV.
 - [Aplatir un formulaire](https://docusur.kayzen-lyon.com/outils/aplatir-formulaire) : Fige les champs remplis : ils ne sont plus modifiables.

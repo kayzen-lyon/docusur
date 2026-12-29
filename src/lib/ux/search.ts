@@ -49,6 +49,8 @@ const SYNONYMS: Record<string, string[]> = {
   compression: ['compresser'],
   poids: ['compresser'],
   taille: ['compresser', 'redimensionner'],
+  facturer: ['facture'],
+  facturation: ['facture'],
   joindre: ['fusionner'],
   combiner: ['fusionner'],
   assembler: ['fusionner'],

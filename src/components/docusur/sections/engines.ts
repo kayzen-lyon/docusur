@@ -19,6 +19,7 @@ export const OPEN_SOURCE_LIBS: OpenSourceLib[] = [
   { name: "node-forge", license: "BSD-3-Clause", use: "Certificats et signature PKCS#7", engine: true },
   { name: "Tesseract.js", license: "Apache-2.0", use: "Reconnaissance de texte (OCR) locale", engine: true },
   { name: "pptxgenjs", license: "MIT", use: "Génération de fichiers PowerPoint", engine: true },
+  { name: "Takumi", license: "MIT ou Apache-2.0", use: "Mise en page des factures et des devis", engine: true },
   { name: "docx", license: "MIT", use: "Génération de fichiers Word", engine: true },
   { name: "xlsx (SheetJS)", license: "Apache-2.0", use: "Lecture et écriture de tableurs", engine: true },
   { name: "mammoth", license: "BSD-2-Clause", use: "Extraction du contenu Word", engine: true },

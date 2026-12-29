@@ -30,9 +30,16 @@ if (-not (Test-Path $Cle)) {
 }
 
 if (Test-Path $Cible) { Remove-Item $Cible }
-Write-Host 'Signature : tapez le mot de passe de la clé, puis Entrée.'
-& $Java -jar $Signeur sign --v4-signing-enabled false --ks $Cle --out $Cible $Source
-if ($LASTEXITCODE -ne 0) { Stop-Script 'Échec de la signature : mot de passe incorrect ? Relancez la commande.' }
+# Un mot de passe refusé est redemandé, sans relancer la commande.
+$Essais = 5
+for ($Essai = 1; $Essai -le $Essais; $Essai++) {
+    Write-Host ''
+    Write-Host "Essai $Essai sur $Essais : tapez le mot de passe de la clé, puis Entrée (rien ne s'affiche, c'est normal)." -ForegroundColor Cyan
+    & $Java -jar $Signeur sign --v4-signing-enabled false --ks $Cle --out $Cible $Source
+    if ($LASTEXITCODE -eq 0) { break }
+    Write-Host 'La signature a échoué : le mot de passe est sans doute incorrect.' -ForegroundColor Yellow
+}
+if ($LASTEXITCODE -ne 0) { Stop-Script 'Arrêt après 5 essais. Relancez la commande pour réessayer.' }
 
 $Certificat = & $Java -jar $Signeur verify --print-certs $Cible | Out-String
 if ($LASTEXITCODE -ne 0) { Remove-Item $Cible; Stop-Script 'L''APK signé n''est pas valide : il a été supprimé.' }

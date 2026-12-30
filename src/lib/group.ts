@@ -62,7 +62,7 @@ const app = (id: string, name: string, href: string, thumb: string, blurb: strin
   blurb,
 });
 
-/** Les huit applications phares, dans l'ordre de www (pied de page). */
+/** Les neuf applications phares, dans l'ordre de www (pied de page). */
 export const FEATURED_APPS: readonly GroupApp[] = [
   app("email", "Em@il by KAYZEN", withRef("https://email.kayzen-lyon.com/"), "/apps/email.webp", "Messagerie sécurisée pour Windows, version de test"),
   app("uptosell", "UptoSell", withRef("https://uptosell.kayzen-lyon.com/"), "/apps/uptosell.webp", "Prospection B2B, chaque message validé"),
@@ -70,6 +70,7 @@ export const FEATURED_APPS: readonly GroupApp[] = [
   app("crm", "KAYZEN CRM", withRef("https://crm.kayzen-lyon.com/"), "/apps/crm.webp", "Relation client installée par KAYZEN"),
   app("inbox", "KAYZEN Inbox", withRef("https://www.kayzen-lyon.com/portfolio/kayzen-inbox"), "/apps/inbox.webp", "Tri de boîte mail, en développement"),
   app("kleaner", "Kleaner by KAYZEN", withRef("https://kleaner.kayzen-lyon.com/"), "/apps/kleaner.webp", "Nettoyage de l'ordinateur"),
+  app("zip", "K. Zip", withRef("https://zip.kayzen-lyon.com/"), "/apps/zip.webp", "Compresser, extraire et analyser ses archives"),
   app("kayz", "KAYZ", withRef("https://assistant.kayzen-lyon.com/"), "/apps/kayz.webp", "Assistant IA, chat et voix"),
   app("kloud", "Kayzen Kloud", withRef("https://kloud.kayzen-lyon.com/"), "/apps/kloud.webp", "Votre compte Telegram en lecteur Windows"),
 ];

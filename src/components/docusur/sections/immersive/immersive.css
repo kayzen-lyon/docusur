@@ -5,20 +5,12 @@
 .ap-hero{
   --ap-bg:hsl(var(--background)); --ap-muted:hsl(var(--muted-foreground)); --ap-line:hsl(var(--border));
   --ap-card:hsl(var(--card)); --ap-sunken:hsl(var(--surface-sunken)); --ap-brick:hsl(var(--primary));
-  --ap-deep:hsl(var(--navy-deep)); --ap-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --ap-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
 }
 
-/* ── Héros : texte à gauche, mur en perspective à droite, coupé en biais ── */
+/* ── Héros : texte à gauche, illustration animée à droite (origami.css) ── */
 .ap-hero{position:relative;min-height:calc(100svh - var(--topbanner-h) - var(--header-h));display:grid;align-items:center;overflow:hidden;background:var(--ap-bg)}
-.ap-hero-wall{position:absolute;inset:0 0 0 50%;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);background:var(--ap-deep);overflow:hidden}
-.ap-hero-wall-inner{position:absolute;inset:-12% 0;opacity:0;transition:opacity .8s ease}
-.ap-hero-wall-inner.is-shown{opacity:1}
-.m3d-stage{position:absolute;left:50%;top:50%;width:2300px;height:2300px;translate:-50% -50%}
-.m3d-grid{display:grid;gap:26px;width:100%;height:100%;transform:rotateX(55deg) rotateZ(-45deg);transform-style:preserve-3d;transform-origin:center}
-.m3d-col{display:flex;flex-direction:column;gap:26px;animation:ap-drift 14s ease-in-out infinite alternate}
-.m3d-col:nth-child(even){animation-duration:19s;animation-direction:alternate-reverse}
-@keyframes ap-drift{from{transform:translateY(-70px)}to{transform:translateY(70px)}}
-.m3d-col img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;border:1px solid rgb(255 255 255 / .14)}
+.ap-hero-scene{position:absolute;inset:0 0 0 50%}
 .ap-hero-copy{position:relative;width:min(80rem,100% - 2rem);margin-inline:auto;padding-block:3rem}
 .ap-eyebrow{font:700 .75rem var(--ap-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ap-brick);margin:0 0 1.1rem}
 .ap-hero h1{font-size:clamp(2.4rem,4.3vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1;margin:0;color:hsl(var(--navy))}
@@ -41,20 +33,19 @@
 
 /* ── Sous 1024 px : même bascule que la grille du site (lg) ── */
 @media (max-width:1023.98px){
-  /* Le titre d'abord : le mur passe sous le texte. */
+  /* Le titre d'abord : l'illustration passe sous le texte. */
   .ap-hero{min-height:0;display:flex;flex-direction:column;align-items:stretch}
-  .ap-hero-wall{order:2;position:relative;inset:auto;height:36vh;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
+  .ap-hero-scene{position:relative;inset:auto;height:calc(min(104vw,560px) + 76px)}
   .ap-hero-copy{padding-block:1.5rem 1.5rem}
   .ap-hero h1{font-size:clamp(2rem,8.6vw,2.4rem)}
   .ap-lead{margin-top:1.2rem}
   .ap-ctas{margin-top:1.5rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .m3d-col{animation:none}
-  .ap-hero-wall-inner,.ap-btn{transition:none}
+  .ap-btn{transition:none}
   .ap-btn:hover{transform:none}
 }
 @media print{
-  .ap-hero-wall{display:none}
+  .ap-hero-scene{display:none}
   .ap-hero{min-height:0}
 }

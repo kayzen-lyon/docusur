@@ -16,7 +16,7 @@ import { HowItWorks } from "@/components/docusur/sections/HowItWorks";
 import { StatBand } from "@/components/docusur/sections/StatBand";
 import { POPULAR_TOOLS } from "@/components/docusur/sections/categories";
 import { HOME_FAQ } from "@/components/docusur/sections/faq-content";
-import { HeroWall } from "@/components/docusur/sections/immersive/HeroWall";
+import { HeroOrigami } from "@/components/docusur/sections/immersive/HeroOrigami";
 
 // Sous la ligne de flottaison : chargée à part pour ne pas alourdir le script
 // de démarrage (budget de scripts/check-bundle.mjs).
@@ -55,12 +55,11 @@ const PILLARS = [
 const Index = () => {
   return (
     <div>
-      {/* Héros : le texte à gauche, le mur de captures du site à droite.
+      {/* Héros : le texte à gauche, la feuille qui se plie en bouclier à droite.
           Même construction que sur www : surtitre, titre, sous-titre, deux
           boutons, réassurances. L'appel principal est celui du produit ; le
           second mène à la prise de rendez-vous de l'agence. */}
       <section className="ap-hero" aria-labelledby="hero-title">
-        <HeroWall />
         <div className="ap-hero-copy">
           <p className="ap-eyebrow">{HERO_BADGE} · Une application KAYZEN</p>
           <h1 id="hero-title">
@@ -85,6 +84,7 @@ const Index = () => {
             ))}
           </ul>
         </div>
+        <HeroOrigami />
       </section>
 
       <StatBand />

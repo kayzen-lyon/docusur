@@ -12,6 +12,23 @@ test.describe("pages principales", () => {
     expect(errors).toEqual([]);
   });
 
+  test("l'illustration du héros se met en pause et reste fixe sous « réduire les animations »", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    const sheet = () => page.locator(".ori-scene").evaluate((el) => el.innerHTML);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Mettre l'animation en pause" }).click();
+    await expect(page.getByRole("button", { name: "Lancer l'animation" })).toBeVisible();
+    const frozen = await sheet();
+    await page.waitForTimeout(300);
+    expect(await sheet()).toBe(frozen);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Lancer l'animation" })).toBeVisible();
+    await expect(page.locator(".ori-caption p")).toHaveText("Protégé, sans quitter votre appareil");
+    expect(errors).toEqual([]);
+  });
+
   test("/outils liste les outils et la recherche les filtre", async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto("/outils");

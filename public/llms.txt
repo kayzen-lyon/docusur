@@ -17,7 +17,7 @@
 
 ## Pages
 
-- [DocuSûr, la boîte à outils documents qui traite tout sur votre appareil](https://docusur.kayzen-lyon.com/) : Outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
+- [Convertissez, fusionnez et compressez vos PDF, sans les envoyer sur internet](https://docusur.kayzen-lyon.com/) : Outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.
 - [Tous les outils PDF, images et Office](https://docusur.kayzen-lyon.com/outils) : Fusionner, convertir, compresser, numériser, protéger, caviarder : tous les outils PDF, images et Office, exécutés dans votre navigateur.
 - [Organiser un PDF](https://docusur.kayzen-lyon.com/organiser-pdf) : Fusionnez, divisez, compressez, pivotez et réordonnez les pages d'un PDF. Traitement dans votre navigateur, sans téléversement.
 - [Convertir un PDF](https://docusur.kayzen-lyon.com/convertir-pdf) : PDF en Word, Excel, PowerPoint, JPG ou texte, et l'inverse. La conversion se fait dans votre navigateur, sans téléversement.

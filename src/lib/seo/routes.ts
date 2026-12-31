@@ -72,7 +72,7 @@ const HOME: StaticPage = {
   path: "/",
   title: "DocuSûr : outils PDF, images et Office 100 % locaux",
   description: "Outils gratuits pour vos PDF, images, Word, Excel et PowerPoint : fusionner, convertir, compresser, protéger. Tout se fait dans votre navigateur.",
-  heading: "DocuSûr, la boîte à outils documents qui traite tout sur votre appareil",
+  heading: "Convertissez, fusionnez et compressez vos PDF, sans les envoyer sur internet",
   changefreq: "weekly",
   priority: 1,
   sources: ["src/pages/Index.tsx", "src/constants/tools.ts"],
